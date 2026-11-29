@@ -742,9 +742,11 @@ def update_top_stats(meta: dict, dates_meta: list[dict]) -> None:
         raise RuntimeError("index.html が無いためトップ統計を更新できません。")
 
     total, official, days, period = _stats_context(meta, dates_meta)
+    # 「うち公式リリース」は TOP では出さない（2026-11-29。リリースノートを TOP の導線から外したため）。
+    # 指標の数を変えたら style.css の .top-stats-row の列数（repeat(6, …)）もそろえる。
+    # about.html の数字は update_about_stats が別に作り、そちらには残している。
     dynamic = (
         {"value": f"{total:,}", "unit": "本", "label": "累計記事数", "detail": ""},
-        {"value": f"{official:,}", "unit": "本", "label": "うち公式リリース", "detail": ""},
         {"value": str(days), "unit": "日分", "label": "カバー期間", "detail": period},
     )
     stats = dynamic + TOP_STATS_FIXED

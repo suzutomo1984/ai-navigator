@@ -263,7 +263,7 @@ def build(root=ROOT, publish=False, today=None):
         slugs.add(meta['slug'])
         if not publish or not is_draft(meta, today):
             posts.append((meta, body))
-    posts.sort(key=lambda item:item[0]['checked'], reverse=True)
+    posts = newest_first(posts)
     # Parse and render every article before touching any existing HTML.
     pages = {m['slug']+'.html': render_article(m, body, is_draft(m, today)) for m,body in posts}
     cards = ''.join('<a class="article-card" href="/articles/'+html.escape(m['slug'])+'">'+('<span class="draft-badge">下書き</span>' if is_draft(m,today) else '')+'<h2>'+html.escape(m['title'])+'</h2><p>'+html.escape(m['description'])+'</p><span class="article-meta">確認日 '+html.escape(m['checked'])+'</span></a>' for m,_ in posts)
@@ -282,12 +282,18 @@ def build(root=ROOT, publish=False, today=None):
     return posts
 
 
+# 記事一覧（/articles/）と TOP の「記事」欄で同じ並びにする: 公開日の新しい順、
+# 同じ日は確認日の新しい順、それも同じなら slug 順。公開日が空の下書きは最後。
+def newest_first(posts):
+    posts = sorted(posts, key=lambda item: item[0]['slug'])
+    return sorted(posts, key=lambda item: (item[0].get('published') or '', item[0]['checked']), reverse=True)
+
+
 # TOP の「記事」欄（app.js）がこの一覧を articles/index.html から読む。
 # 配信は articles/*.html しか本番に運ばないので、別ファイルにせずここに埋める。
-# 下書きは入れない（手元の下書きモードでも TOP に出さない）。並びは公開日の新しい順。
+# 下書きは入れない（手元の下書きモードでも TOP に出さない）。
 def article_index_data(posts, today):
-    items = sorted((m for m, _ in posts if not is_draft(m, today)), key=lambda m: m['slug'])
-    items.sort(key=lambda m: (m['published'], m['checked']), reverse=True)
+    items = [m for m, _ in newest_first(posts) if not is_draft(m, today)]
     data = [{'slug': m['slug'], 'url': '/articles/'+m['slug'], 'title': m['title'], 'description': m['description'],
              'eyebrow': m['eyebrow'], 'published': m['published'], 'checked': m['checked']} for m in items]
     return ('<script type="application/json" id="article-index-data">'
@@ -298,7 +304,8 @@ def publish_indexes(root, posts):
     site = root/'sitemap.xml'; xml = site.read_text(encoding='utf-8')
     xml = re.sub(r'\s*<url>\s*<loc>https://ai-navigator\.dev/articles/[^<]*</loc>\s*<lastmod>[^<]*</lastmod>\s*</url>', '', xml)
     if posts:
-        entries = [(BASE+'/articles/',posts[0][0]['checked'])]+[(BASE+'/articles/'+m['slug'],m['checked']) for m,_ in posts]
+        # 一覧の更新日は、並びの先頭ではなく一番新しい確認日（並びは公開日順のため）。
+        entries = [(BASE+'/articles/',max(m['checked'] for m,_ in posts))]+[(BASE+'/articles/'+m['slug'],m['checked']) for m,_ in posts]
         xml = xml.replace('</urlset>', ''.join('\n  <url>\n    <loc>'+html.escape(u)+'</loc>\n    <lastmod>'+d+'</lastmod>\n  </url>' for u,d in entries)+'\n</urlset>')
     llms = root/'llms.txt'; text = llms.read_text(encoding='utf-8')
     text = re.sub(r'^- \[.*?\]\(https://ai-navigator\.dev/articles/[^)]*\):.*\n?', '', text, flags=re.M)

@@ -177,6 +177,37 @@ def test_index_embeds_published_list_for_top(tmp_path):
         assert '古い</script>' not in index
 
 
+def test_index_cards_newest_published_first(tmp_path):
+    # /articles/ の一覧も TOP と同じ公開日の新しい順（確認日だけ新しい古い記事を上に出さない）。
+    draft_posts(tmp_path)
+    for name in ('sitemap.xml', 'llms.txt'):
+        shutil.copy(ROOT / name, tmp_path / name)
+    base = (tmp_path / 'posts/bitwarden-to-1password.md').read_text(encoding='utf-8')
+    for path in (tmp_path / 'posts').glob('*.md'):
+        if not path.name.startswith('_'):
+            path.unlink()
+    def post(slug, published, checked):
+        text = base.replace('slug: bitwarden-to-1password', f'slug: {slug}').replace('published:\n', f'published: {published}\n')
+        (tmp_path / f'posts/{slug}.md').write_text(re.sub(r'(?m)^checked:.*$', f'checked: {checked}', text), encoding='utf-8')
+    post('old-but-rechecked', '2026-10-31', '2026-11-28')
+    post('newest', '2026-11-25', '2026-11-01')
+    post('same-day-b', '2026-11-10', '2026-11-05')
+    post('same-day-a', '2026-11-10', '2026-11-05')
+    post('wip', '', '2026-11-29')
+    order = lambda: re.findall(r'<a class="article-card" href="/articles/([^"]+)">', (tmp_path / 'articles/index.html').read_text(encoding='utf-8'))
+    today = date(2026, 11, 29)
+    builder.build(tmp_path, today=today)
+    # 下書きモード: 公開日が空の下書きは最後。同じ公開日・確認日は slug 順。
+    assert order() == ['newest', 'same-day-a', 'same-day-b', 'old-but-rechecked', 'wip']
+    builder.build(tmp_path, publish=True, today=today)
+    assert order() == ['newest', 'same-day-a', 'same-day-b', 'old-but-rechecked']
+    # 一覧ページの更新日は、並びの先頭ではなく一番新しい確認日。
+    sitemap = (tmp_path / 'sitemap.xml').read_text(encoding='utf-8')
+    assert re.search(r'<loc>https://ai-navigator\.dev/articles/</loc>\s*<lastmod>2026-11-28</lastmod>', sitemap)
+    llms = (tmp_path / 'llms.txt').read_text(encoding='utf-8')
+    assert llms.index('/articles/newest') < llms.index('/articles/old-but-rechecked')
+
+
 def test_image_markup():
     assert '<img src="https://example.com/a.jpg" alt="説明">' in builder.markdown('![説明](https://example.com/a.jpg)')
 
