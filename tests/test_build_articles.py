@@ -143,6 +143,40 @@ def test_publish_today_and_validation_preserves_html(tmp_path):
     assert page.read_bytes() == before
 
 
+def test_index_embeds_published_list_for_top(tmp_path):
+    # TOP の「記事」欄は articles/index.html の #article-index-data を読む（配信は articles/*.html しか運ばない）。
+    draft_posts(tmp_path)
+    for name in ('sitemap.xml', 'llms.txt'):
+        shutil.copy(ROOT / name, tmp_path / name)
+    base = (tmp_path / 'posts/bitwarden-to-1password.md').read_text(encoding='utf-8')
+    def post(slug, published, checked, title):
+        text = base.replace('slug: bitwarden-to-1password', f'slug: {slug}').replace('published:\n', f'published: {published}\n')
+        text = re.sub(r'(?m)^checked:.*$', f'checked: {checked}', text)
+        text = re.sub(r'(?m)^title:.*$', f'title: {title}', text)
+        (tmp_path / f'posts/{slug}.md').write_text(text, encoding='utf-8')
+    (tmp_path / 'posts/bitwarden-to-1password.md').unlink()
+    for path in (tmp_path / 'posts').glob('*.md'):
+        if not path.name.startswith('_'):
+            path.unlink()
+    today = date(2026, 11, 29)
+    post('older', '2026-10-31', '2026-11-20', '古い</script>記事')
+    post('newer', '2026-11-25', '2026-11-01', '新しい記事')
+    post('future', '2026-12-01', '2026-11-28', '未来の記事')
+    post('draft', '', '2026-11-28', '下書き')
+    data_re = r'<script type="application/json" id="article-index-data">(.*?)</script>'
+    for publish in (False, True):
+        builder.build(tmp_path, publish=publish, today=today)
+        index = (tmp_path / 'articles/index.html').read_text(encoding='utf-8')
+        assert len(re.findall(data_re, index)) == 1
+        rows = json.loads(re.search(data_re, index).group(1))
+        # 下書き・未来の日付は入れない（手元の下書きモードでも）。並びは確認日ではなく公開日の新しい順。
+        assert [row['slug'] for row in rows] == ['newer', 'older']
+        assert rows[0] == {'slug': 'newer', 'url': '/articles/newer', 'title': '新しい記事', 'description': rows[0]['description'],
+                           'eyebrow': 'AI実録', 'published': '2026-11-25', 'checked': '2026-11-01'}
+        assert rows[1]['title'] == '古い</script>記事'
+        assert '古い</script>' not in index
+
+
 def test_image_markup():
     assert '<img src="https://example.com/a.jpg" alt="説明">' in builder.markdown('![説明](https://example.com/a.jpg)')
 

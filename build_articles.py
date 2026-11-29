@@ -267,7 +267,7 @@ def build(root=ROOT, publish=False, today=None):
     # Parse and render every article before touching any existing HTML.
     pages = {m['slug']+'.html': render_article(m, body, is_draft(m, today)) for m,body in posts}
     cards = ''.join('<a class="article-card" href="/articles/'+html.escape(m['slug'])+'">'+('<span class="draft-badge">下書き</span>' if is_draft(m,today) else '')+'<h2>'+html.escape(m['title'])+'</h2><p>'+html.escape(m['description'])+'</p><span class="article-meta">確認日 '+html.escape(m['checked'])+'</span></a>' for m,_ in posts)
-    pages['index.html'] = shell('記事','AI Navigatorの記事一覧',BASE+'/articles/','<nav class="crumb"><a href="/">TOP</a> › 記事</nav><h1>記事</h1>'+cards)
+    pages['index.html'] = shell('記事','AI Navigatorの記事一覧',BASE+'/articles/','<nav class="crumb"><a href="/">TOP</a> › 記事</nav><h1>記事</h1>'+cards+article_index_data(posts, today))
     if publish:
         site_text, llms_text = publish_indexes(root, posts)
     output = root/'articles'; output.mkdir(exist_ok=True)
@@ -280,6 +280,18 @@ def build(root=ROOT, publish=False, today=None):
         (root/'sitemap.xml').write_text(site_text,encoding='utf-8')
         (root/'llms.txt').write_text(llms_text,encoding='utf-8')
     return posts
+
+
+# TOP の「記事」欄（app.js）がこの一覧を articles/index.html から読む。
+# 配信は articles/*.html しか本番に運ばないので、別ファイルにせずここに埋める。
+# 下書きは入れない（手元の下書きモードでも TOP に出さない）。並びは公開日の新しい順。
+def article_index_data(posts, today):
+    items = sorted((m for m, _ in posts if not is_draft(m, today)), key=lambda m: m['slug'])
+    items.sort(key=lambda m: (m['published'], m['checked']), reverse=True)
+    data = [{'slug': m['slug'], 'url': '/articles/'+m['slug'], 'title': m['title'], 'description': m['description'],
+             'eyebrow': m['eyebrow'], 'published': m['published'], 'checked': m['checked']} for m in items]
+    return ('<script type="application/json" id="article-index-data">'
+            + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + '</script>')
 
 
 def publish_indexes(root, posts):

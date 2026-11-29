@@ -10,7 +10,8 @@ const appSource = read("app.js");
 const indexSource = read("index.html");
 const newsSource = read("news.html");
 const pages = ["index.html", "news.html", "official.html", "about.html"];
-const pageRoutes = ["/", "/news", "/official", "/about"];
+// リリースノート（/official）は上・下のメニューから外したが、ページは残すのでフッターのリンクは必ず残す。
+const pageRoutes = ["/", "/news", "/articles/", "/official", "/about"];
 
 const contractMatch = appSource.match(/const REQUIRED_DOM_IDS = Object\.freeze\(\[(.*?)\]\);/s);
 assert.ok(contractMatch, "REQUIRED_DOM_IDS must exist");
@@ -39,9 +40,13 @@ for (const page of pages) {
   const tabbar = source.match(/<nav id="tabbar">(.*?)<\/nav>/s)?.[1] || "";
   const bottomNav = source.match(/<nav id="bottom-nav">(.*?)<\/nav>/s)?.[1] || "";
   const footer = source.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1] || "";
-  // 朝刊の独立ページ導線を加えた現行ナビは、TOP・ニュース・朝刊・公式・作り方の5項目。
+  // 現行ナビは TOP・ニュース・朝刊・記事・作り方の5項目（2026-11-29 にリリースノートを外し、記事を残した）。
   assert.equal((tabbar.match(/class="tab-btn(?: active)?"/g) || []).length, 5, `${page} tabbar`);
   assert.equal((bottomNav.match(/class="bnav-item(?: active)?"/g) || []).length, 5, `${page} bottom nav`);
+  for (const nav of [tabbar, bottomNav]) {
+    assert.match(nav, /href="\/articles\/"/, `${page} nav must link /articles/`);
+    assert.doesNotMatch(nav, /\/official|リリース/, `${page} nav must not link the release notes`);
+  }
   for (const href of pageRoutes) {
     assert.match(footer, new RegExp(`href=["']${href}["']`), `${page} footer must link ${href}`);
   }

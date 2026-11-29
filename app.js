@@ -413,12 +413,10 @@ function compareArticlesNewestFirst(a, b) {
 }
 
 function getLandingContent(articles, categories) {
-  const newest = items => [...items].sort(compareArticlesNewestFirst);
   const categoryOrder = new Map(categories.map((category, index) => [category.id, index]));
   const categoryCount = category => Number(category.articleCount ?? category.count ?? 0);
 
   return {
-    recentReleases: newest(articles.filter(article => article.isOfficial)).slice(0, 5),
     // 6枚だと左カラムが右サイドバー（Trending＋リリース）より短くなり、
     // 「カテゴリから探す」の下に大きな空白が残るので上限を広げた。
     // official（リリースノートは専用ページがある）と other（分類できなかった残り）は
@@ -558,17 +556,60 @@ function topTrendingSummary(repo) {
   return summary.split(/\r?\n/).slice(0, 5).join("\n");
 }
 
-function topReleaseIdentity(article) {
-  const title = String(article.title || "").trim();
-  const summary = String(article.summary || "").trim();
-  const source = String(article.source || "公式リリース").trim();
-  const version = `${title}\n${summary}`.match(/\bv?\d+(?:\.\d+)+(?:-[\w.]+)?/i)?.[0] || "";
-  const titleProduct = version ? title.replace(version, "").replace(/[\s:：·—–-]+$/, "").trim() : title;
-  const sourceProduct = source.replace(/\s+releases?$/i, "").trim();
-  const product = !titleProduct || /releases?$/i.test(titleProduct)
-    ? sourceProduct || title || "公式リリース"
-    : titleProduct;
-  return { product, version: version || title };
+// TOP の「記事」欄。build_articles.py が articles/index.html に埋めた
+// <script type="application/json" id="article-index-data"> を読む（配信は articles/*.html しか運ばないため）。
+// 本番は無いパスにも TOP の HTML を 200 で返し、記事生成に失敗した回は目印の無い前回の一覧が出る。
+// どちらも「記事なし」として扱い、欄ごと隠す。
+const ARTICLE_INDEX_PATTERN = /<script type="application\/json" id="article-index-data">([\s\S]*?)<\/script>/;
+const TOP_ARTICLE_LIMIT = 6;
+
+function parseArticleIndex(html) {
+  const match = String(html || "").match(ARTICLE_INDEX_PATTERN);
+  if (!match) return [];
+  let rows;
+  try {
+    rows = JSON.parse(match[1]);
+  } catch (error) {
+    return [];
+  }
+  if (!Array.isArray(rows)) return [];
+  return rows.filter(row => row
+    && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(String(row.slug || ""))
+    && String(row.title || "").trim()
+    && /^\d{4}-\d{2}-\d{2}$/.test(String(row.published || "")));
+}
+
+// 公開日の新しい順。同じ日は確認日の新しい順、それも同じなら slug 順で固定する。
+function topArticleItems(rows, limit = TOP_ARTICLE_LIMIT) {
+  return [...rows].sort((a, b) =>
+    String(b.published).localeCompare(String(a.published))
+    || String(b.checked || "").localeCompare(String(a.checked || ""))
+    || String(a.slug).localeCompare(String(b.slug))
+  ).slice(0, limit);
+}
+
+function renderTopArticleItems(items) {
+  return items.map(item => `
+      <a class="top-article-item" href="/articles/${encodeURIComponent(item.slug)}">
+        ${String(item.eyebrow || "").trim() ? `<span class="top-article-eyebrow">${escHtml(item.eyebrow)}</span>` : ""}
+        <h3>${escHtml(item.title)}</h3>
+        ${String(item.description || "").trim() ? `<p>${escHtml(item.description)}</p>` : ""}
+        <time datetime="${escAttr(item.published)}">公開 ${escHtml(formatTopDate(item.published))}</time>
+      </a>`).join("");
+}
+
+function renderTopArticles(sectionEl, listEl) {
+  if (!sectionEl || !listEl) return;
+  sectionEl.hidden = true;
+  fetch("/articles/", { cache: "no-cache" })
+    .then(response => response.ok ? response.text() : "")
+    .then(html => {
+      const items = topArticleItems(parseArticleIndex(html));
+      if (items.length === 0) return;
+      listEl.innerHTML = renderTopArticleItems(items);
+      sectionEl.hidden = false;
+    })
+    .catch(error => console.warn("[AI Navigator] TOP articles were skipped.", error));
 }
 
 function topTrendingRepos(repos) {
@@ -649,11 +690,10 @@ function renderLanding() {
   const newArrivalsArticlesEl = getOptionalById("top-new-arrivals-articles");
   const newArrivalsMetaEl = getOptionalById("top-new-arrivals-meta");
   const trendingEl = getOptionalById("top-github-trending");
-  const releasesEl = getOptionalById("top-recent-releases");
   const categoriesEl = getOptionalById("top-category-tiles");
   const footerCategoriesEl = getOptionalById("footer-categories");
   if (newArrivalsSectionEl) newArrivalsSectionEl.hidden = true;
-  if (!newArrivalsSectionEl && !trendingEl && !releasesEl && !categoriesEl && !footerCategoriesEl) return;
+  if (!newArrivalsSectionEl && !trendingEl && !categoriesEl && !footerCategoriesEl) return;
 
   const morningEditionEl = getOptionalById("top-morning-edition");
   if (morningEditionEl) {
@@ -699,17 +739,6 @@ function renderLanding() {
     trendingEl.innerHTML = renderTopTrending(trendingRepos);
     const trendingSection = trendingEl.closest(".top-trending-section");
     if (trendingSection) trendingSection.hidden = trendingRepos.length === 0;
-  }
-
-  if (releasesEl) {
-    releasesEl.innerHTML = content.recentReleases.map(article => {
-      const release = topReleaseIdentity(article);
-      return `
-        <a class="top-release-item" href="${escAttr(safeExternalUrl(article.url))}" target="_blank" rel="noopener noreferrer">
-          <span class="top-release-identity"><strong>${escHtml(release.product)}</strong><small>${escHtml(release.version)}</small></span>
-          <time datetime="${escAttr(article.date)}">${escHtml(formatTopDate(article.date))}</time>
-        </a>`;
-    }).join("");
   }
 
   if (categoriesEl) {
@@ -1581,6 +1610,8 @@ document.addEventListener("DOMContentLoaded", () => {
   validateDomContract();
   setupEvents();
   setupSwipe();
+  // 記事の欄は articles.json を待たない（取り元が別のため）。
+  renderTopArticles(getOptionalById("top-articles"), getOptionalById("top-articles-list"));
   loadData().catch(err => {
     const container = getDomById("articles-container");
     if (container) {
