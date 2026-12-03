@@ -2259,7 +2259,7 @@ body::before { content: none; }
 }
 .top-section-heading h2 span { color: var(--ink); font-size: 12px; letter-spacing: 0.1em; margin-left: 8px; }
 .top-stats-heading { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
-.top-stats-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.top-stats-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); } /* 指標の数（parse_news.update_top_stats）とそろえる */
 .top-stat { padding: 4px 14px; border-left: 1px solid var(--border); text-align: center; }
 .top-stat:first-child { border-left: 0; }
 .top-stat strong,
@@ -2386,11 +2386,11 @@ body::before { content: none; }
 .top-category-tile small { color: var(--ink); margin-top: 2px; }
 .top-category-tile b { color: var(--ink); }
 
-.top-trending-section, .top-release-section { min-width: 0; }
+.top-trending-section, .top-articles-section { min-width: 0; }
 .top-trending-section .top-section-heading,
-.top-release-section .top-section-heading { margin-bottom: 16px; }
+.top-articles-section .top-section-heading { margin-bottom: 16px; }
 .top-trending-section .top-section-heading h2 { font-size: 20px; }
-.top-trending-list, .top-release-list {
+.top-trending-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: 24px;
@@ -2443,12 +2443,6 @@ body::before { content: none; }
 }
 .top-trending-meta { display: block; overflow: hidden; margin-top: 6px; color: var(--ink-muted); font-size: 10px; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
 .top-trending-external { color: var(--ink); font-size: 11px; }
-.top-release-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-width: 0; padding: 14px 0; border-bottom: 1px solid var(--border); color: var(--ink); text-decoration: none; }
-.top-release-identity { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
-.top-release-identity strong { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 600; text-overflow: ellipsis; }
-.top-release-identity small { flex: none; color: var(--ink-muted); font-size: 11px; }
-.top-release-item time { flex: none; color: var(--ink-muted); font-size: 10px; }
-.top-release-item:hover .top-release-identity strong { color: var(--brand-red); }
 .top-numbers-section,
 .top-how-section,
 .top-note-section { width: min(1120px, calc(100% - 40px)); margin-left: auto; margin-right: auto; }
@@ -2492,7 +2486,7 @@ body::before { content: none; }
 .top-site-info dd { font-weight: 700; white-space: nowrap; }
 
 .top-stats-bar, .top-section, .top-trending-section,
-.top-release-section, .top-site-info { background: var(--paper); }
+.top-articles-section, .top-site-info { background: var(--paper); }
 
 .article-card, .top-pickup-card, .top-news-card, .top-category-tile,
 .top-number-card, .top-step, .top-stat {
@@ -2554,7 +2548,7 @@ body::before { content: none; }
   .top-stats-row { grid-template-columns: repeat(4, 1fr); row-gap: 18px; }
   .top-stat:nth-child(5) { border-left: 0; }
   .top-news-grid { grid-template-columns: repeat(2, 1fr); }
-  .top-trending-list, .top-release-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .top-trending-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 900px) {
@@ -2600,7 +2594,7 @@ body::before { content: none; }
   .top-note-section,
   .top-site-info { width: calc(100% - 24px); }
   .top-editorial-layout { margin-top: 54px; }
-  .top-trending-list, .top-release-list { grid-template-columns: 1fr; }
+  .top-trending-list { grid-template-columns: 1fr; }
   .top-section { margin-top: 54px; }
   .top-section.top-pick-section { margin-top: 0; padding: 22px 0 54px; }
   .top-section-heading h2,
@@ -2811,13 +2805,13 @@ a { color: inherit; }
 .mob-cat-btn.active { background: var(--brand-red) !important; color: var(--ink); border-color: var(--brand-red); }
 .mob-date-item, .sidebar-item, .date-month-header { color: var(--ink); }
 .mob-date-item.active, .sidebar-item.active { color: var(--brand-red); }
-.article-card, .top-pickup-card, .top-news-card, .top-release-item, .top-trending-item,
+.article-card, .top-pickup-card, .top-news-card, .top-article-item, .top-trending-item,
 .top-category-tile, .top-step, .top-number-card, .top-note-card, .stat-card,
 .date-daily-summary, .daily-wrap .item, .brief, .toc, .week, .next {
   border-radius: 0;
   box-shadow: none !important;
 }
-.top-pickup-card, .top-news-card, .top-release-item, .top-trending-item,
+.top-pickup-card, .top-news-card, .top-article-item, .top-trending-item,
 .top-category-tile, .top-step, .top-number-card, .top-note-card, .article-card {
   border: 0;
   border-bottom: 1px solid var(--rule);
@@ -2864,13 +2858,13 @@ button, input, select, textarea { color: var(--ink); }
 }
 .top-editorial-layout > .top-section { width: 100%; margin: 56px 0 0; }
 .top-editorial-layout > .top-section:first-child { margin-top: 0; }
-.top-release-list, .top-trending-list {
+.top-trending-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: 24px;
   border-top: 1px solid var(--rule);
 }
-.top-release-item, .top-trending-item {
+.top-article-item, .top-trending-item {
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--rule);
@@ -2897,18 +2891,15 @@ button, input, select, textarea { color: var(--ink); }
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.top-release-item { padding: 14px 0; }
-.top-release-identity { flex: 1; }
-.top-release-item time { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 1100px) {
-  .top-release-list, .top-trending-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .top-trending-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 768px) {
   .top-editorial-layout { width: calc(100% - 24px); margin-top: 54px; }
   .top-editorial-layout > .top-section { margin-top: 42px; }
   .top-editorial-layout > .top-section:first-child { margin-top: 0; }
-  .top-release-list, .top-trending-list { grid-template-columns: 1fr; }
+  .top-trending-list { grid-template-columns: 1fr; }
 }
 
 /* TOP GitHub Trending: 読者向けの短い説明と実用情報 */
@@ -2990,5 +2981,50 @@ button, input, select, textarea { color: var(--ink); }
   .top-trending-section .top-trending-item { grid-template-columns: 24px minmax(0, 1fr); }
 }
 
-/* Six navigation items fit on narrow screens. */
+/* Keep the bottom navigation labels on one line on narrow screens. */
 @media (max-width: 768px) { #bottom-nav .bnav-item { min-width: 0; } #bottom-nav .bnav-label { font-size: 10px; white-space: nowrap; } }
+/* TOP「記事」欄（/articles/ を公開日の新しい順に最大6本）。PCは2列、スマホは1列。 */
+#top-articles[hidden] { display: none !important; }
+.top-articles-section .top-articles-subtitle { margin: 4px 0 0; color: var(--ink-muted); font-size: 12px; line-height: 1.5; }
+.top-articles-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  border-top: 1px solid var(--rule);
+}
+.top-article-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 18px 0;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.top-article-eyebrow { color: var(--brand-red); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.top-article-item h3 { margin: 0; color: var(--ink); font: 700 19px/1.5 "Noto Serif JP", "Yu Mincho", serif; }
+.top-article-item p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.7;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.top-article-item time { color: var(--ink-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.top-article-item:hover h3, .top-article-item:focus-visible h3 { color: var(--brand-red); }
+@media (max-width: 768px) {
+  #top-articles .top-section-heading-row { display: block; }
+  #top-articles .top-text-link { display: inline-block; margin-top: 8px; }
+  .top-articles-list { grid-template-columns: minmax(0, 1fr); }
+  .top-article-item { padding: 15px 0; }
+  .top-article-item h3 { font-size: 17px; }
+}
+
+/* リリースノートの現在地（上のタブには出さないため、ページ内に戻り道を置く）。 */
+.page-crumb { margin: 0 0 6px; color: var(--ink-muted); font-size: 12px; line-height: 1.5; }
+.page-crumb a { color: var(--ink-muted); }
+.page-crumb a:hover { color: var(--brand-red); }

@@ -18,27 +18,48 @@ const context = {
 };
 vm.createContext(context);
 vm.runInContext(
-  `${appSource}\n;globalThis.__phase2TestApi = { compareArticlesNewestFirst, getLandingContent, landingThumbnail, topBenefitLabel };`,
+  `${appSource}\n;globalThis.__phase2TestApi = { compareArticlesNewestFirst, getLandingContent, landingThumbnail, topBenefitLabel, parseArticleIndex, topArticleItems, renderTopArticleItems };`,
   context,
   { filename: "app.js" },
 );
 
-const { getLandingContent, landingThumbnail, topBenefitLabel } = context.__phase2TestApi;
+const { getLandingContent, landingThumbnail, topBenefitLabel, parseArticleIndex, topArticleItems, renderTopArticleItems } = context.__phase2TestApi;
 const expected = getLandingContent(data.articles, data.categories);
 
-// 入力順を反転しても、トップのリリース・カテゴリ順が変わらないことを保証する。
+// 入力順を反転しても、トップのカテゴリ順が変わらないことを保証する。
 const shuffled = getLandingContent([...data.articles].reverse(), data.categories);
-assert.deepEqual(
-  Array.from(shuffled.recentReleases, article => article.id),
-  Array.from(expected.recentReleases, article => article.id),
-);
 assert.deepEqual(
   Array.from(shuffled.topCategories, category => category.id),
   Array.from(expected.topCategories, category => category.id),
 );
 
-assert.equal(expected.recentReleases.length, 5);
-assert.ok(expected.recentReleases.every(article => article.isOfficial));
+// 「最近のリリース」はトップから外した（2026-11-29）。リリースノートのページとフッターのリンクは残す。
+assert.equal(expected.recentReleases, undefined);
+assert.doesNotMatch(indexSource, /id=["']top-recent-releases["']|最近のリリース/);
+
+// 記事の欄は build_articles.py が articles/index.html に埋めた一覧を読む。
+const indexPage = rows => `<main><a class="article-card" href="/articles/x"></a><script type="application/json" id="article-index-data">${JSON.stringify(rows)}</script></main>`;
+const articleRows = [
+  { slug: "old", title: "古い記事", description: "説明A", eyebrow: "AI実録", published: "2026-10-31", checked: "2026-10-27" },
+  { slug: "new-b", title: "新しい記事B", description: "説明<B>", eyebrow: "", published: "2026-11-25", checked: "2026-11-20" },
+  { slug: "new-a", title: "新しい記事A", description: "", eyebrow: "AI実録", published: "2026-11-25", checked: "2026-11-24" },
+  { slug: "Bad Slug", title: "壊れた行", published: "2026-11-26" },
+  { slug: "no-date", title: "日付なし", published: "" },
+];
+const slugsOf = html => Array.from(topArticleItems(parseArticleIndex(html)), row => row.slug);
+// 公開日の新しい順。同じ日は確認日の新しい順。入力順に依らない。
+assert.deepEqual(slugsOf(indexPage(articleRows)), ["new-a", "new-b", "old"]);
+assert.deepEqual(slugsOf(indexPage([...articleRows].reverse())), ["new-a", "new-b", "old"]);
+assert.equal(topArticleItems(Array.from({ length: 9 }, (_, i) => ({ slug: `a${i}`, title: "t", published: "2026-11-01" }))).length, 6);
+// 本番は無いパスにも TOP の HTML を 200 で返す。目印が無い・壊れている時は0本（欄を隠す）。
+assert.equal(parseArticleIndex(indexSource).length, 0);
+assert.equal(parseArticleIndex('<script type="application/json" id="article-index-data">{broken</script>').length, 0);
+assert.equal(parseArticleIndex('<script type="application/json" id="article-index-data">{"a":1}</script>').length, 0);
+const articleHtml = renderTopArticleItems(topArticleItems(parseArticleIndex(indexPage(articleRows))));
+assert.match(articleHtml, /href="\/articles\/new-a"/);
+assert.match(articleHtml, /説明&lt;B&gt;/);
+assert.match(articleHtml, /<time datetime="2026-11-25">公開 2026\.11\.25<\/time>/);
+assert.doesNotMatch(articleHtml, /target="_blank"/);
 // official と other を除く全カテゴリを出す（実データは7種）。
 assert.ok(expected.topCategories.length >= 5 && expected.topCategories.length <= 9, `topCategories should be 6-9, got ${expected.topCategories.length}`);
 assert.match(landingThumbnail({ thumbnail: "" }, "test-thumb"), /top-thumb-placeholder/);
@@ -58,7 +79,8 @@ for (const id of [
   "top-new-arrivals",
   "top-new-arrivals-articles",
   "top-category-tiles",
-  "top-recent-releases",
+  "top-articles",
+  "top-articles-list",
   "site-footer",
 ]) {
   assert.equal((indexSource.match(new RegExp(`id=["']${id}["']`, "g")) || []).length, 1, `${id} must exist exactly once`);
@@ -84,6 +106,11 @@ const newArrivalsAt = indexSource.indexOf('id="top-new-arrivals"');
 const layoutAt = indexSource.indexOf('class="top-editorial-layout"');
 const statsAt = indexSource.indexOf('class="top-stats-bar"');
 assert.ok(morningAt < newArrivalsAt && newArrivalsAt < layoutAt && layoutAt < statsAt, "top order must place new arrivals after the morning edition and before the remaining sections");
+// 記事の欄は「最近のリリース」があった位置（カテゴリ群の先頭）に置き、記事が読めるまで隠しておく。
+const articlesAt = indexSource.indexOf('id="top-articles"');
+assert.ok(layoutAt < articlesAt && articlesAt < indexSource.indexOf('id="top-github-trending"'), "articles section must open the editorial layout");
+assert.match(indexSource, /<section id="top-articles"[^>]*hidden>/);
+assert.match(indexSource, /href="\/articles\/">すべて見る →/);
 assert.doesNotMatch(indexSource, /<h2 id="latest-news-title">最新のAIニュース<\/h2>/);
 const footer = indexSource.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1] || "";
 assert.match(footer, />このサイトの作り方<\/a>/);
@@ -95,6 +122,5 @@ assert.doesNotMatch(indexSource, /top-number-grid/);
 assert.equal((indexSource.match(/id=["']top-github-trending["']/g) || []).length, 1);
 
 console.log(JSON.stringify({
-  recentReleases: expected.recentReleases.map(article => article.id),
   topCategories: expected.topCategories.map(category => category.id),
 }, null, 2));

@@ -1,5 +1,6 @@
 """Top stats bar and site-count regression tests."""
 
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -53,6 +54,13 @@ old
         self.assertIn("累計記事数", first)
         self.assertNotIn("TOP_HERO_STATS", first)
         self.assertNotIn("今日の全57本を見る", first)
+        # 「うち公式リリース」は TOP では出さない（2026-11-29、リリースノートを TOP の導線から外した）。
+        self.assertNotIn("うち公式リリース", first)
+        # PC の列数（style.css の .top-stats-row）と指標の数をそろえる。ずれると右端が空く。
+        css = (Path(parse_news.__file__).resolve().parent / "style.css").read_text(encoding="utf-8")
+        columns = re.search(r"\.top-stats-row \{ display: grid; grid-template-columns: repeat\((\d+),", css)
+        self.assertIsNotNone(columns)
+        self.assertEqual(first.count('class="top-stat"'), int(columns.group(1)))
 
 
 if __name__ == "__main__":

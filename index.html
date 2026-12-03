@@ -76,7 +76,6 @@
       <a class="tab-btn active" href="/">🏠 TOP</a>
       <a class="tab-btn" href="/news">📰 AIニュース</a>
       <a class="tab-btn" href="/daily/">🌅 朝刊</a>
-      <a class="tab-btn" href="/official">📦 リリースノート</a>
       <a class="tab-btn" href="/articles/">📝 記事</a>
       <a class="tab-btn" href="/about">🛠️ 作り方</a>
     </nav>
@@ -97,10 +96,6 @@
     <a class="bnav-item" href="/daily/">
       <span class="bnav-icon">🌅</span>
       <span class="bnav-label">朝刊</span>
-    </a>
-    <a class="bnav-item" href="/official">
-      <span class="bnav-icon">📦</span>
-      <span class="bnav-label">リリース</span>
     </a>
     <a class="bnav-item" href="/articles/">
       <span class="bnav-icon">📝</span>
@@ -137,17 +132,18 @@
     </section>
 
     <div class="top-editorial-layout">
-      <section class="top-section top-release-section" aria-labelledby="recent-releases-title">
+      <!-- 記事（/articles/）の欄。一覧は build_articles.py が articles/index.html に埋める
+           #article-index-data を app.js が読んで描く。記事が無い・読めない時は欄ごと隠す -->
+      <section id="top-articles" class="top-section top-articles-section" aria-labelledby="top-articles-title" hidden>
         <div class="top-section-heading top-section-heading-row">
           <div>
-            <p class="top-section-kicker">OFFICIAL UPDATES</p>
-            <h2 id="recent-releases-title">最近のリリース</h2>
+            <p class="top-section-kicker">ARTICLES</p>
+            <h2 id="top-articles-title">記事</h2>
+            <p class="top-articles-subtitle">コードを書かずに、AIを仕事で使うまでの手順と実例</p>
           </div>
-          <a class="top-text-link" href="/official">すべて見る →</a>
+          <a class="top-text-link" href="/articles/">すべて見る →</a>
         </div>
-        <div id="top-recent-releases" class="top-release-list" aria-live="polite">
-          <p class="top-loading">リリースを読み込み中...</p>
-        </div>
+        <div id="top-articles-list" class="top-articles-list"></div>
       </section>
 
       <section class="top-section top-trending-section" aria-labelledby="top-trending-title">
@@ -178,7 +174,6 @@
       <div class="top-stats-row">
 <!-- TOP_STATS_BAR:start -->
         <div class="top-stat"><strong>6,925<small>本</small></strong><span>累計記事数</span></div>
-        <div class="top-stat"><strong>627<small>本</small></strong><span>うち公式リリース</span></div>
         <div class="top-stat"><strong>191<small>日分</small></strong><span>カバー期間</span></div>
         <div class="top-stat"><strong>1日2回</strong><span>更新頻度<br>JST 5:45 / 15:45</span></div>
         <div class="top-stat"><strong>0<small>分/日</small></strong><span>人の運用作業</span></div>
@@ -241,7 +236,7 @@
       <p>AIニュースを、現場の言葉に。</p>
       <div class="footer-social"><a href="https://x.com/AINavigatorJP" target="_blank" rel="noopener noreferrer">X</a><a href="https://note.com/fresh_ixora3727" target="_blank" rel="noopener noreferrer">note</a></div>
     </div>
-    <div class="footer-column"><h2>コンテンツ</h2><a href="/">TOP</a><a href="/news">AIニュース</a><a href="/official">リリースノート</a><a href="/about">作り方</a><a href="https://note.com/fresh_ixora3727" target="_blank" rel="noopener noreferrer">note</a><a href="/privacy">プライバシー</a></div>
+    <div class="footer-column"><h2>コンテンツ</h2><a href="/">TOP</a><a href="/news">AIニュース</a><a href="/articles/">記事</a><a href="/official">リリースノート</a><a href="/about">作り方</a><a href="https://note.com/fresh_ixora3727" target="_blank" rel="noopener noreferrer">note</a><a href="/privacy">プライバシー</a></div>
     <div class="footer-column"><h2>カテゴリ</h2><div id="footer-categories" class="footer-category-links"></div></div>
     <div class="footer-column"><h2>その他</h2><a href="/about">このサイトの作り方</a><a href="/about">このサイトについて</a></div>
   </footer>
