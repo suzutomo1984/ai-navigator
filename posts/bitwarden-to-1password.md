@@ -7,6 +7,7 @@ answer: パスキーまで移すなら、iPhoneのBitwardenアプリから1Passw
 published: 2026-10-31
 checked: 2026-10-27
 pr: false
+image: /assets/bitwarden-to-1password-ogp.webp
 sources:
   - title: Move your data from Bitwarden to 1Password | 1Password Support
     url: https://support.1password.com/import-bitwarden/

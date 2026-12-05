@@ -22,6 +22,7 @@ answer: 非エンジニアがAntigravityを始めるなら、まず個人のGoog
 published: 2026-11-25
 checked: 2026-11-24
 pr: false
+image: /assets/antigravity-usage-ogp.webp
 sources:
   - title: Choose your Antigravity | Google Antigravity Docs
     url: https://antigravity.google/docs/overview
