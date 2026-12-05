@@ -237,3 +237,22 @@ def test_publish_after_sitemap_generation(tmp_path, monkeypatch):
     assert '<loc>https://ai-navigator.dev/news</loc>' in sitemap
     assert sitemap.count('<loc>https://ai-navigator.dev/articles/bitwarden-to-1password</loc>') == 1
     assert (tmp_path / 'articles/bitwarden-to-1password.html').exists()
+
+
+def test_card_image_only_when_post_sets_image(tmp_path):
+    post = draft_posts(tmp_path)
+    meta, body = builder.load_post(post)
+    assert 'image' not in meta
+    page = builder.render_article(meta, body)
+    assert '<meta property="og:image" content="https://ai-navigator.dev/ogp.png">' in page
+    assert 'twitter:image' not in page
+    post.write_text(post.read_text(encoding='utf-8').replace('slug:', 'image: /assets/card-1.webp\nslug:', 1), encoding='utf-8')
+    meta, body = builder.load_post(post)
+    page = builder.render_article(meta, body)
+    assert '<meta property="og:image" content="https://ai-navigator.dev/assets/card-1.webp">' in page
+    assert '<meta name="twitter:image" content="https://ai-navigator.dev/assets/card-1.webp">' in page
+    data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page).group(1))
+    assert data[0]['image'] == 'https://ai-navigator.dev/assets/card-1.webp'
+    post.write_text(post.read_text(encoding='utf-8').replace('image: /assets/card-1.webp', 'image: /assets/card-1.png'), encoding='utf-8')
+    with pytest.raises(builder.PostError, match='image は /assets/'):
+        builder.load_post(post)

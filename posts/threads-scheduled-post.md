@@ -17,6 +17,7 @@ answer: Threadsだけなら、公式アプリの作成画面の「…」から�
 published: 2026-12-03
 checked: 2026-12-01
 pr: false
+image: /assets/threads-scheduled-post-ogp.webp
 sources:
   - title: "Threads (@threads) 予約投稿ができるようになった告知（2025-01-23）"
     url: https://www.threads.com/@threads/post/DFLXKN5yOQj

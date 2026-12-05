@@ -45,7 +45,7 @@ def load_post(path):
             if in_sources:
                 if value.strip(): fail(number, 'sources: の後は改行してください。')
             else:
-                if key not in {'slug','title','description','eyebrow','answer','published','checked','pr'}:
+                if key not in {'slug','title','description','eyebrow','answer','published','checked','pr','image'}:
                     fail(number, f'知らない項目「{key}」です。')
                 meta[key] = value.strip()
         else:
@@ -63,6 +63,8 @@ def load_post(path):
                 fail(locations[key], f'{key} は YYYY-MM-DD で入力してください。')
     if meta.get('pr', 'false') not in ('true', 'false'):
         fail(locations['pr'], 'pr は true または false にしてください。')
+    if meta.get('image') and not re.fullmatch(r'/assets/[A-Za-z0-9_-]+\.webp', meta['image']):
+        fail(locations['image'], 'image は /assets/<名前>.webp で指定してください。')
     return meta, '\n'.join(lines[end+1:]).strip()
 
 
@@ -209,7 +211,7 @@ p.then(function(){show(btn,"コピーしました",true);},function(){show(btn,"
 })();</script>'''
 
 
-def shell(title, description, url, content, structured=None, is_article=False, draft=False):
+def shell(title, description, url, content, structured=None, is_article=False, draft=False, image=None):
     about = (ROOT/'about.html').read_text(encoding='utf-8')
     scripts = about[about.index('  <!-- 旧ドメイン'):about.index('  <title>')]
     fonts = about[about.index('  <link rel="preconnect"'):about.index('  <link rel="stylesheet"')]
@@ -218,15 +220,19 @@ def shell(title, description, url, content, structured=None, is_article=False, d
     header = header.replace('class="tab-btn active"', 'class="tab-btn"').replace('class="bnav-item active"', 'class="bnav-item"')
     header = header.replace('class="tab-btn" href="/articles/"', 'class="tab-btn active" href="/articles/"').replace('class="bnav-item" href="/articles/"', 'class="bnav-item active" href="/articles/"')
     e = lambda s: html.escape(str(s), quote=True)
+    # 記事に image があればそのカード画像、無ければサイト共通の ogp.png。twitter:image は記事の画像がある時だけ足す。
+    og_image = BASE + image if image else BASE + '/ogp.png'
+    twitter_image = f'<meta name="twitter:image" content="{e(og_image)}">' if image else ''
     ld = '' if structured is None else '<script type="application/ld+json">'+json.dumps(structured, ensure_ascii=False).replace('<', '\\u003c')+'</script>'
     return f'''<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">{scripts}
-<title>{e(title)} | AI Navigator</title><meta name="description" content="{e(description)}">{'<meta name="robots" content="noindex">' if draft else ''}<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="{'article' if is_article else 'website'}"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="https://ai-navigator.dev/ogp.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}">{fonts}<link rel="stylesheet" href="/style.css"><link rel="canonical" href="{e(url)}">{ld}<style>{CSS}</style></head><body>{noscript}{header}<main id="article-main">{content}</main></body></html>'''
+<title>{e(title)} | AI Navigator</title><meta name="description" content="{e(description)}">{'<meta name="robots" content="noindex">' if draft else ''}<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="{'article' if is_article else 'website'}"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(og_image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}">{twitter_image}{fonts}<link rel="stylesheet" href="/style.css"><link rel="canonical" href="{e(url)}">{ld}<style>{CSS}</style></head><body>{noscript}{header}<main id="article-main">{content}</main></body></html>'''
 
 
 def render_article(meta, body, draft=False):
     e = html.escape; url = BASE+'/articles/'+meta['slug']; org = {'@type':'Organization','name':'AI Navigator'}
     article = {'@context':'https://schema.org','@type':'Article','headline':meta['title'],'description':meta['description'],'dateModified':meta['checked'],'author':org,'publisher':org,'mainEntityOfPage':url}
     if meta.get('published'): article['datePublished'] = meta['published']
+    if meta.get('image'): article['image'] = BASE + meta['image']
     breadcrumb = {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':link} for i,(name,link) in enumerate([('TOP',BASE+'/'),('記事',BASE+'/articles/'),(meta['title'],url)],1)]}
     structured = [article, {'@context':'https://schema.org','@type':'FAQPage','mainEntity':faq(body)}, breadcrumb]
     sources = ''.join('<li><a target="_blank" rel="noopener noreferrer" href="'+e(s.get('url',''),quote=True)+'">'+e(s['title'])+'</a></li>' if s.get('url') else '<li>'+e(s['title'])+'</li>' for s in meta['sources'])
@@ -245,7 +251,7 @@ def render_article(meta, body, draft=False):
         content += COPY_SCRIPT
     if draft:
         content = '<div class="draft-banner">下書き（公開前）・このページは本番に出ません</div>' + content
-    return shell(meta['title'],meta['description'],url,content,structured,True,draft)
+    return shell(meta['title'],meta['description'],url,content,structured,True,draft,meta.get('image'))
 
 
 def build(root=ROOT, publish=False, today=None):
