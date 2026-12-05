@@ -111,6 +111,12 @@ const introAt = indexSource.indexOf('class="top-intro"');
 const articlesAt = indexSource.indexOf('id="top-articles"');
 assert.ok(introAt < articlesAt && articlesAt < morningAt, "articles section must sit between the intro and the morning edition");
 assert.match(indexSource, /<section id="top-articles"[^>]*hidden>/);
+// SNS から TOP に来た人がニュースへ迷わず行けるよう、案内の行に朝刊（同じページ）と最新ニュースへのリンクを置く（2026-12-05）。
+const introSection = indexSource.match(/<section class="top-intro"[\s\S]*?<\/section>/)?.[0] || "";
+assert.match(introSection, /<a href="#top-morning-edition">今日の朝刊 ↓<\/a>/);
+assert.match(introSection, /<a href="\/news">最新ニュース →<\/a>/);
+assert.match(introSection, /<a href="\/about">このサイトについて<\/a>/);
+assert.match(styleSource, /#top-morning-edition\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--header-h\)/, "the morning edition must not hide under the fixed header after the jump");
 assert.match(indexSource, /href="\/articles\/">すべて見る →/);
 assert.doesNotMatch(indexSource, /<h2 id="latest-news-title">最新のAIニュース<\/h2>/);
 const footer = indexSource.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1] || "";

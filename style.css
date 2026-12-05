@@ -2721,10 +2721,14 @@ a { color: inherit; }
 #mob-date-btn, #sidebar-toggle { background: var(--paper); color: var(--ink); border-color: var(--rule); }
 #site-footer, #site-footer.top-site-footer { background: var(--paper); color: var(--ink-muted); border-top: 1px solid var(--rule); }
 
-.top-intro { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 12px 0 8px; }
-.top-intro p { color: var(--ink-muted); font-size: 13px; line-height: 1.6; }
-.top-intro a { margin-left: 8px; color: var(--brand-red); text-decoration: underline; text-underline-offset: 3px; }
+.top-intro { width: min(1080px, calc(100% - 32px)); margin: 0 auto; padding: 6px 0 2px; }
+.top-intro p { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; color: var(--ink-muted); font-size: 13px; line-height: 1.6; }
+/* 案内の行のリンク（今日の朝刊・最新ニュース・このサイトについて）。記事欄より目立たせず、押せる高さだけ確保する */
+.top-intro-links { display: inline-flex; flex-wrap: wrap; column-gap: 14px; }
+.top-intro a { display: inline-flex; align-items: center; min-height: 32px; color: var(--brand-red); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .top-morning-edition { width: min(1080px, calc(100% - 32px)); margin: 0 auto 34px !important; }
+/* 「今日の朝刊 ↓」で飛んだ時、固定ヘッダーの下に見出しが隠れないようにする */
+#top-morning-edition { scroll-margin-top: calc(var(--header-h) + 12px); }
 .top-morning-card, .top-morning-fallback {
   display: block;
   padding: 18px 22px 20px;
@@ -2835,8 +2839,9 @@ button, input, select, textarea { color: var(--ink); }
 @media (max-width: 768px) {
   #header { height: var(--header-h); }
   #bottom-nav { background: var(--paper); }
-  .top-intro { padding: 8px 0 4px; }
+  .top-intro { padding: 4px 0 0; }
   .top-intro p { font-size: 12px; }
+  .top-intro a { min-height: 40px; }
   .top-morning-edition { width: calc(100% - 24px); margin-bottom: 24px !important; }
   .top-morning-card, .top-morning-fallback { padding: 13px 14px 15px; }
   .top-morning-card h1, .top-morning-fallback h1 { font-size: 29px; }
