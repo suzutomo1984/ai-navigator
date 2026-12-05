@@ -121,6 +121,18 @@ assert.match(indexSource, /href="\/articles\/">すべて見る →/);
 assert.doesNotMatch(indexSource, /<h2 id="latest-news-title">最新のAIニュース<\/h2>/);
 const footer = indexSource.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1] || "";
 assert.match(footer, />このサイトの作り方<\/a>/);
+// キャッチと TOP の記事欄の言葉（2026-12-06 友也が Cockpit で選んだ）。
+const tagline = "AIを仕事で使いこなすための情報マガジン";
+assert.match(indexSource, new RegExp(`<span id="logo-tagline">${tagline}</span>`));
+assert.match(footer, new RegExp(`<p>${tagline}</p>`));
+assert.match(indexSource, /<h2 id="top-articles-title">AI活用ガイド<\/h2>/);
+assert.match(indexSource, /<p class="top-articles-subtitle">実際に仕事で使って分かった、AIツールの使い方と注意点<\/p>/);
+for (const page of ["index.html", "news.html", "official.html", "about.html", "privacy.html"]) {
+  const source = fs.readFileSync(path.join(root, page), "utf8");
+  const body = source.slice(source.indexOf("<body"));
+  assert.match(body, new RegExp(`id="logo-tagline">${tagline}<`), `${page} must show the new tagline next to the logo`);
+  assert.doesNotMatch(body, /AIニュースを、現場の言葉に。/, `${page} must not show the old tagline on screen`);
+}
 assert.match(styleSource, /\.top-morning-edition\s*\{/);
 assert.match(styleSource, /\.top-pickup-card\s*\{/);
 assert.match(styleSource, /@media \(max-width: 768px\)[\s\S]*?\.top-pickup-card \{[^}]*grid-template-columns: 104px minmax\(0, 1fr\)/);

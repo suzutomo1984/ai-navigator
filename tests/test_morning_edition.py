@@ -225,6 +225,31 @@ class MorningEditionTests(unittest.TestCase):
         self.assertIn("2026年9月28日（月）朝刊", page)
         self.assertIn("2026-09-28-am.html", page)
 
+    def test_archive_lists_morning_only_with_new_wording(self):
+        rows = [
+            {"date": "2026-06-24", "edition": "pm", "leadLine": "夕刊の見出し"},
+            {"date": "2026-06-25", "edition": "am", "leadLine": "朝刊の見出し"},
+        ]
+        page = edition.render_archive_html(rows)
+        self.assertIn("<h1>朝刊の一覧</h1>", page)
+        self.assertIn("<title>朝刊の一覧｜AI Navigator</title>", page)
+        self.assertNotIn("朝刊・夕刊", page)
+        self.assertNotIn("夕刊", page)
+        self.assertNotIn("2026-06-24-pm.html", page)
+        self.assertIn("2026-06-25-am.html", page)
+        self.assertIn('<span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>', page)
+        self.assertIn("<p>AIを仕事で使いこなすための情報マガジン</p>", page)
+        self.assertNotIn("AIニュースを、現場の言葉に。", page)
+
+    def test_issue_page_header_uses_new_tagline(self):
+        issue = edition.render_html(
+            date(2026, 9, 28), "am", [], [],
+            {"lead_line": "今日の一言", "summary": "要点", "deep_topics": []},
+            "2026-09-28T08:11:00+09:00", [],
+        )
+        self.assertIn('<span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>', issue)
+        self.assertNotIn("AIニュースを、現場の言葉に。", issue)
+
     def test_archive_and_issue_pages_include_gtm(self):
         archive = edition.render_archive_html([])
         issue = edition.render_html(
