@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">  <!-- 旧ドメイン(ai-news-eev.pages.dev)からの来訪を独自ドメインへ転送する。
+       note記事・過去のSNS投稿に旧URLが残っており、Cloudflare Pagesでは
+       pages.dev を301転送する手段が無いため（2026-08-16に_redirects・
+       Redirect Rulesの両方を実測して不可を確認）、クライアント側で転送する。
+       GA4より前に置き、旧ドメインでの計測発火とチラつきを防ぐ。 -->
+  <script>
+    (function () {
+      if (location.hostname === "ai-news-eev.pages.dev") {
+        location.replace("https://ai-navigator.dev" + location.pathname + location.search + location.hash);
+      }
+    })();
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NNQDZVDZ');</script>
+  <!-- End Google Tag Manager -->
+  <script>
+    // GTM移行後もJS側の gtag(...) 呼び出しを生かすためのスタブ。
+    // 実体は dataLayer.push なので、GTM がそのまま受け取る。
+    // ⚠️ これを消すと app.js の typeof ガードが false になり
+    //    select_content / select_item が静かに停止する（JSエラーは出ない）。
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+  </script>
+
+<title>Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順 | AI Navigator</title><meta name="description" content="Claude Codeのブラウザ操作で画面を奪われたりログインで止まったりする悩みを、無料のAIブラウザego liteで解決する手順を解説。Claude in Chrome等との違い、Windows導入の罠、実務での手応えと画面録画に向かない弱点をまとめます。"><meta property="og:title" content="Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順"><meta property="og:description" content="Claude Codeのブラウザ操作で画面を奪われたりログインで止まったりする悩みを、無料のAIブラウザego liteで解決する手順を解説。Claude in Chrome等との違い、Windows導入の罠、実務での手応えと画面録画に向かない弱点をまとめます。"><meta property="og:type" content="article"><meta property="og:url" content="https://ai-navigator.dev/articles/claude-code-browser-ego-lite"><meta property="og:image" content="https://ai-navigator.dev/assets/claude-code-browser-ego-lite-ogp.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順"><meta name="twitter:description" content="Claude Codeのブラウザ操作で画面を奪われたりログインで止まったりする悩みを、無料のAIブラウザego liteで解決する手順を解説。Claude in Chrome等との違い、Windows導入の罠、実務での手応えと画面録画に向かない弱点をまとめます。"><meta name="twitter:image" content="https://ai-navigator.dev/assets/claude-code-browser-ego-lite-ogp.webp">  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"><link rel="canonical" href="https://ai-navigator.dev/articles/claude-code-browser-ego-lite"><script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順", "description": "Claude Codeのブラウザ操作で画面を奪われたりログインで止まったりする悩みを、無料のAIブラウザego liteで解決する手順を解説。Claude in Chrome等との違い、Windows導入の罠、実務での手応えと画面録画に向かない弱点をまとめます。", "dateModified": "2026-12-05", "author": {"@type": "Organization", "name": "AI Navigator"}, "publisher": {"@type": "Organization", "name": "AI Navigator"}, "mainEntityOfPage": "https://ai-navigator.dev/articles/claude-code-browser-ego-lite", "datePublished": "2026-12-05", "image": "https://ai-navigator.dev/assets/claude-code-browser-ego-lite-ogp.webp"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "ego liteは無料ですか？アカウント登録は必要ですか？", "acceptedAnswer": {"@type": "Answer", "text": "2026年12月3日時点の公式ダウンロードFAQによると、無料でアカウント登録・サインインとも不要です（Claude Code側の契約は別途）。プライバシーポリシーには将来有料機能を導入した場合の記載もあります。"}}, {"@type": "Question", "name": "WindowsとMacのどちらに対応していますか？", "acceptedAnswer": {"@type": "Answer", "text": "macOS（Intel / Apple Silicon）とWindows（beta表記）に対応しています。Linux版はロードマップ上で時期未定です。"}}, {"@type": "Question", "name": "Chromeから移行すると元のChromeに影響はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "コピー移行のため元のChromeのデータやログインはそのまま残ります。移行後に増えたログインや拡張機能は自動同期されません。"}}, {"@type": "Question", "name": "移行したのに未ログインのサイトがある時はどうしますか？", "acceptedAnswer": {"@type": "Answer", "text": "初回だけhandOff()で操作を受け取ってログインしてください（私の環境ではGoogleは引き継がれ、claude.aiとMicrosoft 365は未引き継ぎでした）。一度入れば別Spaceでもログイン状態が残ります。"}}, {"@type": "Question", "name": "自分が途中まで進めたタブをそのままAIに引き継げますか？", "acceptedAnswer": {"@type": "Answer", "text": "タブの題名に目印を付けてlistTaskSpaces()から探し、claimTaskSpaceで引き取って操作したあとfinish({ keep: [page] })で閉じずに返せます。"}}, {"@type": "Question", "name": "AIの操作画面をきれいな動画で録画できますか？", "acceptedAnswer": {"@type": "Answer", "text": "2026年12月3日時点では向きません。操作中は青い縁・白い霞・操作バー・AIカーソルが重なり、消す設定もCDP経由の動画取得手段も確認できませんでした。動画撮影はagent-browser等と使い分けます。"}}]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TOP", "item": "https://ai-navigator.dev/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://ai-navigator.dev/articles/"}, {"@type": "ListItem", "position": 3, "name": "Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順", "item": "https://ai-navigator.dev/articles/claude-code-browser-ego-lite"}]}]</script><style>
+#article-main { max-width:760px; margin:var(--header-h) auto 0; padding:30px 22px 100px; line-height:1.8; overflow-wrap:anywhere; }
+#article-main h1 { font-family:"Noto Serif JP",serif; font-size:clamp(27px,5vw,40px); line-height:1.4; margin:12px 0; }
+#article-main h2 { font-size:23px; border-bottom:1px solid var(--rule-strong); margin:42px 0 14px; padding-bottom:8px; scroll-margin-top:calc(var(--header-h) + 16px); }
+#article-main h3 { font-size:18px; font-weight:700; margin:28px 0 8px; }
+#article-main p, #article-main ul, #article-main ol { margin:14px 0; line-height:1.8; }
+#article-main ul, #article-main ol { padding-left:1.5em; }
+.crumb,.article-meta { color:var(--ink-muted); font-size:12px; }
+.eyebrow { color:var(--brand-red); font-weight:700; font-size:12px; margin-top:20px; }
+.answer { border-left:3px solid var(--brand-red); background:rgba(255,51,95,.06); padding:16px; margin:24px 0; }
+.answer-label { display:block; color:var(--brand-red); font-size:12px; font-weight:700; }
+.draft-banner { padding:14px 16px; margin-bottom:24px; border:2px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); color:var(--brand-red); font-weight:700; overflow-wrap:anywhere; }
+.draft-badge { display:inline-block; color:var(--brand-red); border:1px solid var(--brand-red); border-radius:var(--radius-sm); padding:1px 7px; font-size:12px; font-weight:700; }
+.article-image { margin:22px 0; } .article-image img { display:block; max-width:100%; height:auto; }
+.article-body ul > li, .sources ul > li { list-style:disc; }
+.article-body ol > li { list-style:decimal; }
+.article-toc { border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); padding:14px 18px; }
+.article-toc summary { cursor:pointer; font-weight:700; }
+.article-toc summary::before { content:'＋'; margin-right:8px; }
+.article-toc[open] summary::before { content:'−'; }
+#article-main .article-toc ol { margin:12px 0 0; padding-left:1.6em; }
+.article-toc li { list-style:decimal; margin:6px 0; line-height:1.7; }
+.article-toc a { color:var(--ink); }
+.placeholder { border:1px dashed var(--rule-strong); aspect-ratio:16/9; display:grid; place-items:center; margin:22px 0; padding:16px; text-align:center; color:var(--ink-muted); }
+.sources { border-top:1px solid var(--rule); margin-top:40px; padding-top:16px; font-size:13px; }
+.table-wrap { overflow-x:auto; max-width:100%; } table { border-collapse:collapse; font-size:14px; } th,td { border:1px solid var(--rule); padding:8px; }
+#article-main code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; font-size:.88em; color:#a3123a; background:#ece4d1; border:1px solid var(--rule); border-radius:4px; padding:.05em .35em; white-space:nowrap; overflow-wrap:normal; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+#article-main code.long { white-space:normal; overflow-wrap:anywhere; }
+.code-block { margin:10px 0 22px; border-radius:var(--radius-sm); background:#25231f; color:#f7f3e8; overflow:hidden; max-width:100%; }
+.code-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px 6px 14px; border-bottom:1px solid rgba(247,243,232,.16); font-size:12px; }
+.code-lang { color:#cfc7b6; font-weight:700; letter-spacing:.02em; }
+.copy-btn { font:inherit; font-size:12px; font-weight:700; color:#f7f3e8; background:transparent; border:1px solid rgba(247,243,232,.4); border-radius:4px; padding:3px 10px; cursor:pointer; min-width:7.5em; }
+.copy-btn:hover, .copy-btn:focus-visible { background:rgba(247,243,232,.12); }
+.copy-btn.copied { color:#25231f; background:#8fd6a1; border-color:#8fd6a1; }
+#article-main .code-block pre { margin:0; padding:12px 14px; overflow-x:auto; white-space:pre; overflow-wrap:normal; line-height:1.6; }
+#article-main .code-block code { color:inherit; background:none; border:0; padding:0; font-size:14px; white-space:pre; overflow-wrap:normal; }
+.article-card { display:block; padding:22px 0; border-bottom:1px solid var(--rule); color:inherit; } .article-card h2 { margin:0 0 8px!important; border:0!important; } .article-card p { margin:4px 0!important; }
+/* 記事のサムネ（頭の設定に image がある記事だけ）。1200×630 の比率を保ち、幅は親に合わせる。 */
+.article-thumb { display:block; width:100%; height:auto; aspect-ratio:1200/630; object-fit:cover; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); }
+.article-hero { margin:20px 0 0; } .article-hero .article-thumb { max-width:100%; }
+.article-card.with-thumb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; align-items:start; }
+.article-card-body { display:block; min-width:0; }
+@media (max-width: 768px) { .article-card.with-thumb { grid-template-columns:minmax(0,1fr); gap:12px; } }
+</style></head><body>  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NNQDZVDZ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="header">
+    <a href="/" id="logo">
+      <span id="logo-icon">Ai</span>
+      <div id="logo-group">
+        <span id="logo-text">AI Navigator</span>
+        <span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>
+      </div>
+    </a>
+
+    <nav id="tabbar">
+      <a class="tab-btn" href="/">🏠 TOP</a>
+      <a class="tab-btn" href="/news">📰 AIニュース</a>
+      <a class="tab-btn" href="/daily/">🌅 朝刊</a>
+      <a class="tab-btn active" href="/articles/">📝 記事</a>
+      <a class="tab-btn" href="/about">🛠️ 作り方</a>
+    </nav>
+
+    <div style="flex-shrink:0; width:1px;"></div>
+  </header>
+
+  <!-- ボトムナビ -->
+  <nav id="bottom-nav">
+    <a class="bnav-item" href="/">
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label">TOP</span>
+    </a>
+    <a class="bnav-item" href="/news">
+      <span class="bnav-icon">📰</span>
+      <span class="bnav-label">ニュース</span>
+    </a>
+    <a class="bnav-item" href="/daily/">
+      <span class="bnav-icon">🌅</span>
+      <span class="bnav-label">朝刊</span>
+    </a>
+    <a class="bnav-item active" href="/articles/">
+      <span class="bnav-icon">📝</span>
+      <span class="bnav-label">記事</span>
+    </a>
+    <a class="bnav-item" href="/about">
+      <span class="bnav-icon">🛠️</span>
+      <span class="bnav-label">作り方</span>
+    </a>
+  </nav>
+
+<main id="article-main"><nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</nav><div class="eyebrow">AI実録</div><h1>Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</h1><div class="article-meta">確認日 2026-12-05 ・ 公開 2026-12-05 ・ AI Navigator</div><figure class="article-hero"><img class="article-thumb" src="/assets/claude-code-browser-ego-lite-ogp.webp" alt="Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順" width="1200" height="630" loading="eager" decoding="async"></figure><aside class="answer"><span class="answer-label">先に結論</span>Claude Codeにブラウザ操作を任せても作業画面を奪われたくないなら、無料のAIブラウザ「ego lite（ego-browser）」が有力です。AIは専用のSpaceの裏側で動くため画面に出てこず、AIの作業中も人は同じブラウザで別の作業を続けられます。ログインや人間確認はhandOffで人に渡し、逆に人が開いたタブも題名の目印から引き継いで閉じずに返せます。一方、操作中は青い縁や操作バーが重なるため画面録画には向かず、「画面に映さない裏作業」に使うのが適しています。</aside><details class="article-toc" open><summary>目次</summary><ol><li><a href="#sec-1">ego liteとは？Claude Codeのブラウザ操作で選ばれる理由</a></li><li><a href="#sec-2">Claude in Chrome・内蔵ブラウザ・Playwright MCPとの違い</a></li><li><a href="#sec-3">実務で使って良かった点と、投稿と体験がずれた点</a></li><li><a href="#sec-4">人が開いたタブをAIに引き継いで操作させ、閉じずに返す手順</a></li><li><a href="#sec-5">Windowsでego liteを入れてClaude Codeから動かす手順</a></li><li><a href="#sec-6">ログイン済みブラウザを任せる前のプライバシーと安全設定</a></li><li><a href="#sec-7">ego liteが合わない使い方：画面録画には向かない</a></li><li><a href="#sec-8">よくある質問</a></li><li><a href="#sec-9">まとめ</a></li></ol></details><script>(function(){const toc=document.currentScript.previousElementSibling;const mobile=window.matchMedia("(max-width: 768px)");function update(){toc.open=!mobile.matches;} update();if(mobile.addEventListener) mobile.addEventListener("change",update);else if(mobile.addListener) mobile.addListener(update);})();</script><article class="article-body"><p>Claude Codeにブラウザ操作を任せると、作業画面を奪われる点と、ログインや人間確認で止まる点の2つが壁になります。</p>
+<p>私は2026年12月1日にWindowsへAI向けブラウザの<strong>ego lite</strong>（CLI名<code>ego-browser</code>）を入れ、仕事の管理画面や各種サービスで試しました。2026年12月3日時点の公式情報と<code>ego-browser skill</code>（ガイドv2.2.1）で確かめた仕様、実際に使えた作業と事前情報とのズレ、合わない使い方をまとめます。</p>
+<h2 id="sec-1">ego liteとは？Claude Codeのブラウザ操作で選ばれる理由</h2>
+<p>ego liteはCITRO LABS PTE. LIMITEDが提供するChromiumベースの<strong>AIブラウザ</strong>です（手元の2026年12月3日時点は<code>0.6.4.28</code>、Chromium <code>158.0.8127.89</code>、Node <code>v26.13.0</code>）。通常のブラウザ機能に加え、AI専用の<strong>Space</strong>と接続CLI<strong>ego-browser</strong>を内蔵しています。</p>
+<figure class="article-image"><img src="/assets/ego-lite-official-top.webp" alt="ego(lite)の公式日本語トップページ。ログインが必要なサイトも含めた自動操作と、Windows（beta）版のダウンロードボタンが表示されている"></figure>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>公式仕様（2026年12月3日確認）</th></tr></thead><tbody><tr><td>料金・登録</td><td>無料。アカウント登録・サインイン不要</td></tr><tr><td>対応OS</td><td>macOS（Intel / Apple Silicon）、Windows（ベータ版）。Linuxは時期未定</td></tr><tr><td>対応エージェント</td><td>Claude Code・Codex・Cursor・Gemini CLI・OpenCode等（シェル実行できるエージェント全般）</td></tr><tr><td>データ移行</td><td>Chrome・Edge・Brave・Vivaldi・Firefox・Safari（macOS）等からコピー移行可</td></tr><tr><td>接続方式</td><td>オンボーディング時に<code>~/.claude/skills/</code>等へ<code>ego-browser</code>スキルを自動配置</td></tr></tbody></table></div>
+<p>人の作業とAIの作業をSpace単位に分けるため、ブラウザ操作をAIに任せても作業中のウィンドウが前面に飛び出しません。</p>
+<figure class="article-image"><img src="/assets/ego-lite-agent-demo.webp" alt="ego liteでAIがこのサイト（ai-navigator.dev）を操作している様子の動画。AIがトップページを下へスクロールして戻り、メニューの「記事」を押して記事の一覧を開く。画面の周りは青い光の縁で囲まれ、下中央に「Agent is in control／Take over／Stop」の操作バー、AIカーソルの横に「記事の一覧を開く」などの吹き出しが出ている（2026年12月5日撮影・約9秒。1秒4コマに間引いています）"></figure>
+<h2 id="sec-2">Claude in Chrome・内蔵ブラウザ・Playwright MCPとの違い</h2>
+<p><code>claude code ブラウザ操作</code>で上位に出る公式の3手法と、普段私が併用している<strong>agent-browser</strong>、<strong>ego lite</strong>を公式情報（2026年12月3日確認）と実測で比べます。</p>
+<div class="table-wrap"><table><thead><tr><th>道具</th><th>ログイン引き継ぎ</th><th>作業画面への割り込み</th><th>主な前提・特徴</th></tr></thead><tbody><tr><td>ego lite</td><td>Chrome等からコピー可（未移行は初回ログイン後Space間で保持）</td><td>裏のSpaceで動き前面に出ない</td><td>無料・登録不要。他エージェント共用可。Windowsはベータ版</td></tr><tr><td>Claude in Chrome</td><td>普段のChrome / Edgeのログインを共有</td><td>見えるChrome上で実行</td><td>Anthropic直契約有料プラン＋<code>/login</code>必須。APIキー・WSL非対応</td></tr><tr><td>Desktop内蔵ブラウザ</td><td>引き継がない（空プロファイル。中でサインイン可）</td><td>アプリ内ペイン</td><td>Desktopアプリ限定。開発確認向きでCLI非対応</td></tr><tr><td>Playwright MCP</td><td>既定は隔離環境（既存接続は別設定）</td><td><code>--headless</code>で非表示可</td><td>Node.js必須。クロスブラウザ向き。MCP定義がコンテキスト消費</td></tr><tr><td>agent-browser</td><td>引き継がない（専用プロファイル運用）</td><td>前面に出ない</td><td>無料CLIで高速。ボット確認が厳しいサイトで止まりやすい</td></tr></tbody></table></div>
+<p>ログイン済みの管理画面を触らせたいのに、Claude in Chromeは普段の画面と競合し、内蔵ブラウザやPlaywright MCPは未ログインから始まります。ego liteはこの間を埋める道具です。</p>
+<h3>agent-browserとの速度比較（各1回の計測）</h3>
+<p>2026年12月1日にWindowsで<code>example.com</code>を開き、読み取りからリンク移動までを<strong>各1回ずつ</strong>測りました。</p>
+<div class="table-wrap"><table><thead><tr><th>操作</th><th>ego lite（1回）</th><th>agent-browser（1回）</th></tr></thead><tbody><tr><td>起動＋開く</td><td>0.7秒（Space 0.3秒＋goto 0.4秒）</td><td>1.5秒</td></tr><tr><td>読み取り</td><td>0.08秒</td><td>0.08秒</td></tr><tr><td>押して移動を待つ</td><td>0.7秒</td><td>0.5秒</td></tr><tr><td>前面に出るか</td><td>出ない</td><td>出ない</td></tr></tbody></table></div>
+<p>速さはほぼ同等で、違いはログインの扱いと人への受け渡し機能にあります。</p>
+<h2 id="sec-3">実務で使って良かった点と、投稿と体験がずれた点</h2>
+<p>SNSの紹介投稿では「既存のログインを再利用」と語られますが、Windowsで複数サービスを試すと、通った点と事前情報からずれた点の両方がありました。</p>
+<h3>AIが裏で操作している間も、自分は同じブラウザで別の作業を続けられる</h3>
+<p>使ってみて一番良かったのは、<strong>AIが裏のSpaceで操作している間に、自分が同じego liteで別の画面を操作しても、まったく問題が起きなかったこと</strong>です。2026年12月5日、AIに仕事のLooker Studioレポートの手直しを任せている間も、私はブラウザで自分の作業を続けていました。AIの作業は止まらず、私の操作が横取りされることもありませんでした。</p>
+<p>これまでのブラウザ操作の道具では、AIが動いている間は画面やマウスを譲って、終わるのを待つことが多くありました。ego liteではAIの作業と人の作業がSpaceで分かれているので、「任せたら待つ」が「任せながら自分も進める」に変わります。</p>
+<p>ただし、AIが作業中のSpaceそのものを開いてページを触ると、操作が人に移り、AIは<code class="long">Control of this task space is with the user</code>で止まります（2026年12月5日確認）。AIの様子を見たい時は画面を表示するだけにして、自分の作業は別のSpaceやタブで進めます。</p>
+<h3>作業画面に出てこず、Looker Studio・GA4の設定を任せられた</h3>
+<p>もう1つ助かったのは<strong>操作中に一度も画面の前へ出てこない点</strong>です。Googleアカウントのログイン状態は移行後に引き継がれており、2026年12月2日〜3日に仕事の管理画面を再ログインなしで操作できました。</p>
+<ul><li><strong>仕事のLooker Studioレポート</strong>: テキスト書き換え、ページ複製・改名、グラフ追加、積み上げ棒から横並びへの切替、折れ線の対数目盛やフィルタ設定まで裏側で実行できた</li><li><strong>GA4の設定</strong>: ファネルデータ探索や経路データ探索を開き、ステップ条件・パラメータ・時間の制約・期間・内訳ディメンションを設定できた</li></ul>
+<h3>投稿とのズレ：引き継がれないログインは初回に人が通す</h3>
+<p>一方で、すべてのログインが自動で引き継がれたわけではありません（2026年12月1日〜3日確認）。</p>
+<div class="table-wrap"><table><thead><tr><th>サービス</th><th>移行直後</th><th>対処と結果</th></tr></thead><tbody><tr><td>Google（Looker Studio・GA4）</td><td>引き継がれていた</td><td>再ログインなしで編集・設定できた</td></tr><tr><td>claude.ai</td><td>未ログイン（ログイン画面へ転送）</td><td><code>handOff()</code>で人がログイン後、<code>takeOverTaskSpace</code>で引き取ると人間確認なしで移動できた</td></tr><tr><td>Microsoft 365</td><td>未ログイン（サインイン画面へ転送）</td><td>人がログインした後は、新しく作った別Spaceでも状態が残り回答取得まで通った</td></tr></tbody></table></div>
+<p>「Chrome移行で全部ログイン済みになる」と当てにせず、<strong>初回は人がログインする前提で手順を組む</strong>方が確実です。</p>
+<p>ログインや人間確認に当たったら、AIが<code>task.handOff()</code>で止まり、人がego liteの窓でそのSpaceを開いて通したあと、<code class="long">takeOverTaskSpace(spaceId)</code>で引き取らせます。11月30日にagent-browserで<code>claude.ai</code>のCloudflare確認を通せなかった場面も、12月1日にこの型で越えられました（ログイン中に確認が出たかは未確認）。一度入れば<strong>新しいSpaceをまたいでもログイン状態が残ります</strong>。</p>
+<figure class="article-image"><img src="/assets/ego-lite-spaces.webp" alt="ego liteのSpace一覧（Alt+Sで開く画面）。左が人が使っているSpace、中央がAIが操作中のSpaceで「Running」の印と青い縁が付き、右の「＋」で新しいSpaceを作れる。人はこの一覧からAIのSpaceを開いて引き継げる（2026年12月5日撮影。画面の中身はぼかし、Space名は置き換えています）"></figure>
+<p>なお、<code>takeOverTaskSpace</code>直後に<code>task.userPage()</code>が<code>undefined</code>を返すことがあるため、その場合は<code>task.tabs()</code>から<code>openedBy: &quot;agent&quot;</code>のタブを選んで<code>adopt()</code>します。</p>
+<h2 id="sec-4">人が開いたタブをAIに引き継いで操作させ、閉じずに返す手順</h2>
+<p>さきほどの<code>handOff()</code>とは逆に、「自分がログインして途中まで進めた画面を、そのままAIに引き継いで続きをやらせたい」場面もあります。ただ、人がいま見ているSpaceはAPIでもブラウザの窓の題名でも1つに決まりません（実測でも同じ題名のSpaceが2つ並び、判別できませんでした）。</p>
+<h3>1. ブックマークレットで目印を付けて引き取る</h3>
+<p>解決策は、人が渡したいタブの題名に一時的な目印を付け、AI側のスクリプトが一覧から探して引き取るやり方です。</p>
+<ol><li>人が渡したいタブでブックマークレットを押し、タブの題名に決まった目印を付ける</li><li>AI側が<code>listTaskSpaces()</code>の<code>recentTabTitles</code>から目印付きのSpaceを探し、<code>claimTaskSpace</code>で引き取る</li><li>引き取ったタブの目印を外して続きの操作を進める</li></ol>
+<p>この流れは2026年12月3日に<code>example.com</code>で通し確認でき、CSPが設定されたSNSのページでも題名に目印を付けられました。</p>
+<h3>2. 引き取りと再開でつまずきやすい2点</h3>
+<p>1つ目は<strong>引き取り直後のタブ選び</strong>です。<code>claimTaskSpace</code>の直後に「activeのタブ」を<code>adopt()</code>したところ、人が開いていた別のタブ（パスワード管理のサインイン画面）を掴んで<code>goto</code>で上書きしてしまう失敗がありました。引き取った後は<code>openedBy: &quot;agent&quot;</code>のタブを選んで操作します。</p>
+<p>2つ目は<strong>途中で人が操作を取り戻した時の再開</strong>です。2026年12月5日の確認では、AIの操作中に人が窓側で操作を取ると<code class="long">Control of this task space is with the user</code>で止まりました。この後で再開しようとしても、そのSpaceが一覧から消えていて引き取れないことがあり、別の新しいSpaceで続けました。再開用のスクリプトには「対象のSpaceが無ければ新しいSpaceを作る」分岐を持たせます。</p>
+<h3>3. 作業後はタブを閉じずに返す</h3>
+<p>AIの作業が終わったら、<code>finish({ keep: [page] })</code>を呼んで人のタブを閉じずに返します。2026年12月3日には、実際の仕事の表を開いたタブで「引き取り→返却」まで通しで動きました。なお、人が引き取らせたSpaceを後から<code>finish</code>しようとした際、すでに人の側へ戻っていて<code>task has ended</code>で止まることがあります。この表示で止まった場合は再試行しません。</p>
+<h2 id="sec-5">Windowsでego liteを入れてClaude Codeから動かす手順</h2>
+<p>導入は数分ですが、Windowsには<strong>2つの落とし穴</strong>があります。公式の<code>install-windows.md</code>とガイドv2.2.1に沿って整理します。</p>
+<h3>1. インストールとデータ移行</h3>
+<p><a href="https://lite.ego.app/ja/download">公式ダウンロードページ</a>からWindows（beta）版を入れます（macOSはDMG）。SmartScreenが出たら「詳細情報」→実行を選びます。</p>
+<figure class="article-image"><img src="/assets/ego-lite-download.webp" alt="ego(lite)の公式日本語ダウンロードページ。macOS版とWindows（beta）版のダウンロードボタンが並んでいる"></figure>
+<p>オンボーディングでChrome等からの移行を選べます。コピー形式のため<strong>元のChromeは変わらず</strong>、移行後の自動同期もされません。完了するとPATH登録と<code class="long">~/.claude/skills/ego-browser/</code>への配置が自動で終わります。</p>
+<h3>2. 【落とし穴1】導入直後のシェルでコマンドが見つからない</h3>
+<p>追加されたPATHは新しいプロセスにしか届きません。ターミナルやClaude Codeを開き直すか、PowerShellで次を実行して読み直します（実体は<code class="long">%USERPROFILE%\.local\share\ego\active_version_dir\ego-browser.exe</code>）。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">PowerShell</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>$env:Path = [Environment]::GetEnvironmentVariable(&#x27;Path&#x27;,&#x27;User&#x27;) + &#x27;;&#x27; + $env:Path
+ego-browser --version</code></pre></div>
+<p>2026年12月3日の実行では<code>ego-browser 0.6.4.28</code>と返りました。<code>ego-browser skill</code>の末尾に<code class="long">[ego-browser:skill] end of guide</code>が出れば準備完了です。</p>
+<h3>3. Claude Codeから<code>/ego-browser</code>を呼ぶ</h3>
+<p>Claude Code（CLI、またはデスクトップ版の<strong>Code</strong>タブ。Coworkタブには出ません）で、まず中立ページを開く確認から始めます。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>/ego-browser https://example.com を開いて、タイトルとリンク先を教えて</code></pre></div>
+<p>公式ガイドはBypass permissionsを例示していますが必須ではなく、個別承認や許可ルールでも動かせます。</p>
+<h3>4. 【落とし穴2】PowerShellで<code>-e</code>に複数行を渡さない</h3>
+<p>Windows PowerShell 5.1は引数から<code>&quot;</code>を削るため、<code>-e</code>へ複数行や二重引用符入りのコードを渡すと壊れます。公式ガイドどおり<strong>UTF-8の<code>.mjs</code>を書いて<code>await import()</code>で実行</strong>し、続きや終了（<code class="long">await task.finish({ keep: [] })</code>）も1回ごとに別ファイルにします。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">javascript</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>// round-01.mjs
+const task = await taskSpace(&quot;check example&quot;);
+const page = task.page(&quot;p1&quot;);
+await page.goto(&quot;https://example.com&quot;);
+console.log(await page.snapshot());</code></pre></div>
+<div class="code-block"><div class="code-head"><span class="code-lang">PowerShell</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>ego-browser nodejs -e &quot;await import(&#x27;file:///C:/Users/&lt;名&gt;/ego/round-01.mjs&#x27;)&quot;</code></pre></div>
+<p>2026年12月3日に実行すると、要素参照（<code>ref=1</code>、<code>loc=href:...</code>）付きのsnapshotが返りました。</p>
+<h2 id="sec-6">ログイン済みブラウザを任せる前のプライバシーと安全設定</h2>
+<p>仕事用アカウントを触らせる前に、公式ドキュメント（2026年12月3日確認）から3点を押さえます。</p>
+<ol><li><strong>利用状況の送信をオフにする</strong>: <code class="long">Settings → Profile → Citro Labs services</code>の「Help improve ego(lite)’s features and performance」がオンだと、閲覧URLに加え<strong>タスク内容・実行記録・関連ページ内容</strong>が送信されます（プライバシーポリシー）。オフにすれば通常操作でCitro Labs側へページ内容は送られません。</li><li><strong>ページ内容は接続先AIへ渡る</strong>: パスワードやCookieはローカルに留まり外部AIから直接読めません（0.6.4.22以降はNode CDPのCookie読み取りも既定ブロック）。ただし読み取った文字や画像はClaude Code等のモデルへ送られます。</li><li><strong>Spaceは権限の境界ではない</strong>: Spaceはタブの区切りでアカウント分離ではありません（Spaceドキュメント）。操作前に表示中のアカウントを確認し、パスワードや認証コードはチャットへ貼らない運用にします。</li></ol>
+<h2 id="sec-7">ego liteが合わない使い方：画面録画には向かない</h2>
+<p>2026年12月1日・3日の検証では、<strong>操作画面の録画には向かない</strong>ことも分かりました。ウィンドウ録画（openscreen）でSpaceを撮ると次が映り込みます。</p>
+<ul><li>青い光の縁と点々の白い霞がかかり、画面が白っぽくぼける</li><li>下部中央に「<code>&lt;Space名&gt;</code> Agent is in control / Take over / Stop」の操作バーが出て入力欄に重なる</li><li>AIカーソルと操作ラベルの吹き出しが映り、最後のラベルが残る</li><li>ブックマークバー・拡張アイコン・URL欄・パスワード管理拡張の吹き出しも映り、1920×1032で16:9にならない</li></ul>
+<figure class="article-image"><img src="/assets/ego-lite-agent-control.webp" alt="ego liteでAIが仕事のLooker Studioレポートを操作している画面。周りに青い光の縁と白い点々の霞がかかり、下中央に「Agent is in control／Take over／Stop」の操作バー、メニューの上にAIカーソルと「open page menu」の吹き出しが出ている（2026年12月5日撮影。レポートの中身・URL・ブックマークはぼかし、Space名は置き換え）"></figure>
+<p>ブラウザ内部のCDP録画も、<code>Page.captureScreenshot</code>連写は4.3fps、<code>Page.startScreencast</code>は<code>Page.screencastFrameAck</code>の<code>sessionId</code>が拒否されて3コマで止まりました。重ね表示を消す設定も<code>help()</code>にありません。</p>
+<figure class="article-image"><img src="/assets/ego-lite-changelog.webp" alt="ego(lite)の公式日本語変更履歴（2026年12月2日更新、バージョン0.6.4.28）。Spaceメニューやエージェント操作UIの改善が継続的に入っている"></figure>
+<p>2026年12月3日時点の公式変更履歴（0.6.4.28）でも重ね表示を消す変更はなく、「AIが操作中」を見せる方向に作り込まれています。<strong>画面録画はagent-browser等に任せ、ego liteは画面に映さない裏側の設定・調査に使う</strong>のが現実的です。</p>
+<h2 id="sec-8">よくある質問</h2>
+<h3>ego liteは無料ですか？アカウント登録は必要ですか？</h3>
+<p>2026年12月3日時点の公式ダウンロードFAQによると、無料でアカウント登録・サインインとも不要です（Claude Code側の契約は別途）。プライバシーポリシーには将来有料機能を導入した場合の記載もあります。</p>
+<h3>WindowsとMacのどちらに対応していますか？</h3>
+<p>macOS（Intel / Apple Silicon）とWindows（beta表記）に対応しています。Linux版はロードマップ上で時期未定です。</p>
+<h3>Chromeから移行すると元のChromeに影響はありますか？</h3>
+<p>コピー移行のため元のChromeのデータやログインはそのまま残ります。移行後に増えたログインや拡張機能は自動同期されません。</p>
+<h3>移行したのに未ログインのサイトがある時はどうしますか？</h3>
+<p>初回だけ<code>handOff()</code>で操作を受け取ってログインしてください（私の環境ではGoogleは引き継がれ、claude.aiとMicrosoft 365は未引き継ぎでした）。一度入れば別Spaceでもログイン状態が残ります。</p>
+<h3>自分が途中まで進めたタブをそのままAIに引き継げますか？</h3>
+<p>タブの題名に目印を付けて<code>listTaskSpaces()</code>から探し、<code>claimTaskSpace</code>で引き取って操作したあと<code>finish({ keep: [page] })</code>で閉じずに返せます。</p>
+<h3>AIの操作画面をきれいな動画で録画できますか？</h3>
+<p>2026年12月3日時点では向きません。操作中は青い縁・白い霞・操作バー・AIカーソルが重なり、消す設定もCDP経由の動画取得手段も確認できませんでした。動画撮影は<code>agent-browser</code>等と使い分けます。</p>
+<h2 id="sec-9">まとめ</h2>
+<ul><li><strong>裏で動く</strong>: 専用Spaceのため作業画面に出てこず、AIの作業中も人は同じブラウザで別の作業を続けられる。無料・登録不要で始められる</li><li><strong>初回ログイン前提で組む</strong>: Googleは引き継がれたがclaude.ai・Microsoft 365は未引き継ぎ。<code>handOff()</code>でログインすればSpaceをまたいで残る</li><li><strong>開いているタブも引き継げる</strong>: 題名の目印から<code>claimTaskSpace</code>で引き取り、<code>openedBy: &quot;agent&quot;</code>を選んで操作後に<code>finish({ keep: [page] })</code>で閉じずに返す</li><li><strong>Windowsの2つの罠を避ける</strong>: 導入直後はPATHを読み直し、PowerShellでは<code>-e</code>に複数行を渡さず<code>.mjs</code>ファイルで実行する</li><li><strong>画面に映さない操作に絞る</strong>: 青い縁や操作バーが映るため画面録画には使わず、Looker StudioやGA4の設定など裏作業に使う</li></ul>
+<p>まずは無料のego liteを入れてプライバシー設定を確認し、Claude Codeから<code>/ego-browser</code>で<code>example.com</code>を開く小さな確認から試してみてください。Claude CodeやAIブラウザを業務へ取り入れる手順は、今後まとめるAI独学ロードマップの記事でも整理していきます。ひとりで環境構築や実務への組み込みを進めるのが不安な方は、AIスクールの無料相談なども活用しながら、自分の業務に合う進め方を確かめてみてください。</p></article><section class="sources"><h2>出典</h2><ul><li><a target="_blank" rel="noopener noreferrer" href="https://lite.ego.app/ja">ego(lite) 公式トップページ（日本語）</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://lite.ego.app/download">Download ego(lite) | ego(lite) 公式ダウンロード・FAQ</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://lite.ego.app/changelog">Changelog | ego(lite) 公式変更履歴</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://lite.ego.app/document/en/docs/claude-code">How to use ego(lite) with Claude Code | ego(lite) Docs</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://lite.ego.app/document/en/docs/space">Space | ego(lite) Docs</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://lite.ego.app/privacy">Privacy Policy | ego(lite)（CITRO LABS PTE. LIMITED）</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/ja/chrome">Chrome で Claude Code を使用する | Claude Code 公式ドキュメント</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/ja/desktop">デスクトップアプリ（Browser ペイン） | Claude Code 公式ドキュメント</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/ja/mcp-quickstart">MCP サーバーに接続する（Playwright MCP） | Claude Code 公式ドキュメント</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/playwright-mcp">microsoft/playwright-mcp | GitHub</a></li></ul></section><script>(function(){
+function fallback(text){var t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(t);return ok?Promise.resolve():Promise.reject();}
+function show(btn,msg,ok){clearTimeout(btn._t);btn.textContent=msg;btn.classList.toggle("copied",ok);btn._t=setTimeout(function(){btn.textContent="コピー";btn.classList.remove("copied");},1600);}
+document.querySelectorAll(".code-block .copy-btn").forEach(function(btn){btn.setAttribute("aria-live","polite");btn.addEventListener("click",function(){
+var text=btn.closest(".code-block").querySelector("code").textContent.replace(/\n+$/,"");
+var p=(navigator.clipboard&&window.isSecureContext)?navigator.clipboard.writeText(text).catch(function(){return fallback(text);}):fallback(text);
+p.then(function(){show(btn,"コピーしました",true);},function(){show(btn,"コピーできません",false);});});});
+})();</script></main></body></html>
