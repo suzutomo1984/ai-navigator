@@ -596,14 +596,18 @@ function topArticleThumb(item) {
 }
 
 function renderTopArticleItems(items) {
-  return items.map(item => `
-      <a class="top-article-item" href="/articles/${encodeURIComponent(item.slug)}">
-        ${topArticleThumb(item)}
+  return items.map(item => {
+    const thumb = topArticleThumb(item);
+    // サムネがある記事だけ、左に小さなサムネ・右に文字の横並びにする（style.css の --thumb）。
+    return `
+      <a class="top-article-item${thumb ? " top-article-item--thumb" : ""}" href="/articles/${encodeURIComponent(item.slug)}">
+        ${thumb}
         ${String(item.eyebrow || "").trim() ? `<span class="top-article-eyebrow">${escHtml(item.eyebrow)}</span>` : ""}
         <h3>${escHtml(item.title)}</h3>
         ${String(item.description || "").trim() ? `<p>${escHtml(item.description)}</p>` : ""}
         <time datetime="${escAttr(item.published)}">公開 ${escHtml(formatTopDate(item.published))}</time>
-      </a>`).join("");
+      </a>`;
+  }).join("");
 }
 
 function renderTopArticles(sectionEl, listEl) {

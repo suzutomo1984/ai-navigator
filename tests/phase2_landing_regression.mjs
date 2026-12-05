@@ -106,9 +106,10 @@ const newArrivalsAt = indexSource.indexOf('id="top-new-arrivals"');
 const layoutAt = indexSource.indexOf('class="top-editorial-layout"');
 const statsAt = indexSource.indexOf('class="top-stats-bar"');
 assert.ok(morningAt < newArrivalsAt && newArrivalsAt < layoutAt && layoutAt < statsAt, "top order must place new arrivals after the morning edition and before the remaining sections");
-// 記事の欄は「最近のリリース」があった位置（カテゴリ群の先頭）に置き、記事が読めるまで隠しておく。
+// 記事の欄は検索の入口なので、案内のすぐ下・朝刊の上に置く（2026-12-05）。記事が読めるまで隠しておく。
+const introAt = indexSource.indexOf('class="top-intro"');
 const articlesAt = indexSource.indexOf('id="top-articles"');
-assert.ok(layoutAt < articlesAt && articlesAt < indexSource.indexOf('id="top-github-trending"'), "articles section must open the editorial layout");
+assert.ok(introAt < articlesAt && articlesAt < morningAt, "articles section must sit between the intro and the morning edition");
 assert.match(indexSource, /<section id="top-articles"[^>]*hidden>/);
 assert.match(indexSource, /href="\/articles\/">すべて見る →/);
 assert.doesNotMatch(indexSource, /<h2 id="latest-news-title">最新のAIニュース<\/h2>/);

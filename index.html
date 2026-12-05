@@ -115,6 +115,21 @@
       <p>毎朝8時、中小企業のためのAIニュースをAIが選んでお届け <a href="/about">このサイトについて</a></p>
     </section>
 
+    <!-- 記事（/articles/）の欄。検索の入口なので案内のすぐ下・朝刊の上に置く（2026-12-05）。
+         一覧は build_articles.py が articles/index.html に埋める
+         #article-index-data を app.js が読んで描く。記事が無い・読めない時は欄ごと隠す -->
+    <section id="top-articles" class="top-section top-articles-section" aria-labelledby="top-articles-title" hidden>
+      <div class="top-section-heading top-section-heading-row">
+        <div>
+          <p class="top-section-kicker">ARTICLES</p>
+          <h2 id="top-articles-title">記事</h2>
+          <p class="top-articles-subtitle">コードを書かずに、AIを仕事で使うまでの手順と実例</p>
+        </div>
+        <a class="top-text-link" href="/articles/">すべて見る →</a>
+      </div>
+      <div id="top-articles-list" class="top-articles-list"></div>
+    </section>
+
     <section id="top-morning-edition" class="top-morning-edition" aria-live="polite">
       <div class="top-morning-fallback"><p>最新ニュース</p><h1><a href="/news">AIニュース一覧を見る</a></h1></div>
     </section>
@@ -132,20 +147,6 @@
     </section>
 
     <div class="top-editorial-layout">
-      <!-- 記事（/articles/）の欄。一覧は build_articles.py が articles/index.html に埋める
-           #article-index-data を app.js が読んで描く。記事が無い・読めない時は欄ごと隠す -->
-      <section id="top-articles" class="top-section top-articles-section" aria-labelledby="top-articles-title" hidden>
-        <div class="top-section-heading top-section-heading-row">
-          <div>
-            <p class="top-section-kicker">ARTICLES</p>
-            <h2 id="top-articles-title">記事</h2>
-            <p class="top-articles-subtitle">コードを書かずに、AIを仕事で使うまでの手順と実例</p>
-          </div>
-          <a class="top-text-link" href="/articles/">すべて見る →</a>
-        </div>
-        <div id="top-articles-list" class="top-articles-list"></div>
-      </section>
-
       <section class="top-section top-trending-section" aria-labelledby="top-trending-title">
         <div class="top-section-heading">
           <p class="top-section-kicker">GitHub Trending（daily + weekly）</p>

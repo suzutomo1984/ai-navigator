@@ -22,6 +22,42 @@ def draft_posts(tmp_path):
     return post
 
 
+# 一覧・サムネまわりのテスト用の原稿。実際の原稿（posts/*.md）は image を足すなど中身が変わるので、
+# 「image の無い記事」を前提にするテストはこれを使う（2026-12-05、実際の原稿に image を足して4件落ちたため）。
+PLAIN_POST = '''---
+slug: plain-post
+title: テスト用の記事
+description: 一覧とサムネのテストに使う、image の無い記事です。
+eyebrow: AI実録
+answer: テスト用の答えです。
+published:
+checked: 2026-10-27
+pr: false
+sources:
+  - title: 出典の名前
+    url: https://example.com/
+---
+
+テスト用の導入です。
+
+## 最初の見出し
+
+本文です。
+'''
+
+
+def plain_post(tmp_path, published=''):
+    # posts/ を空にして、image の無いテスト用原稿だけを置く。
+    posts = tmp_path / 'posts'
+    posts.mkdir(exist_ok=True)
+    for path in posts.glob('*.md'):
+        path.unlink()
+    post = posts / 'plain-post.md'
+    text = PLAIN_POST.replace('published:\n', f'published: {published}\n') if published else PLAIN_POST
+    post.write_text(text, encoding='utf-8')
+    return post
+
+
 def test_faq_and_json_and_unpublished(tmp_path):
     meta, body = builder.load_post(draft_posts(tmp_path))
     questions = builder.faq(body)
@@ -145,19 +181,15 @@ def test_publish_today_and_validation_preserves_html(tmp_path):
 
 def test_index_embeds_published_list_for_top(tmp_path):
     # TOP の「記事」欄は articles/index.html の #article-index-data を読む（配信は articles/*.html しか運ばない）。
-    draft_posts(tmp_path)
+    plain_post(tmp_path).unlink()
     for name in ('sitemap.xml', 'llms.txt'):
         shutil.copy(ROOT / name, tmp_path / name)
-    base = (tmp_path / 'posts/bitwarden-to-1password.md').read_text(encoding='utf-8')
+    base = PLAIN_POST
     def post(slug, published, checked, title):
-        text = base.replace('slug: bitwarden-to-1password', f'slug: {slug}').replace('published:\n', f'published: {published}\n')
+        text = base.replace('slug: plain-post', f'slug: {slug}').replace('published:\n', f'published: {published}\n')
         text = re.sub(r'(?m)^checked:.*$', f'checked: {checked}', text)
         text = re.sub(r'(?m)^title:.*$', f'title: {title}', text)
         (tmp_path / f'posts/{slug}.md').write_text(text, encoding='utf-8')
-    (tmp_path / 'posts/bitwarden-to-1password.md').unlink()
-    for path in (tmp_path / 'posts').glob('*.md'):
-        if not path.name.startswith('_'):
-            path.unlink()
     today = date(2026, 11, 29)
     post('older', '2026-10-31', '2026-11-20', '古い</script>記事')
     post('newer', '2026-11-25', '2026-11-01', '新しい記事')
@@ -179,15 +211,12 @@ def test_index_embeds_published_list_for_top(tmp_path):
 
 def test_index_cards_newest_published_first(tmp_path):
     # /articles/ の一覧も TOP と同じ公開日の新しい順（確認日だけ新しい古い記事を上に出さない）。
-    draft_posts(tmp_path)
+    plain_post(tmp_path).unlink()
     for name in ('sitemap.xml', 'llms.txt'):
         shutil.copy(ROOT / name, tmp_path / name)
-    base = (tmp_path / 'posts/bitwarden-to-1password.md').read_text(encoding='utf-8')
-    for path in (tmp_path / 'posts').glob('*.md'):
-        if not path.name.startswith('_'):
-            path.unlink()
+    base = PLAIN_POST
     def post(slug, published, checked):
-        text = base.replace('slug: bitwarden-to-1password', f'slug: {slug}').replace('published:\n', f'published: {published}\n')
+        text = base.replace('slug: plain-post', f'slug: {slug}').replace('published:\n', f'published: {published}\n')
         (tmp_path / f'posts/{slug}.md').write_text(re.sub(r'(?m)^checked:.*$', f'checked: {checked}', text), encoding='utf-8')
     post('old-but-rechecked', '2026-10-31', '2026-11-28')
     post('newest', '2026-11-25', '2026-11-01')
@@ -240,7 +269,7 @@ def test_publish_after_sitemap_generation(tmp_path, monkeypatch):
 
 
 def test_card_image_only_when_post_sets_image(tmp_path):
-    post = draft_posts(tmp_path)
+    post = plain_post(tmp_path)
     meta, body = builder.load_post(post)
     assert 'image' not in meta
     page = builder.render_article(meta, body)
@@ -260,21 +289,16 @@ def test_card_image_only_when_post_sets_image(tmp_path):
 
 def test_thumbnail_on_page_list_and_top_data_only_with_image(tmp_path):
     # image がある記事だけ、記事ページ（題と日付の下・結論の上）と一覧（リンクの中）にサムネを出し、TOP 用データにも入れる。
-    draft_posts(tmp_path)
-    post = tmp_path / 'posts/bitwarden-to-1password.md'
-    text = post.read_text(encoding='utf-8').replace('published:\n', 'published: 2026-10-31\n')
-    post.write_text(text, encoding='utf-8')
-    for path in (tmp_path / 'posts').glob('*.md'):
-        if not path.name.startswith('_') and path != post:
-            path.unlink()
-    (tmp_path / 'posts/with-image.md').write_text(text.replace('slug: bitwarden-to-1password', 'slug: with-image').replace('slug:', 'image: /assets/card-1.webp\nslug:', 1), encoding='utf-8')
+    post = plain_post(tmp_path, published='2026-10-31')
+    text = post.read_text(encoding='utf-8')
+    (tmp_path / 'posts/with-image.md').write_text(text.replace('slug: plain-post', 'slug: with-image').replace('slug:', 'image: /assets/card-1.webp\nslug:', 1), encoding='utf-8')
     builder.build(tmp_path, today=date(2026, 11, 1))
     page = (tmp_path / 'articles/with-image.html').read_text(encoding='utf-8')
     hero = re.search(r'<figure class="article-hero"><img class="article-thumb" src="/assets/card-1.webp" alt="([^"]+)" width="1200" height="630" loading="eager"', page)
     assert hero and page.index('class="article-meta"') < hero.start() < page.index('<aside class="answer">')
-    assert '<figure class="article-hero">' not in (tmp_path / 'articles/bitwarden-to-1password.html').read_text(encoding='utf-8')
+    assert '<figure class="article-hero">' not in (tmp_path / 'articles/plain-post.html').read_text(encoding='utf-8')
     index = (tmp_path / 'articles/index.html').read_text(encoding='utf-8')
     assert re.search(r'<a class="article-card with-thumb" href="/articles/with-image"><img class="article-thumb" src="/assets/card-1.webp"[^>]*loading="lazy"', index)
-    assert '<a class="article-card" href="/articles/bitwarden-to-1password"><h2>' in index
+    assert '<a class="article-card" href="/articles/plain-post"><h2>' in index
     rows = json.loads(re.search(r'id="article-index-data">(.*?)</script>', index).group(1))
-    assert {row['slug']: row.get('image') for row in rows} == {'with-image': '/assets/card-1.webp', 'bitwarden-to-1password': None}
+    assert {row['slug']: row.get('image') for row in rows} == {'with-image': '/assets/card-1.webp', 'plain-post': None}

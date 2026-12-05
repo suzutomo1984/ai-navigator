@@ -2985,6 +2985,8 @@ button, input, select, textarea { color: var(--ink); }
 @media (max-width: 768px) { #bottom-nav .bnav-item { min-width: 0; } #bottom-nav .bnav-label { font-size: 10px; white-space: nowrap; } }
 /* TOP「記事」欄（/articles/ を公開日の新しい順に最大6本）。PCは2列、スマホは1列。 */
 #top-articles[hidden] { display: none !important; }
+/* 案内のすぐ下・朝刊の上に置く（2026-12-05）。幅と左端を案内・朝刊にそろえる。 */
+#top-articles { width: min(1080px, calc(100% - 32px)); margin: 8px auto 40px; padding-top: 18px; }
 .top-articles-section .top-articles-subtitle { margin: 4px 0 0; color: var(--ink-muted); font-size: 12px; line-height: 1.5; }
 .top-articles-list {
   display: grid;
@@ -3019,11 +3021,28 @@ button, input, select, textarea { color: var(--ink); }
 .top-article-item time { color: var(--ink-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .top-article-item:hover h3, .top-article-item:focus-visible h3 { color: var(--brand-red); }
 @media (max-width: 768px) {
+  #top-articles { width: calc(100% - 24px); margin: 4px auto 28px; padding-top: 14px; }
   #top-articles .top-section-heading-row { display: block; }
   #top-articles .top-text-link { display: inline-block; margin-top: 8px; }
   .top-articles-list { grid-template-columns: minmax(0, 1fr); }
   .top-article-item { padding: 15px 0; }
   .top-article-item h3 { font-size: 17px; }
+}
+/* サムネがある記事は、左に小さなサムネ（PC 240px・スマホ 112px）、右に文字を並べる（2026-12-05）。
+   TOP の先頭に4本並べても1画面に収まるようにするため。 */
+.top-article-item.top-article-item--thumb {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  column-gap: 18px;
+  align-items: start;
+}
+.top-article-item--thumb > * { grid-column: 2; }
+.top-article-item--thumb > .top-article-thumb { grid-column: 1; grid-row: 1 / span 5; margin: 0; }
+.top-article-item--thumb h3 { font-size: 17px; }
+@media (max-width: 768px) {
+  .top-article-item.top-article-item--thumb { grid-template-columns: 112px minmax(0, 1fr); column-gap: 12px; }
+  .top-article-item--thumb h3 { font-size: 15px; }
+  .top-article-item--thumb p { -webkit-line-clamp: 2; font-size: 13px; }
 }
 
 /* リリースノートの現在地（上のタブには出さないため、ページ内に戻り道を置く）。 */
