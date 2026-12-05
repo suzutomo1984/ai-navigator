@@ -3002,6 +3002,8 @@ button, input, select, textarea { color: var(--ink); }
   text-decoration: none;
   overflow-wrap: anywhere;
 }
+/* 記事に image がある時だけ出すサムネ（1200×630）。題の上に置き、列の幅に合わせる。 */
+.top-article-thumb { display: block; width: 100%; height: auto; aspect-ratio: 1200 / 630; object-fit: cover; margin-bottom: 6px; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--paper); }
 .top-article-eyebrow { color: var(--brand-red); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
 .top-article-item h3 { margin: 0; color: var(--ink); font: 700 19px/1.5 "Noto Serif JP", "Yu Mincho", serif; }
 .top-article-item p {

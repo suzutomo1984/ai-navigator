@@ -588,9 +588,17 @@ function topArticleItems(rows, limit = TOP_ARTICLE_LIMIT) {
   ).slice(0, limit);
 }
 
+// 記事に image（/assets/<名前>.webp）がある時だけサムネを出す。build_articles.py が一覧データに入れる。
+function topArticleThumb(item) {
+  const image = String(item.image || "");
+  if (!/^\/assets\/[A-Za-z0-9_-]+\.webp$/.test(image)) return "";
+  return `<img class="top-article-thumb" src="${escAttr(image)}" alt="${escAttr(item.title)}" width="1200" height="630" loading="lazy" decoding="async">`;
+}
+
 function renderTopArticleItems(items) {
   return items.map(item => `
       <a class="top-article-item" href="/articles/${encodeURIComponent(item.slug)}">
+        ${topArticleThumb(item)}
         ${String(item.eyebrow || "").trim() ? `<span class="top-article-eyebrow">${escHtml(item.eyebrow)}</span>` : ""}
         <h3>${escHtml(item.title)}</h3>
         ${String(item.description || "").trim() ? `<p>${escHtml(item.description)}</p>` : ""}

@@ -256,3 +256,25 @@ def test_card_image_only_when_post_sets_image(tmp_path):
     post.write_text(post.read_text(encoding='utf-8').replace('image: /assets/card-1.webp', 'image: /assets/card-1.png'), encoding='utf-8')
     with pytest.raises(builder.PostError, match='image は /assets/'):
         builder.load_post(post)
+
+
+def test_thumbnail_on_page_list_and_top_data_only_with_image(tmp_path):
+    # image がある記事だけ、記事ページ（題と日付の下・結論の上）と一覧（リンクの中）にサムネを出し、TOP 用データにも入れる。
+    draft_posts(tmp_path)
+    post = tmp_path / 'posts/bitwarden-to-1password.md'
+    text = post.read_text(encoding='utf-8').replace('published:\n', 'published: 2026-10-31\n')
+    post.write_text(text, encoding='utf-8')
+    for path in (tmp_path / 'posts').glob('*.md'):
+        if not path.name.startswith('_') and path != post:
+            path.unlink()
+    (tmp_path / 'posts/with-image.md').write_text(text.replace('slug: bitwarden-to-1password', 'slug: with-image').replace('slug:', 'image: /assets/card-1.webp\nslug:', 1), encoding='utf-8')
+    builder.build(tmp_path, today=date(2026, 11, 1))
+    page = (tmp_path / 'articles/with-image.html').read_text(encoding='utf-8')
+    hero = re.search(r'<figure class="article-hero"><img class="article-thumb" src="/assets/card-1.webp" alt="([^"]+)" width="1200" height="630" loading="eager"', page)
+    assert hero and page.index('class="article-meta"') < hero.start() < page.index('<aside class="answer">')
+    assert '<figure class="article-hero">' not in (tmp_path / 'articles/bitwarden-to-1password.html').read_text(encoding='utf-8')
+    index = (tmp_path / 'articles/index.html').read_text(encoding='utf-8')
+    assert re.search(r'<a class="article-card with-thumb" href="/articles/with-image"><img class="article-thumb" src="/assets/card-1.webp"[^>]*loading="lazy"', index)
+    assert '<a class="article-card" href="/articles/bitwarden-to-1password"><h2>' in index
+    rows = json.loads(re.search(r'id="article-index-data">(.*?)</script>', index).group(1))
+    assert {row['slug']: row.get('image') for row in rows} == {'with-image': '/assets/card-1.webp', 'bitwarden-to-1password': None}

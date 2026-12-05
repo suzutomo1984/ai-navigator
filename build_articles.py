@@ -197,6 +197,12 @@ CSS = '''
 #article-main .code-block pre { margin:0; padding:12px 14px; overflow-x:auto; white-space:pre; overflow-wrap:normal; line-height:1.6; }
 #article-main .code-block code { color:inherit; background:none; border:0; padding:0; font-size:14px; white-space:pre; overflow-wrap:normal; }
 .article-card { display:block; padding:22px 0; border-bottom:1px solid var(--rule); color:inherit; } .article-card h2 { margin:0 0 8px!important; border:0!important; } .article-card p { margin:4px 0!important; }
+/* 記事のサムネ（頭の設定に image がある記事だけ）。1200×630 の比率を保ち、幅は親に合わせる。 */
+.article-thumb { display:block; width:100%; height:auto; aspect-ratio:1200/630; object-fit:cover; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); }
+.article-hero { margin:20px 0 0; } .article-hero .article-thumb { max-width:100%; }
+.article-card.with-thumb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; align-items:start; }
+.article-card-body { display:block; min-width:0; }
+@media (max-width: 768px) { .article-card.with-thumb { grid-template-columns:minmax(0,1fr); gap:12px; } }
 '''
 
 
@@ -237,6 +243,7 @@ def render_article(meta, body, draft=False):
     structured = [article, {'@context':'https://schema.org','@type':'FAQPage','mainEntity':faq(body)}, breadcrumb]
     sources = ''.join('<li><a target="_blank" rel="noopener noreferrer" href="'+e(s.get('url',''),quote=True)+'">'+e(s['title'])+'</a></li>' if s.get('url') else '<li>'+e(s['title'])+'</li>' for s in meta['sources'])
     published = '公開 '+e(meta['published']) if meta.get('published') else '公開前'
+    hero = ('<figure class="article-hero">'+thumb_img(meta, 'eager')+'</figure>') if meta.get('image') else ''
     headings = []
     body_html = markdown(body, headings)
     items = ''.join(f'<li><a href="#{ident}">{title}</a></li>' for ident, title in headings)
@@ -246,12 +253,28 @@ def render_article(meta, body, draft=False):
            'function update(){toc.open=!mobile.matches;} update();'
            'if(mobile.addEventListener) mobile.addEventListener("change",update);'
            'else if(mobile.addListener) mobile.addListener(update);})();</script>') if headings else ''
-    content = f'''<nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › {e(meta['title'])}</nav><div class="eyebrow">{'【PR】 ' if meta.get('pr') == 'true' else ''}{e(meta['eyebrow'])}</div><h1>{e(meta['title'])}</h1><div class="article-meta">確認日 {e(meta['checked'])} ・ {published} ・ AI Navigator</div><aside class="answer"><span class="answer-label">先に結論</span>{e(meta['answer'])}</aside>{toc}<article class="article-body">{body_html}</article><section class="sources"><h2>出典</h2><ul>{sources}</ul></section>'''
+    content = f'''<nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › {e(meta['title'])}</nav><div class="eyebrow">{'【PR】 ' if meta.get('pr') == 'true' else ''}{e(meta['eyebrow'])}</div><h1>{e(meta['title'])}</h1><div class="article-meta">確認日 {e(meta['checked'])} ・ {published} ・ AI Navigator</div>{hero}<aside class="answer"><span class="answer-label">先に結論</span>{e(meta['answer'])}</aside>{toc}<article class="article-body">{body_html}</article><section class="sources"><h2>出典</h2><ul>{sources}</ul></section>'''
     if 'class="code-block"' in body_html:
         content += COPY_SCRIPT
     if draft:
         content = '<div class="draft-banner">下書き（公開前）・このページは本番に出ません</div>' + content
     return shell(meta['title'],meta['description'],url,content,structured,True,draft,meta.get('image'))
+
+
+# サムネの <img>。width・height は原寸（1200×630）を入れて、読み込み中に下の文字がずれないようにする。
+def thumb_img(meta, loading):
+    return ('<img class="article-thumb" src="'+html.escape(meta['image'], quote=True)+'" alt="'+html.escape(meta['title'], quote=True)+
+            '" width="1200" height="630" loading="'+loading+'" decoding="async">')
+
+
+# 記事一覧（/articles/）の1件。image がある記事だけ、題の横（スマホは上）にサムネを置く。カード全体が記事へのリンク。
+def article_card(m, today):
+    body = (('<span class="draft-badge">下書き</span>' if is_draft(m, today) else '')+'<h2>'+html.escape(m['title'])+'</h2><p>'+
+            html.escape(m['description'])+'</p><span class="article-meta">確認日 '+html.escape(m['checked'])+'</span>')
+    if not m.get('image'):
+        return '<a class="article-card" href="/articles/'+html.escape(m['slug'])+'">'+body+'</a>'
+    return ('<a class="article-card with-thumb" href="/articles/'+html.escape(m['slug'])+'">'+thumb_img(m, 'lazy')+
+            '<div class="article-card-body">'+body+'</div></a>')
 
 
 def build(root=ROOT, publish=False, today=None):
@@ -272,7 +295,7 @@ def build(root=ROOT, publish=False, today=None):
     posts = newest_first(posts)
     # Parse and render every article before touching any existing HTML.
     pages = {m['slug']+'.html': render_article(m, body, is_draft(m, today)) for m,body in posts}
-    cards = ''.join('<a class="article-card" href="/articles/'+html.escape(m['slug'])+'">'+('<span class="draft-badge">下書き</span>' if is_draft(m,today) else '')+'<h2>'+html.escape(m['title'])+'</h2><p>'+html.escape(m['description'])+'</p><span class="article-meta">確認日 '+html.escape(m['checked'])+'</span></a>' for m,_ in posts)
+    cards = ''.join(article_card(m, today) for m,_ in posts)
     pages['index.html'] = shell('記事','AI Navigatorの記事一覧',BASE+'/articles/','<nav class="crumb"><a href="/">TOP</a> › 記事</nav><h1>記事</h1>'+cards+article_index_data(posts, today))
     if publish:
         site_text, llms_text = publish_indexes(root, posts)
@@ -301,7 +324,8 @@ def newest_first(posts):
 def article_index_data(posts, today):
     items = [m for m, _ in newest_first(posts) if not is_draft(m, today)]
     data = [{'slug': m['slug'], 'url': '/articles/'+m['slug'], 'title': m['title'], 'description': m['description'],
-             'eyebrow': m['eyebrow'], 'published': m['published'], 'checked': m['checked']} for m in items]
+             'eyebrow': m['eyebrow'], 'published': m['published'], 'checked': m['checked'],
+             **({'image': m['image']} if m.get('image') else {})} for m in items]
     return ('<script type="application/json" id="article-index-data">'
             + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + '</script>')
 
