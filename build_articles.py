@@ -296,7 +296,7 @@ def build(root=ROOT, publish=False, today=None):
     # Parse and render every article before touching any existing HTML.
     pages = {m['slug']+'.html': render_article(m, body, is_draft(m, today)) for m,body in posts}
     cards = ''.join(article_card(m, today) for m,_ in posts)
-    pages['index.html'] = shell('記事','AI Navigatorの記事一覧',BASE+'/articles/','<nav class="crumb"><a href="/">TOP</a> › 記事</nav><h1>記事</h1>'+cards+article_index_data(posts, today))
+    pages['index.html'] = shell('AIと仕事の道具ガイド','実際に仕事で使って分かった、AIと仕事の道具の使い方・困った時の直し方',BASE+'/articles/','<nav class="crumb"><a href="/">TOP</a> › 記事</nav><h1>AIと仕事の道具ガイド</h1>'+cards+article_index_data(posts, today))
     if publish:
         site_text, llms_text = publish_indexes(root, posts)
     output = root/'articles'; output.mkdir(exist_ok=True)

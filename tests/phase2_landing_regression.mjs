@@ -122,11 +122,12 @@ assert.doesNotMatch(indexSource, /<h2 id="latest-news-title">最新のAIニュ�
 const footer = indexSource.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1] || "";
 assert.match(footer, />このサイトの作り方<\/a>/);
 // キャッチと TOP の記事欄の言葉（2026-12-06 友也が Cockpit で選んだ）。
+// 記事欄の名前は 2026-12-07 に「AIと仕事の道具ガイド」へ広げた（仕事の道具の困りごとの記事も入るため）。
 const tagline = "AIを仕事で使いこなすための情報マガジン";
 assert.match(indexSource, new RegExp(`<span id="logo-tagline">${tagline}</span>`));
 assert.match(footer, new RegExp(`<p>${tagline}</p>`));
-assert.match(indexSource, /<h2 id="top-articles-title">AI活用ガイド<\/h2>/);
-assert.match(indexSource, /<p class="top-articles-subtitle">実際に仕事で使って分かった、AIツールの使い方と注意点<\/p>/);
+assert.match(indexSource, /<h2 id="top-articles-title">AIと仕事の道具ガイド<\/h2>/);
+assert.match(indexSource, /<p class="top-articles-subtitle">実際に仕事で使って分かった、AIと仕事の道具の使い方・困った時の直し方<\/p>/);
 for (const page of ["index.html", "news.html", "official.html", "about.html", "privacy.html"]) {
   const source = fs.readFileSync(path.join(root, page), "utf8");
   const body = source.slice(source.indexOf("<body"));
