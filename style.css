@@ -3054,3 +3054,20 @@ button, input, select, textarea { color: var(--ink); }
 .page-crumb { margin: 0 0 6px; color: var(--ink-muted); font-size: 12px; line-height: 1.5; }
 .page-crumb a { color: var(--ink-muted); }
 .page-crumb a:hover { color: var(--brand-red); }
+
+/* TOP の横幅を 1280px にそろえる（2026-12-07 友也決定「1280・文は読みやすく」）。
+   それまでは 案内・記事欄・朝刊 が 1080px、使い方・note が 1120px、新着・注目・統計・サイト情報が 1280px で、境目に段差が出ていた。
+   スマホ幅（768px 以下）はそれぞれの指定のまま。長い要約文だけは 1 行が長くなりすぎないよう、枠の中で幅を抑える。 */
+@media (min-width: 769px) {
+  .top-intro,
+  .top-morning-edition,
+  #top-articles,
+  .top-numbers-section,
+  .top-how-section,
+  .top-note-section { width: min(1280px, calc(100% - 40px)); }
+  .top-morning-summary { max-width: 46em; }
+}
+/* スマホ幅でも、案内の行だけ左右の余白が 16px で、ほかのセクション（12px）とずれていたのでそろえる。 */
+@media (max-width: 768px) {
+  .top-intro { width: calc(100% - 24px); }
+}
