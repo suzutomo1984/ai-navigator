@@ -270,3 +270,8 @@ macOS（Intel / Apple Silicon）とWindows（beta表記）に対応していま�
 - **画面に映さない操作に絞る**: 青い縁や操作バーが映るため画面録画には使わず、Looker StudioやGA4の設定など裏作業に使う
 
 まずは無料のego liteを入れてプライバシー設定を確認し、Claude Codeから`/ego-browser`で`example.com`を開く小さな確認から試してみてください。Claude CodeやAIブラウザを業務へ取り入れる手順は、今後まとめるAI独学ロードマップの記事でも整理していきます。ひとりで環境構築や実務への組み込みを進めるのが不安な方は、AIスクールの無料相談なども活用しながら、自分の業務に合う進め方を確かめてみてください。
+
+## 次に読む
+
+- [Google Antigravityの使い方｜日本語化・料金・非エンジニアの実務例](https://ai-navigator.dev/articles/antigravity-usage)
+- [freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点](https://ai-navigator.dev/articles/freee-mcp-claude-code)

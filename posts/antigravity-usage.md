@@ -333,3 +333,8 @@ Google Workspaceの契約にはAntigravityの有料枠やAIクレジットは含
 - 実務で安定させるコツは、前後の取得・反映をスクリプトに固定してAIに判定だけ渡すこと、引用や数値は原文で照合すること、規約違反になる他社ツールへのログイン流用を避けること
 
 まずは無料の個人アカウントでAntigravityを入れ、手元の小さなフォルダ整理を1回だけ試してみてください。AntigravityのようなAIツールを非エンジニアが独学で段階的に仕事へ取り入れていく手順は、AI独学ロードマップの記事でも順にまとめていく予定です。
+
+## 次に読む
+
+- [Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順](https://ai-navigator.dev/articles/claude-code-browser-ego-lite)
+- [freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点](https://ai-navigator.dev/articles/freee-mcp-claude-code)

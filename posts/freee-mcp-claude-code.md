@@ -268,5 +268,5 @@ freee-mcp自体はOSSとして公開されており、2026年12月7日時点で�
 ## 次に読む
 
 - [Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順](https://ai-navigator.dev/articles/claude-code-browser-ego-lite)
-- [Antigravityの使い方。非エンジニアが1年仕事で回した手順と実例](https://ai-navigator.dev/articles/antigravity-usage)
+- [Google Antigravityの使い方｜日本語化・料金・非エンジニアの実務例](https://ai-navigator.dev/articles/antigravity-usage)
 

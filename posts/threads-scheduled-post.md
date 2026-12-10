@@ -214,3 +214,7 @@ Threadsの欄の「Start Thread」で連投を作って予約できます。無�
 - 予約した日の後は「Publish」で、送信済みになったか、エラーが残っていないかを見る
 
 まずはBufferの無料プランでThreadsとXをつなぎ、明日出したい投稿を1件だけ予約してみてください。
+
+## 次に読む
+
+- [Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順](https://ai-navigator.dev/articles/claude-code-browser-ego-lite)
