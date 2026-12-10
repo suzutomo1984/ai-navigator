@@ -3027,6 +3027,8 @@ button, input, select, textarea { color: var(--ink); }
 }
 .top-article-item time { color: var(--ink-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .top-article-item:hover h3, .top-article-item:focus-visible h3 { color: var(--brand-red); }
+/* 最後の記事の下に置く一覧へのボタン（2026-12-10）。色・角丸・線は .top-action-subtle のまま、幅だけ欄いっぱいにする。 */
+#top-articles .top-articles-more { display: flex; width: 100%; margin-top: 4px; font-size: 15px; }
 @media (max-width: 768px) {
   #top-articles { width: calc(100% - 24px); margin: 4px auto 28px; padding-top: 14px; }
   #top-articles .top-section-heading-row { display: block; }

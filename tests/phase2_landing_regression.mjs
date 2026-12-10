@@ -18,12 +18,12 @@ const context = {
 };
 vm.createContext(context);
 vm.runInContext(
-  `${appSource}\n;globalThis.__phase2TestApi = { compareArticlesNewestFirst, getLandingContent, landingThumbnail, topBenefitLabel, parseArticleIndex, topArticleItems, renderTopArticleItems };`,
+  `${appSource}\n;globalThis.__phase2TestApi = { compareArticlesNewestFirst, getLandingContent, landingThumbnail, topBenefitLabel, parseArticleIndex, topArticleItems, renderTopArticleItems, topArticlesMoreLabel };`,
   context,
   { filename: "app.js" },
 );
 
-const { getLandingContent, landingThumbnail, topBenefitLabel, parseArticleIndex, topArticleItems, renderTopArticleItems } = context.__phase2TestApi;
+const { getLandingContent, landingThumbnail, topBenefitLabel, parseArticleIndex, topArticleItems, renderTopArticleItems, topArticlesMoreLabel } = context.__phase2TestApi;
 const expected = getLandingContent(data.articles, data.categories);
 
 // 入力順を反転しても、トップのカテゴリ順が変わらないことを保証する。
@@ -118,6 +118,17 @@ assert.match(introSection, /<a href="\/news">最新ニュース →<\/a>/);
 assert.match(introSection, /<a href="\/about">このサイトについて<\/a>/);
 assert.match(styleSource, /#top-morning-edition\s*\{[^}]*scroll-margin-top:\s*calc\(var\(--header-h\)/, "the morning edition must not hide under the fixed header after the jump");
 assert.match(indexSource, /href="\/articles\/">すべて見る →/);
+// 記事を読み終えた人向けに、最後の記事の下・朝刊の手前にも一覧へのボタンを置く（2026-12-10 友也）。
+// 見出し下の「すべて見る →」は残す。本数は TOP に出す6本ではなく一覧の全部。
+const articlesSection = indexSource.match(/<section id="top-articles"[\s\S]*?<\/section>/)?.[0] || "";
+assert.match(articlesSection, /<a id="top-articles-more" class="top-action top-action-subtle top-articles-more" href="\/articles\/">/);
+assert.ok(articlesSection.indexOf('id="top-articles-list"') < articlesSection.indexOf('id="top-articles-more"'), "the more button must come after the article list");
+assert.ok(indexSource.indexOf('id="top-articles-more"') < morningAt, "the more button must sit before the morning edition");
+assert.ok(appSource.includes(`getOptionalById("top-articles-list"), getOptionalById("top-articles-more"))`), "renderTopArticles must receive the more button");
+const nineRows = Array.from({ length: 9 }, (_, i) => ({ slug: `a${i}`, title: "t", published: "2026-11-01" }));
+assert.equal(topArticlesMoreLabel(parseArticleIndex(indexPage(nineRows)).length), "記事をすべて見る（9本）→");
+assert.equal(topArticlesMoreLabel(0), "記事をすべて見る →");
+assert.match(styleSource, /#top-articles \.top-articles-more\s*\{[^}]*width:\s*100%;/);
 assert.doesNotMatch(indexSource, /<h2 id="latest-news-title">最新のAIニュース<\/h2>/);
 const footer = indexSource.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1] || "";
 assert.match(footer, />このサイトの作り方<\/a>/);

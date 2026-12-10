@@ -610,15 +610,23 @@ function renderTopArticleItems(items) {
   }).join("");
 }
 
-function renderTopArticles(sectionEl, listEl) {
+// 記事欄の最後に置く一覧へのボタンの文字。本数は TOP に出す6本ではなく、一覧にある全部の本数。
+function topArticlesMoreLabel(total) {
+  const count = Number(total);
+  return Number.isInteger(count) && count > 0 ? `記事をすべて見る（${count}本）→` : "記事をすべて見る →";
+}
+
+function renderTopArticles(sectionEl, listEl, moreEl) {
   if (!sectionEl || !listEl) return;
   sectionEl.hidden = true;
   fetch("/articles/", { cache: "no-cache" })
     .then(response => response.ok ? response.text() : "")
     .then(html => {
-      const items = topArticleItems(parseArticleIndex(html));
+      const rows = parseArticleIndex(html);
+      const items = topArticleItems(rows);
       if (items.length === 0) return;
       listEl.innerHTML = renderTopArticleItems(items);
+      if (moreEl) moreEl.textContent = topArticlesMoreLabel(rows.length);
       sectionEl.hidden = false;
     })
     .catch(error => console.warn("[AI Navigator] TOP articles were skipped.", error));
@@ -1623,7 +1631,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupEvents();
   setupSwipe();
   // 記事の欄は articles.json を待たない（取り元が別のため）。
-  renderTopArticles(getOptionalById("top-articles"), getOptionalById("top-articles-list"));
+  renderTopArticles(getOptionalById("top-articles"), getOptionalById("top-articles-list"), getOptionalById("top-articles-more"));
   loadData().catch(err => {
     const container = getDomById("articles-container");
     if (container) {
