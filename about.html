@@ -253,7 +253,43 @@
     }
     .note-profile-link:hover { color: var(--accent-hover); }
 
+    /* 5階: 運営者情報 */
+    #operator { scroll-margin-top: calc(var(--header-h) + 12px); }
+    .operator-list {
+      display: grid;
+      grid-template-columns: 8em 1fr;
+      gap: 0;
+      margin: 0;
+      border-top: 1px solid var(--border);
+    }
+    .operator-list dt,
+    .operator-list dd {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+      line-height: 1.8;
+    }
+    .operator-list dt {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .operator-list dd {
+      margin: 0;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+    .operator-list a { color: var(--accent-hover); }
+    .operator-note {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
     @media (max-width: 600px) {
+      .operator-list { grid-template-columns: 1fr; }
+      .operator-list dt { padding-bottom: 0; border-bottom: none; }
+      .operator-list dd { padding-top: 2px; }
       .about-hero { padding: 40px 0 28px; }
       .about-hero h1 { font-size: 21px; }
       .stat-grid { grid-template-columns: repeat(2, 1fr); }
@@ -417,12 +453,47 @@
       <a class="note-profile-link" href="https://note.com/fresh_ixora3727?utm_source=ainavigator&utm_medium=about&utm_campaign=about" target="_blank" rel="noopener noreferrer">note プロフィールで他の記事も見る →</a>
     </section>
 
+    <!-- 5階：運営者情報（フッターの「運営者情報」は /about#operator でここに来る） -->
+    <section class="about-section" id="operator">
+      <p class="about-section-label">05 / OPERATOR</p>
+      <h2 class="about-section-title">運営者情報</h2>
+
+      <dl class="operator-list">
+        <dt>サイト名</dt>
+        <dd>AI Navigator</dd>
+        <dt>URL</dt>
+        <dd><a href="https://ai-navigator.dev/">https://ai-navigator.dev/</a></dd>
+        <dt>運営者</dt>
+        <dd>tomomo（個人で運営しています）</dd>
+        <dt>サイトの目的</dt>
+        <dd>生成 AI のニュースや公式のリリースノートを集め、毎日の変化を追いやすくすること。あわせて、AI の道具を実際に試した記事を載せています。</dd>
+        <dt>作り方</dt>
+        <dd>ニュースの要約・分類は生成 AI が自動で行っています。記事は運営者が試した結果をもとに書いています。詳しくはこのページの上の方にあります。</dd>
+        <dt>広告</dt>
+        <dd>記事にアフィリエイトの広告リンクを置くことがあります。その記事には「PR」と表示します（<a href="/privacy">プライバシーポリシー</a>の「アフィリエイト・広告について」）。</dd>
+        <dt>お問い合わせ</dt>
+        <dd><span id="operator-contact">contact［at］ai-navigator.dev</span><br><span class="operator-note">記事の誤りのご指摘・掲載内容についてのお問い合わせは、このメールアドレスへお送りください。いただいた情報の扱いは<a href="/privacy">プライバシーポリシー</a>の「お問い合わせでいただく情報」に書いています。返信までに数日かかることがあります。</span></dd>
+      </dl>
+    </section>
+
   </main>
+  <script>
+    // メールアドレスはロボットに拾われにくいよう、HTML には［at］の形で置き、開いた時に JS でリンクに組み立てる。
+    (function () {
+      var el = document.getElementById("operator-contact");
+      if (!el) return;
+      var addr = ["contact", "ai-navigator.dev"].join("@");
+      var a = document.createElement("a");
+      a.href = "mailto:" + addr;
+      a.textContent = addr;
+      el.replaceChildren(a);
+    })();
+  </script>
 
   <footer id="site-footer">
     <p class="footer-title">AI Navigator</p>
     <p class="footer-desc">中小企業の経営者・現場担当者のためのAIビジネスニュース。主要なAI情報源から記事を毎日自動で収集し、生成AIが要約・分類して配信しています。</p>
-    <p class="footer-meta">運営: tomomo / 毎日自動更新 / <a href="/">TOP</a> / <a href="/news">AIニュース</a> / <a href="/articles/">記事</a> / <a href="/official">リリースノート</a> / <a href="/about">作り方</a> / <a href="/privacy">プライバシー</a></p>
+    <p class="footer-meta">運営: tomomo / 毎日自動更新 / <a href="/">TOP</a> / <a href="/news">AIニュース</a> / <a href="/articles/">記事</a> / <a href="/official">リリースノート</a> / <a href="/about">作り方</a> / <a href="/privacy">プライバシーポリシー</a> / <a href="/about#operator">運営者情報</a></p>
   </footer>
 
   <script src="ai-consult.js"></script>

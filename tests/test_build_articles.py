@@ -72,6 +72,15 @@ def test_faq_and_json_and_unpublished(tmp_path):
     assert data[0]['author'] == {'@type':'Organization','name':'AI Navigator'}
 
 
+def test_article_and_list_pages_have_footer_with_privacy_and_operator_links():
+    # 外部送信の公表（プライバシーポリシー）と運営者情報へ、記事ページからも1クリックで行けること（2026-12-10）。
+    page = builder.shell('題', '説明', builder.BASE + '/articles/x', '<p>本文</p>', is_article=True)
+    footer = page[page.index('<footer id="site-footer">'):]
+    assert footer.index('</footer>') < footer.index('</body>')
+    assert '<a href="/privacy">プライバシーポリシー</a>' in footer
+    assert '<a href="/about#operator">運営者情報</a>' in footer
+
+
 def test_placeholder():
     assert builder.markdown('【画像: 画面の説明】') == '<figure class="placeholder">画像: 画面の説明</figure>'
 

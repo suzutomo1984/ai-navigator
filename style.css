@@ -2839,6 +2839,8 @@ button, input, select, textarea { color: var(--ink); }
 @media (max-width: 768px) {
   #header { height: var(--header-h); }
   #bottom-nav { background: var(--paper); }
+  /* フッターの最後の行（プライバシーポリシー・運営者情報）が下のナビに隠れないよう、ナビの高さ分あける（2026-12-10） */
+  #site-footer:not(.top-site-footer), #site-footer.top-site-footer { padding-bottom: calc(var(--bottom-nav-h, 56px) + env(safe-area-inset-bottom) + 24px); }
   .top-intro { padding: 4px 0 0; }
   .top-intro p { font-size: 12px; }
   .top-intro a { min-height: 40px; }

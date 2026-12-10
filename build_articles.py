@@ -225,13 +225,18 @@ def shell(title, description, url, content, structured=None, is_article=False, d
     header = about[about.index('  <header id="header">'):about.index('  <main id="about-main">')]
     header = header.replace('class="tab-btn active"', 'class="tab-btn"').replace('class="bnav-item active"', 'class="bnav-item"')
     header = header.replace('class="tab-btn" href="/articles/"', 'class="tab-btn active" href="/articles/"').replace('class="bnav-item" href="/articles/"', 'class="bnav-item active" href="/articles/"')
+    # フッター（プライバシーポリシー・運営者情報へのリンク）も about.html から切り出して、静的ページとそろえる。
+    footer_end = about.index('  </footer>') + len('  </footer>')
+    footer = about[about.index('  <footer id="site-footer">'):footer_end]
     e = lambda s: html.escape(str(s), quote=True)
     # 記事に image があればそのカード画像、無ければサイト共通の ogp.png。twitter:image は記事の画像がある時だけ足す。
     og_image = BASE + image if image else BASE + '/ogp.png'
     twitter_image = f'<meta name="twitter:image" content="{e(og_image)}">' if image else ''
     ld = '' if structured is None else '<script type="application/ld+json">'+json.dumps(structured, ensure_ascii=False).replace('<', '\\u003c')+'</script>'
     return f'''<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">{scripts}
-<title>{e(title)} | AI Navigator</title><meta name="description" content="{e(description)}">{'<meta name="robots" content="noindex">' if draft else ''}<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="{'article' if is_article else 'website'}"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(og_image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}">{twitter_image}{fonts}<link rel="stylesheet" href="/style.css"><link rel="canonical" href="{e(url)}">{ld}<style>{CSS}</style></head><body>{noscript}{header}<main id="article-main">{content}</main></body></html>'''
+<title>{e(title)} | AI Navigator</title><meta name="description" content="{e(description)}">{'<meta name="robots" content="noindex">' if draft else ''}<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}"><meta property="og:type" content="{'article' if is_article else 'website'}"><meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(og_image)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(description)}">{twitter_image}{fonts}<link rel="stylesheet" href="/style.css"><link rel="canonical" href="{e(url)}">{ld}<style>{CSS}</style></head><body>{noscript}{header}<main id="article-main">{content}</main>
+{footer}
+</body></html>'''
 
 
 def render_article(meta, body, draft=False):

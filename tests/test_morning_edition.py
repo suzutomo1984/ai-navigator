@@ -250,6 +250,20 @@ class MorningEditionTests(unittest.TestCase):
         self.assertIn('<span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>', issue)
         self.assertNotIn("AIニュースを、現場の言葉に。", issue)
 
+    def test_archive_and_issue_footers_link_privacy_and_operator(self):
+        archive = edition.render_archive_html([])
+        issue = edition.render_html(
+            date(2026, 9, 28), "am", [], [],
+            {"lead_line": "今日の一言", "summary": "要点", "deep_topics": []},
+            "2026-09-28T08:11:00+09:00", [],
+        )
+        archive_footer = archive[archive.index('<footer class="archive-footer">'):]
+        self.assertIn('<a href="/privacy">プライバシーポリシー</a>', archive_footer)
+        self.assertIn('<a href="/about#operator">運営者情報</a>', archive_footer)
+        issue_footer = issue[issue.index("<footer>"):]
+        self.assertIn('<a href="../privacy.html">プライバシーポリシー</a>', issue_footer)
+        self.assertIn('<a href="../about.html#operator">運営者情報</a>', issue_footer)
+
     def test_archive_and_issue_pages_include_gtm(self):
         archive = edition.render_archive_html([])
         issue = edition.render_html(

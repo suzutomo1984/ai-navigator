@@ -31,15 +31,15 @@
     function gtag(){dataLayer.push(arguments);}
   </script>
   <title>プライバシーポリシー | AI Navigator</title>
-  <meta name="description" content="AI Navigatorのプライバシーポリシー。アクセス解析（Googleアナリティクス4）の利用と、運営者が個人で使うGoogle APIツールにおけるデータの取り扱いについて説明します。">
+  <meta name="description" content="AI Navigatorのプライバシーポリシー。お問い合わせでいただく情報、ページを開いた時に外部へ送られる情報（Googleアナリティクス4・Cloudflare Web Analytics・Google Fonts など）、送信の止め方、アフィリエイト、免責について説明します。">
   <meta property="og:title" content="プライバシーポリシー | AI Navigator">
-  <meta property="og:description" content="AI Navigatorのプライバシーポリシー。アクセス解析の利用と、運営者が個人で使うGoogle APIツールにおけるデータの取り扱いについて説明します。">
+  <meta property="og:description" content="AI Navigatorのプライバシーポリシー。お問い合わせでいただく情報と、ページを開いた時に外部へ送られる情報の扱いについて説明します。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ai-navigator.dev/privacy">
   <meta property="og:image" content="https://ai-navigator.dev/ogp.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="プライバシーポリシー | AI Navigator">
-  <meta name="twitter:description" content="AI Navigatorのプライバシーポリシー。アクセス解析と、運営者が個人で使うGoogle APIツールのデータの取り扱いについて。">
+  <meta name="twitter:description" content="AI Navigatorのプライバシーポリシー。お問い合わせでいただく情報と、外部へ送られる情報の扱いについて。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -120,9 +120,50 @@
       margin: 28px 0 0;
     }
 
+    /* 外部送信の一覧（送信先ごとに「何のために／送られる主な情報」。総務省の外部送信規律の3項目） */
+    .privacy-recipients {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    .privacy-recipient {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .privacy-recipient-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.6;
+      margin: 0 0 8px;
+    }
+    .privacy-recipient dl {
+      display: grid;
+      grid-template-columns: 9.5em 1fr;
+      gap: 4px 12px;
+      margin: 0;
+    }
+    .privacy-recipient dt {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+    .privacy-recipient dd {
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
     @media (max-width: 600px) {
       .privacy-hero { padding: 40px 0 28px; }
       .privacy-hero h1 { font-size: 21px; }
+      .privacy-recipient dl { grid-template-columns: 1fr; gap: 0; }
+      .privacy-recipient dd { margin-bottom: 6px; }
     }
   </style>
 </head>
@@ -182,24 +223,84 @@
     <section class="privacy-hero">
       <p class="privacy-hero-eyebrow">PRIVACY POLICY</p>
       <h1>プライバシーポリシー</h1>
-      <p>AI Navigator 運営者（以下「運営者」）が、このサイトと運営者個人のツールで、どんな情報をどう扱うかをまとめています。</p>
+      <p>AI Navigator（以下「本サイト」）は、閲覧してくださる方の情報を次のとおり扱います。あわせて、運営者（以下「運営者」）が個人で使うツールでの情報の扱いも書いています。</p>
     </section>
 
     <section class="privacy-section">
-      <h2 class="privacy-section-title">1. アクセス解析について</h2>
-      <p>本サイトでは、氏名・メールアドレス等の個人情報を取得していません（お問い合わせフォームや会員登録はありません）。</p>
-      <p>このサイトでは、閲覧状況を把握するために、Googleタグマネージャー（GTM）経由で Google アナリティクス4（GA4）を使用しています。</p>
-      <p>GA4はCookieを使って、閲覧したページ、参照元、端末やブラウザの情報、おおよその地域などの閲覧データを匿名で収集します。これらのデータは、サイトを改善する目的のためだけに使い、個人を特定する情報は集めません。</p>
-      <p>収集を望まない場合は、次のいずれかの方法で止められます。</p>
+      <h2 class="privacy-section-title">1. 本サイトが受け取る情報</h2>
+      <p>本サイトには、会員登録・コメント欄・入力フォームがありません。そのため、ページを読むだけで、お名前・メールアドレスなど、あなたを直接特定できる情報を本サイトが受け取ることはありません。</p>
+      <p>ただし、ページを開いた時に、次の「3」の事業者へ閲覧の情報が送られます。また、お問い合わせのメールを送っていただいた時は、「2」のとおり扱います。</p>
+    </section>
+
+    <section class="privacy-section">
+      <h2 class="privacy-section-title">2. お問い合わせでいただく情報</h2>
+      <p>お問い合わせのメールを送っていただいた時は、メールアドレス、お名前（書いていただいた場合）、お問い合わせの内容を受け取ります。</p>
       <ul>
-        <li>ブラウザの設定でCookieを無効にする</li>
-        <li><a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer">Google アナリティクス オプトアウト アドオン</a>を導入する</li>
+        <li>これらは、お問い合わせへの返信と、そのやり取りの記録のためだけに使います。</li>
+        <li>法令に基づく場合を除き、ご本人の同意なく第三者に渡すことはありません。</li>
+        <li>メールは、Cloudflare, Inc. のメール転送サービスを通して運営者に届きます。</li>
       </ul>
-      <p>Googleによるデータの取り扱いについては、<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer">Googleのパートナーサイトのデータ利用について</a>をご確認ください。</p>
+      <p>お問い合わせ先は「<a href="/about#operator">運営者情報</a>」に書いています。</p>
     </section>
 
     <section class="privacy-section">
-      <h2 class="privacy-section-title">2. 運営者が個人で使うツールについて</h2>
+      <h2 class="privacy-section-title">3. 外部に送信される情報</h2>
+      <p>本サイトのページを開くと、あなたの端末（ブラウザ）から次の事業者に情報が送られます。</p>
+      <div class="privacy-recipients">
+        <div class="privacy-recipient">
+          <p class="privacy-recipient-name">Google LLC（Google アナリティクス 4。Google タグ マネージャー経由）</p>
+          <dl>
+            <dt>何のために</dt>
+            <dd>どのページがどれだけ読まれているかを知り、サイトを改善するため</dd>
+            <dt>送られる主な情報</dt>
+            <dd>Cookie に保存される識別子、開いたページの URL・タイトル、参照元の URL、閲覧した日時、端末・ブラウザの種類、画面の大きさ、IP アドレスから推定されるおおよその地域、本サイト内でのクリック（記事を開いた操作など）</dd>
+          </dl>
+        </div>
+        <div class="privacy-recipient">
+          <p class="privacy-recipient-name">Cloudflare, Inc.（Cloudflare Web Analytics）</p>
+          <dl>
+            <dt>何のために</dt>
+            <dd>ページの表示速度と閲覧数を測り、サイトを改善するため</dd>
+            <dt>送られる主な情報</dt>
+            <dd>開いたページの URL、参照元の URL、表示にかかった時間、ブラウザの種類。Cookie は使いません</dd>
+          </dl>
+        </div>
+        <div class="privacy-recipient">
+          <p class="privacy-recipient-name">Google LLC（Google Fonts）</p>
+          <dl>
+            <dt>何のために</dt>
+            <dd>文字を読みやすいフォントで表示するため</dd>
+            <dt>送られる主な情報</dt>
+            <dd>IP アドレス、ブラウザの種類、読み込んだフォントの種類</dd>
+          </dl>
+        </div>
+        <div class="privacy-recipient">
+          <p class="privacy-recipient-name">各ニュース記事の掲載元サイト</p>
+          <dl>
+            <dt>何のために</dt>
+            <dd>ニュース一覧にサムネイル画像を表示するため</dd>
+            <dt>送られる主な情報</dt>
+            <dd>IP アドレス、ブラウザの種類、表示している本サイトのページの URL（ブラウザの設定によって送られます）</dd>
+          </dl>
+        </div>
+      </div>
+      <ul>
+        <li>Google アナリティクスで集めた情報は、お名前やメールアドレスとは結びつけていません。広告のための機能（Google シグナル）は使っておらず、Google 広告とはつないでいません。</li>
+        <li>Google アナリティクスでのデータの扱いは、Google のページ「<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer">Google のサービスを使用するサイトやアプリから収集した情報の Google による使用</a>」で説明されています。</li>
+        <li>Cloudflare Web Analytics の仕組みは、Cloudflare のページ「<a href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noopener noreferrer">Cloudflare Web Analytics</a>」で説明されています。</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section">
+      <h2 class="privacy-section-title">4. 送信を止めたい場合</h2>
+      <ul>
+        <li><strong>Google アナリティクス</strong>: Google が提供する「<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer">Google アナリティクス オプトアウト アドオン</a>」をブラウザに入れると、送信を止められます。ブラウザの設定で Cookie を受け付けないようにすることもできます。</li>
+        <li><strong>その他</strong>: ブラウザの拡張機能などで外部への読み込みを止めることもできます。その場合、フォントや画像が正しく表示されないことがあります。</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section">
+      <h2 class="privacy-section-title">5. 運営者が個人で使うツールについて</h2>
       <p>運営者は、自分専用のツール（Google のAPIを使うコマンドラインツール）を利用しています。このページは、そのツールの OAuth 同意画面に掲載するプライバシーポリシーも兼ねています。</p>
       <p>このツールは、運営者本人が、自分の Google アカウントのデータ（Gmail、カレンダー、ドライブ、スプレッドシート、ドキュメント、連絡先、タスクなど）に、運営者本人の端末からのみアクセスするためのものです。</p>
       <ul>
@@ -212,9 +313,34 @@
     </section>
 
     <section class="privacy-section">
-      <h2 class="privacy-section-title">3. ポリシーの変更について</h2>
-      <p>必要に応じて、このプライバシーポリシーを改定することがあります。改定した場合は、このページでお知らせします。</p>
-      <p class="privacy-enacted">運営者: AI Navigator 運営者<br>制定日: 2026年10月1日</p>
+      <h2 class="privacy-section-title">6. アフィリエイト・広告について</h2>
+      <p>本サイトの記事には、アフィリエイトプログラムによる広告のリンクを置くことがあります。リンクから商品やサービスを申し込むと、運営者に紹介料が支払われることがあります。</p>
+      <ul>
+        <li>広告のリンクを含む記事には、記事の冒頭に「PR」と表示し、リンクのすぐ近くにもその旨を書きます。</li>
+        <li>紹介料の有無で、記事の評価や内容を変えることはありません。</li>
+        <li>商品やサービスの申し込み・お支払い・お問い合わせは、リンク先の事業者との直接のやり取りになります。</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section">
+      <h2 class="privacy-section-title">7. 本サイトの情報について（免責）</h2>
+      <ul>
+        <li>本サイトのニュースの要約・分類は、生成 AI が作っています。誤りや古い情報が含まれることがあります。大事な判断の前には、リンク先の元の記事や公式の情報を確かめてください。</li>
+        <li>記事の内容は、記事に書いた「確認日」の時点のものです。サービスの料金・機能・規約は変わることがあります。</li>
+        <li>本サイトからリンクしている外部のサイトの内容について、本サイトは責任を負いません。</li>
+        <li>本サイトの情報を使って生じた損害について、運営者は責任を負いかねます。</li>
+      </ul>
+    </section>
+
+    <section class="privacy-section">
+      <h2 class="privacy-section-title">8. お問い合わせ</h2>
+      <p>本サイトについてのお問い合わせ・記事の誤りのご指摘は、「<a href="/about#operator">運営者情報</a>」に書いたメールアドレスへお送りください。</p>
+    </section>
+
+    <section class="privacy-section">
+      <h2 class="privacy-section-title">9. このポリシーの変更</h2>
+      <p>このポリシーは、必要に応じて変更します。変更した時は、このページの「改定日」を更新します。</p>
+      <p class="privacy-enacted">運営者: tomomo<br>制定日: 2026年10月1日<br>改定日: 2026年12月10日</p>
     </section>
 
   </main>
@@ -222,7 +348,7 @@
   <footer id="site-footer">
     <p class="footer-title">AI Navigator</p>
     <p class="footer-desc">中小企業の経営者・現場担当者のためのAIビジネスニュース。主要なAI情報源から記事を毎日自動で収集し、生成AIが要約・分類して配信しています。</p>
-    <p class="footer-meta">運営: tomomo / 毎日自動更新 / <a href="/">TOP</a> / <a href="/news">AIニュース</a> / <a href="/articles/">記事</a> / <a href="/official">リリースノート</a> / <a href="/about">作り方</a> / <a href="/privacy">プライバシー</a></p>
+    <p class="footer-meta">運営: tomomo / 毎日自動更新 / <a href="/">TOP</a> / <a href="/news">AIニュース</a> / <a href="/articles/">記事</a> / <a href="/official">リリースノート</a> / <a href="/about">作り方</a> / <a href="/privacy">プライバシーポリシー</a> / <a href="/about#operator">運営者情報</a></p>
   </footer>
 
   <script src="ai-consult.js"></script>
