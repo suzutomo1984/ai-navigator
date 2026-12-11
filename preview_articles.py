@@ -36,14 +36,16 @@ def create_server(start=8080):
     raise RuntimeError('空いているポートが見つかりません。')
 
 
+# 原稿は posts/本番/ と posts/準備中/（と、置き場違いの posts/ 直下）。名前は posts/ からの相対パス（例 本番/x.md）にして、
+# 準備中から本番へ移したことも「変わった」と分かるようにする。
 def snapshot():
     result = {}
-    for path in sorted((ROOT / 'posts').glob('*.md')):
-        if not path.name.startswith('_'):
-            try:
-                result[path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
-            except OSError:
-                result[path.name] = None
+    for _, path in build_articles.post_paths(ROOT):
+        name = path.relative_to(ROOT / 'posts').as_posix()
+        try:
+            result[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError:
+            result[name] = None
     return result
 
 

@@ -16,8 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def draft_posts(tmp_path):
     # Tests start from a draft copy so publishing the real post does not change them.
-    shutil.copytree(ROOT / 'posts', tmp_path / 'posts')
-    post = tmp_path / 'posts/bitwarden-to-1password.md'
+    # 写すのは本番の原稿だけ（手元の準備中の原稿は git で追跡していないので、テストの結果を左右させない）。
+    shutil.copytree(ROOT / 'posts/本番', tmp_path / 'posts/本番')
+    post = tmp_path / 'posts/本番/bitwarden-to-1password.md'
     post.write_text(re.sub(r'(?m)^published:.*$', 'published:', post.read_text(encoding='utf-8')), encoding='utf-8')
     return post
 
@@ -47,9 +48,9 @@ sources:
 
 
 def plain_post(tmp_path, published=''):
-    # posts/ を空にして、image の無いテスト用原稿だけを置く。
-    posts = tmp_path / 'posts'
-    posts.mkdir(exist_ok=True)
+    # posts/本番/ を空にして、image の無いテスト用原稿だけを置く。
+    posts = tmp_path / 'posts/本番'
+    posts.mkdir(parents=True, exist_ok=True)
     for path in posts.glob('*.md'):
         path.unlink()
     post = posts / 'plain-post.md'
@@ -68,7 +69,8 @@ def test_faq_and_json_and_unpublished(tmp_path):
     assert [item['@type'] for item in data] == ['Article', 'FAQPage', 'BreadcrumbList']
     assert data[1]['mainEntity'] == questions
     assert 'datePublished' not in data[0]
-    assert data[0]['dateModified'] == '2026-10-27'
+    # 確認日は原稿を直すたびに変わるので、原稿の checked と比べる（2026-12-11 に原稿の checked が変わって落ちていた）。
+    assert data[0]['dateModified'] == meta['checked']
     assert data[0]['author'] == {'@type':'Organization','name':'AI Navigator'}
 
 
@@ -102,14 +104,14 @@ def test_only_long_inline_code_may_wrap():
 
 
 def test_copy_script_only_on_pages_with_code():
-    meta, body = builder.load_post(ROOT / 'posts/bitwarden-to-1password.md')
+    meta, body = builder.load_post(ROOT / 'posts/本番/bitwarden-to-1password.md')
     assert 'copy-btn' not in builder.render_article(meta, body).split('</style>')[1]
     page = builder.render_article(meta, '```shell\nagy update\n```')
     assert '<span class="code-lang">ターミナル</span>' in page and 'navigator.clipboard' in page
 
 
 def test_toc_links_only_to_body_h2():
-    meta, body = builder.load_post(ROOT / 'posts/bitwarden-to-1password.md')
+    meta, body = builder.load_post(ROOT / 'posts/本番/bitwarden-to-1password.md')
     page = builder.render_article(meta, body)
     toc = re.search(r'<details class="article-toc".*?</details>', page).group()
     links = re.findall(r'<a href="#(sec-\d+)">(.*?)</a>', toc)
@@ -122,7 +124,7 @@ def test_toc_links_only_to_body_h2():
 
 
 def test_repeated_headings_have_unique_links():
-    meta, _ = builder.load_post(ROOT / 'posts/bitwarden-to-1password.md')
+    meta, _ = builder.load_post(ROOT / 'posts/本番/bitwarden-to-1password.md')
     page = builder.render_article(meta, '## 同じ見出し\n本文\n\n## 同じ見出し\n本文')
     assert re.findall(r'<h2 id="(sec-\d+)">', page) == ['sec-1', 'sec-2']
     assert re.findall(r'href="#(sec-\d+)"', page) == ['sec-1', 'sec-2']
@@ -130,7 +132,7 @@ def test_repeated_headings_have_unique_links():
 
 def test_build_twice_is_idempotent(tmp_path):
     draft_posts(tmp_path)
-    post = tmp_path / 'posts/bitwarden-to-1password.md'
+    post = tmp_path / 'posts/本番/bitwarden-to-1password.md'
     post.write_text(post.read_text(encoding='utf-8').replace('published:\n', 'published: 2026-10-30\n'), encoding='utf-8')
     for name in ('sitemap.xml', 'llms.txt'):
         shutil.copy(ROOT / name, tmp_path / name)
@@ -148,10 +150,10 @@ def test_preview_drafts_and_publish_cleanup(tmp_path):
     for name in ('sitemap.xml', 'llms.txt'):
         shutil.copy(ROOT / name, tmp_path / name)
     today = date(2026, 10, 31)
-    draft = tmp_path / 'posts/bitwarden-to-1password.md'
+    draft = tmp_path / 'posts/本番/bitwarden-to-1password.md'
     text = draft.read_text(encoding='utf-8')
     future = text.replace('slug: bitwarden-to-1password', 'slug: future').replace('published:\n', f'published: {today + timedelta(days=1)}\n')
-    (tmp_path / 'posts/future.md').write_text(future, encoding='utf-8')
+    (tmp_path / 'posts/本番/future.md').write_text(future, encoding='utf-8')
     (tmp_path / 'posts/_bad.md').write_text('not valid', encoding='utf-8')
     before = {name: (tmp_path / name).read_bytes() for name in ('sitemap.xml', 'llms.txt')}
     builder.build(tmp_path, today=today)
@@ -160,7 +162,7 @@ def test_preview_drafts_and_publish_cleanup(tmp_path):
         assert '下書き（公開前）・このページは本番に出ません' in page
         assert '<meta name="robots" content="noindex">' in page
     index = (tmp_path / 'articles/index.html').read_text(encoding='utf-8')
-    drafts = [p for p in (tmp_path / 'posts').glob('*.md') if not p.name.startswith('_')]
+    drafts = [p for p in (tmp_path / 'posts/本番').glob('*.md') if not p.name.startswith('_')]
     assert index.count('class="draft-badge"') == len(drafts)
     assert all((tmp_path / name).read_bytes() == value for name, value in before.items())
     (tmp_path / 'articles/stale.html').write_text('old', encoding='utf-8')
@@ -175,14 +177,14 @@ def test_publish_today_and_validation_preserves_html(tmp_path):
     draft_posts(tmp_path)
     for name in ('sitemap.xml', 'llms.txt'):
         shutil.copy(ROOT / name, tmp_path / name)
-    post = tmp_path / 'posts/bitwarden-to-1password.md'
+    post = tmp_path / 'posts/本番/bitwarden-to-1password.md'
     text = post.read_text(encoding='utf-8').replace('published:\n', 'published: 2026-10-31\n')
     post.write_text(text, encoding='utf-8')
     builder.build(tmp_path, publish=True, today=date(2026, 10, 31))
     page = tmp_path / 'articles/bitwarden-to-1password.html'
     before = page.read_bytes()
     assert b'noindex' not in before
-    post.write_text(text.replace('checked: 2026-10-27', 'checked: wrong-date'), encoding='utf-8')
+    post.write_text(re.sub(r'(?m)^checked:.*$', 'checked: wrong-date', text), encoding='utf-8')
     with pytest.raises(builder.PostError, match=r'bitwarden-to-1password.md の 8 行目'):
         builder.build(tmp_path, today=date(2026, 10, 31))
     assert page.read_bytes() == before
@@ -198,7 +200,7 @@ def test_index_embeds_published_list_for_top(tmp_path):
         text = base.replace('slug: plain-post', f'slug: {slug}').replace('published:\n', f'published: {published}\n')
         text = re.sub(r'(?m)^checked:.*$', f'checked: {checked}', text)
         text = re.sub(r'(?m)^title:.*$', f'title: {title}', text)
-        (tmp_path / f'posts/{slug}.md').write_text(text, encoding='utf-8')
+        (tmp_path / f'posts/本番/{slug}.md').write_text(text, encoding='utf-8')
     today = date(2026, 11, 29)
     post('older', '2026-10-31', '2026-11-20', '古い</script>記事')
     post('newer', '2026-11-25', '2026-11-01', '新しい記事')
@@ -226,7 +228,7 @@ def test_index_cards_newest_published_first(tmp_path):
     base = PLAIN_POST
     def post(slug, published, checked):
         text = base.replace('slug: plain-post', f'slug: {slug}').replace('published:\n', f'published: {published}\n')
-        (tmp_path / f'posts/{slug}.md').write_text(re.sub(r'(?m)^checked:.*$', f'checked: {checked}', text), encoding='utf-8')
+        (tmp_path / f'posts/本番/{slug}.md').write_text(re.sub(r'(?m)^checked:.*$', f'checked: {checked}', text), encoding='utf-8')
     post('old-but-rechecked', '2026-10-31', '2026-11-28')
     post('newest', '2026-11-25', '2026-11-01')
     post('same-day-b', '2026-11-10', '2026-11-05')
@@ -263,10 +265,15 @@ def test_busy_port_is_not_reused():
 
 
 def test_publish_after_sitemap_generation(tmp_path, monkeypatch):
+    # parse_news は読み込んだ時に sys.stdout.buffer を包み直す。pytest の出力の取り込み先がそれで閉じられ、
+    # 後のテストが「I/O operation on closed file」で全部止まっていたので、読み込む間だけ buffer の無い出力先にする。
+    import io
+    monkeypatch.setattr(sys, 'stdout', io.StringIO())
     import parse_news
+    monkeypatch.undo()
     draft_posts(tmp_path)
     shutil.copy(ROOT / 'llms.txt', tmp_path / 'llms.txt')
-    post = tmp_path / 'posts/bitwarden-to-1password.md'
+    post = tmp_path / 'posts/本番/bitwarden-to-1password.md'
     post.write_text(post.read_text(encoding='utf-8').replace('published:\n', 'published: 2026-10-30\n'), encoding='utf-8')
     monkeypatch.setattr(parse_news, 'SITEMAP_FILE', tmp_path / 'sitemap.xml')
     parse_news.generate_sitemap(editions_path=tmp_path / 'missing.json')
@@ -300,7 +307,7 @@ def test_thumbnail_on_page_list_and_top_data_only_with_image(tmp_path):
     # image がある記事だけ、記事ページ（題と日付の下・結論の上）と一覧（リンクの中）にサムネを出し、TOP 用データにも入れる。
     post = plain_post(tmp_path, published='2026-10-31')
     text = post.read_text(encoding='utf-8')
-    (tmp_path / 'posts/with-image.md').write_text(text.replace('slug: plain-post', 'slug: with-image').replace('slug:', 'image: /assets/card-1.webp\nslug:', 1), encoding='utf-8')
+    (tmp_path / 'posts/本番/with-image.md').write_text(text.replace('slug: plain-post', 'slug: with-image').replace('slug:', 'image: /assets/card-1.webp\nslug:', 1), encoding='utf-8')
     builder.build(tmp_path, today=date(2026, 11, 1))
     page = (tmp_path / 'articles/with-image.html').read_text(encoding='utf-8')
     hero = re.search(r'<figure class="article-hero"><img class="article-thumb" src="/assets/card-1.webp" alt="([^"]+)" width="1200" height="630" loading="eager"', page)
@@ -311,3 +318,121 @@ def test_thumbnail_on_page_list_and_top_data_only_with_image(tmp_path):
     assert '<a class="article-card" href="/articles/plain-post"><h2>' in index
     rows = json.loads(re.search(r'id="article-index-data">(.*?)</script>', index).group(1))
     assert {row['slug']: row.get('image') for row in rows} == {'with-image': '/assets/card-1.webp', 'plain-post': None}
+
+
+# --- 原稿の置き場（posts/本番/ と posts/準備中/、2026-12-12） ---
+
+def staged_post(tmp_path, folder, slug, published):
+    # PLAIN_POST を posts/<folder>/<slug>.md に置く。folder が '' なら posts/ 直下。
+    text = PLAIN_POST.replace('slug: plain-post', f'slug: {slug}')
+    if published:
+        text = text.replace('published:\n', f'published: {published}\n')
+    path = tmp_path / 'posts' / folder / f'{slug}.md'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8')
+    return path
+
+
+def build_with_warnings(tmp_path, monkeypatch, **kwargs):
+    # sitemap.xml は git で追跡していない生成物なので、最小の物を置く。
+    if not (tmp_path / 'sitemap.xml').exists():
+        (tmp_path / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n</urlset>\n', encoding='utf-8')
+    if not (tmp_path / 'llms.txt').exists():
+        shutil.copy(ROOT / 'llms.txt', tmp_path / 'llms.txt')
+    warnings = []
+    monkeypatch.setattr(builder, 'warn', warnings.append)
+    builder.build(tmp_path, **kwargs)
+    return warnings
+
+
+def test_prep_posts_preview_only_and_warn_when_due(tmp_path, monkeypatch):
+    today = date(2026, 12, 12)
+    staged_post(tmp_path, '本番', 'live', '2026-12-10')
+    staged_post(tmp_path, '準備中', 'prep-due', '2026-12-11')
+    staged_post(tmp_path, '準備中', 'prep-empty', '')
+    # 下書きモード: 準備中も作る（日付が過去でも「下書き」の帯と noindex）。TOP 用データには本番の記事だけ。
+    warnings = build_with_warnings(tmp_path, monkeypatch, today=today)
+    assert sorted(p.name for p in (tmp_path / 'articles').glob('*.html')) == ['index.html', 'live.html', 'prep-due.html', 'prep-empty.html']
+    page = (tmp_path / 'articles/prep-due.html').read_text(encoding='utf-8')
+    assert '下書き（公開前）・このページは本番に出ません' in page and '<meta name="robots" content="noindex">' in page
+    assert 'noindex' not in (tmp_path / 'articles/live.html').read_text(encoding='utf-8')
+    index = (tmp_path / 'articles/index.html').read_text(encoding='utf-8')
+    assert index.count('class="draft-badge"') == 2
+    rows = json.loads(re.search(r'id="article-index-data">(.*?)</script>', index).group(1))
+    assert [row['slug'] for row in rows] == ['live']
+    # 関連記事に準備中の原稿を入れない。
+    assert '/articles/prep-due' not in (tmp_path / 'articles/live.html').read_text(encoding='utf-8')
+    assert len(warnings) == 1 and 'posts/準備中/prep-due.md' in warnings[0] and '本番に出ません' in warnings[0]
+    # --publish: 準備中は日付が過去でも出さない。止めずに警告だけ出す。
+    warnings = build_with_warnings(tmp_path, monkeypatch, publish=True, today=today)
+    assert sorted(p.name for p in (tmp_path / 'articles').glob('*.html')) == ['index.html', 'live.html']
+    for name in ('sitemap.xml', 'llms.txt'):
+        text = (tmp_path / name).read_text(encoding='utf-8')
+        assert 'articles/live' in text and 'articles/prep-' not in text
+    assert len(warnings) == 1 and 'prep-due' in warnings[0]
+
+
+def test_live_post_without_due_date_warns(tmp_path, monkeypatch):
+    today = date(2026, 12, 12)
+    staged_post(tmp_path, '本番', 'empty-date', '')
+    staged_post(tmp_path, '本番', 'future-date', '2026-12-13')
+    staged_post(tmp_path, '本番', 'today', '2026-12-12')
+    warnings = build_with_warnings(tmp_path, monkeypatch, publish=True, today=today)
+    assert sorted(p.name for p in (tmp_path / 'articles').glob('*.html')) == ['index.html', 'today.html']
+    assert len(warnings) == 2
+    assert any('posts/本番/empty-date.md' in w and 'published が空' in w for w in warnings)
+    assert any('posts/本番/future-date.md' in w and '2026-12-13' in w for w in warnings)
+
+
+def test_duplicate_slug_across_folders_stops(tmp_path, monkeypatch):
+    staged_post(tmp_path, '本番', 'same', '2026-12-10')
+    prep = staged_post(tmp_path, '準備中', 'other', '')
+    prep.write_text(prep.read_text(encoding='utf-8').replace('slug: other', 'slug: same'), encoding='utf-8')
+    for publish in (False, True):
+        with pytest.raises(builder.PostError, match=r'準備中/other.md の 2 行目: slug「same」が posts/本番/same.md と重複'):
+            build_with_warnings(tmp_path, monkeypatch, publish=publish, today=date(2026, 12, 12))
+
+
+def test_publish_without_live_folder_stops_but_preview_runs(tmp_path, monkeypatch):
+    staged_post(tmp_path, '準備中', 'prep', '')
+    with pytest.raises(builder.PostError, match='posts/本番/ がありません'):
+        build_with_warnings(tmp_path, monkeypatch, publish=True, today=date(2026, 12, 12))
+    assert not (tmp_path / 'articles').exists()
+    build_with_warnings(tmp_path, monkeypatch, today=date(2026, 12, 12))
+    assert (tmp_path / 'articles/prep.html').exists()
+
+
+def test_missing_prep_folder_is_fine(tmp_path, monkeypatch):
+    staged_post(tmp_path, '本番', 'live', '2026-12-10')
+    assert build_with_warnings(tmp_path, monkeypatch, publish=True, today=date(2026, 12, 12)) == []
+    assert (tmp_path / 'articles/live.html').exists()
+
+
+def test_posts_root_is_never_published_and_warns(tmp_path, monkeypatch):
+    staged_post(tmp_path, '本番', 'live', '2026-12-10')
+    staged_post(tmp_path, '', 'misplaced', '2026-12-10')
+    (tmp_path / 'posts/_drafts').mkdir()
+    (tmp_path / 'posts/_drafts/note.md').write_text('not a post', encoding='utf-8')
+    warnings = build_with_warnings(tmp_path, monkeypatch, publish=True, today=date(2026, 12, 12))
+    assert sorted(p.name for p in (tmp_path / 'articles').glob('*.html')) == ['index.html', 'live.html']
+    assert len(warnings) == 1 and 'posts/misplaced.md は置き場が違います' in warnings[0]
+
+
+def test_warn_does_not_fail_on_cp932_console(monkeypatch):
+    import io
+    err = io.TextIOWrapper(io.BytesIO(), encoding='cp932')
+    monkeypatch.setattr(sys, 'stderr', err)
+    monkeypatch.delenv('GITHUB_ACTIONS', raising=False)
+    builder.warn('posts/準備中/x.md は published が 2026-12-11（今日以前）ですが、準備中/ にあるので本番に出ません。')
+    err.flush()
+    assert '準備中' in err.buffer.getvalue().decode('cp932')
+
+
+def test_preview_snapshot_names_include_folder(tmp_path, monkeypatch):
+    import preview_articles
+    staged_post(tmp_path, '本番', 'live', '2026-12-10')
+    staged_post(tmp_path, '準備中', 'prep', '')
+    monkeypatch.setattr(preview_articles, 'ROOT', tmp_path)
+    assert sorted(preview_articles.snapshot()) == ['本番/live.md', '準備中/prep.md']
+    (tmp_path / 'posts/準備中/prep.md').rename(tmp_path / 'posts/本番/prep.md')
+    assert sorted(preview_articles.snapshot()) == ['本番/live.md', '本番/prep.md']

@@ -6,14 +6,39 @@ import html
 import json
 import re
 from urllib.parse import urlsplit
+import os
+import sys
 
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://ai-navigator.dev'
 JST = timezone(timedelta(hours=9))
+# 原稿の置き場（2026-12-12）。本番に出るのは posts/本番/ の中で published が今日以前の原稿だけ。
+# posts/準備中/ はまだ出さない原稿。下書きモード（引数なし・記事プレビュー.bat）では両方を作る。
+LIVE_DIR = '本番'
+PREP_DIR = '準備中'
 
 
 class PostError(ValueError):
     pass
+
+
+# 警告は止めずに出す。黒い窓（cp932）でも落ちないよう絵文字は使わない。GitHub Actions では注釈にも出す。
+def warn(message):
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        print('::warning title=記事の置き場::' + message, flush=True)
+    print('警告: ' + message, file=sys.stderr, flush=True)
+
+
+# 原稿のファイルと置き場を返す。名前が _ で始まるファイルと _drafts/ は読まない。
+# posts/ 直下の原稿は置き場が違うので、準備中と同じ扱い（本番に出さない）にして警告する。
+def post_paths(root=ROOT):
+    posts = Path(root)/'posts'
+    found = []
+    for stage, folder in ((LIVE_DIR, posts/LIVE_DIR), (PREP_DIR, posts/PREP_DIR), ('', posts)):
+        for path in sorted(folder.glob('*.md')):
+            if not path.name.startswith('_'):
+                found.append((stage, path))
+    return found
 
 
 def load_post(path):
@@ -69,8 +94,11 @@ def load_post(path):
     return meta, '\n'.join(lines[end+1:]).strip()
 
 
+# 本番に出ない原稿か。build() は原稿の置き場を meta['_stage'] に入れる。本番/ 以外（準備中/・posts/ 直下）は日付に関係なく出ない。
 def is_draft(meta, today=None):
     today = today or datetime.now(JST).date()
+    if meta.get('_stage', LIVE_DIR) != LIVE_DIR:
+        return True
     return not meta.get('published') or date.fromisoformat(meta['published']) > today
 
 
@@ -441,16 +469,28 @@ def article_card(m, today):
 def build(root=ROOT, publish=False, today=None):
     root = Path(root)
     today = today or datetime.now(JST).date()
+    if publish and not (root/'posts'/LIVE_DIR).is_dir():
+        # 0本で成功させて本番から記事を消さないため、止める（配信は前回の記事ページを使う）。
+        raise PostError(f'posts/{LIVE_DIR}/ がありません。公開する原稿は posts/{LIVE_DIR}/ に置きます。')
     posts = []
-    slugs = set()
-    for path in sorted((root/'posts').glob('*.md')):
-        if path.name.startswith('_'):
-            continue
+    slugs = {}
+    for stage, path in post_paths(root):
+        name = path.relative_to(root/'posts').as_posix()
         meta, body = load_post(path)
+        meta['_stage'] = stage
         if meta['slug'] in slugs:
             number = next((i for i, line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(), 1) if line.startswith('slug:')), 1)
-            raise PostError(f'{path.name} の {number} 行目: slug「{meta["slug"]}」が他の記事と重複しています。')
-        slugs.add(meta['slug'])
+            raise PostError(f'{name} の {number} 行目: slug「{meta["slug"]}」が posts/{slugs[meta["slug"]]} と重複しています。')
+        slugs[meta['slug']] = name
+        due = bool(meta.get('published')) and date.fromisoformat(meta['published']) <= today
+        if stage == LIVE_DIR and not meta.get('published'):
+            warn(f'posts/{name} は published が空なので、本番に出ません。')
+        elif stage == LIVE_DIR and not due:
+            warn(f'posts/{name} は published が {meta["published"]}（今日より先）なので、その日の配信まで本番に出ません。')
+        elif stage == PREP_DIR and due:
+            warn(f'posts/{name} は published が {meta["published"]}（今日以前）ですが、{PREP_DIR}/ にあるので本番に出ません。出すなら posts/{LIVE_DIR}/ へ移します。')
+        elif not stage:
+            warn(f'posts/{name} は置き場が違います。本番に出ません。posts/{LIVE_DIR}/ か posts/{PREP_DIR}/ へ移します。')
         if not publish or not is_draft(meta, today):
             posts.append((meta, body))
     posts = newest_first(posts)
