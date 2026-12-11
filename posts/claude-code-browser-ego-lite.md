@@ -16,14 +16,14 @@
 # - /assets/ego-lite-changelog.webp（2026-12-03 に ego-browser で公式日本語変更履歴 https://lite.ego.app/ja/changelog を撮影）
 # - /assets/ego-lite-agent-demo.webp（2026-12-05 に ego で AI が ai-navigator.dev を操作する様子を録画。約9秒・1秒4コマ・800×433）
 # - /assets/ego-lite-agent-control.webp（2026-12-05 に AI 操作中の重ね表示を撮影。レポートの中身・URL・ブックマークはぼかし、Space 名は置き換え）
-# - /assets/ego-lite-spaces.webp（2026-12-05 に友也さんの ego の Space 一覧を撮影。サムネイルはぼかし、Space 名は「AI用のSpace名」に置き換え、プロフィール名は消した）
+# - /assets/ai-browser-tools-spaces.webp（2026-12-11 に友也さんの ego を録画した動く webp。960幅・約3MB。はじめ約4秒が Alt+S の Space 一覧（AI の Space に「Running」。人のほかの Space はぼかし）、続けて左＝人が Wikipedia を操作する Space、右＝同じ時刻に裏で AI が AI Navigator の記事を読み進める Space（後半は1.5倍速））。12-05 撮影の /assets/ego-lite-spaces.webp から差し替え
 slug: claude-code-browser-ego-lite
 title: Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順
 description: Claude Codeのブラウザ操作で画面を奪われたりログインで止まったりする悩みを、無料のAIブラウザego liteで解決する手順を解説。Claude in Chrome等との違い、Windows導入の罠、実務での手応えと画面録画に向かない弱点をまとめます。
 eyebrow: AI実録
 answer: Claude Codeにブラウザ操作を任せても作業画面を奪われたくないなら、無料のAIブラウザ「ego lite（ego-browser）」が有力です。AIは専用のSpaceの裏側で動くため画面に出てこず、AIの作業中も人は同じブラウザで別の作業を続けられます。ログインや人間確認はhandOffで人に渡し、逆に人が開いたタブも題名の目印から引き継いで閉じずに返せます。一方、操作中は青い縁や操作バーが重なるため画面録画には向かず、「画面に映さない裏作業」に使うのが適しています。
 published: 2026-12-05
-checked: 2026-12-05
+checked: 2026-12-11
 pr: false
 image: /assets/claude-code-browser-ego-lite-ogp.webp
 sources:
@@ -131,7 +131,7 @@ SNSの紹介投稿では「既存のログインを再利用」と語られま�
 
 ログインや人間確認に当たったら、AIが`task.handOff()`で止まり、人がego liteの窓でそのSpaceを開いて通したあと、`takeOverTaskSpace(spaceId)`で引き取らせます。11月30日にagent-browserで`claude.ai`のCloudflare確認を通せなかった場面も、12月1日にこの型で越えられました（ログイン中に確認が出たかは未確認）。一度入れば**新しいSpaceをまたいでもログイン状態が残ります**。
 
-![ego liteのSpace一覧（Alt+Sで開く画面）。左が人が使っているSpace、中央がAIが操作中のSpaceで「Running」の印と青い縁が付き、右の「＋」で新しいSpaceを作れる。人はこの一覧からAIのSpaceを開いて引き継げる（2026年12月5日撮影。画面の中身はぼかし、Space名は置き換えています）](/assets/ego-lite-spaces.webp)
+![ego liteで人とAIが別々のSpaceを同時に使う様子（動画）。はじめにAlt+SでSpace一覧を開くと、AIが操作中のSpaceに「Running」の印が付いている。続いて左は人がWikipediaを操作しているSpace、右は同じ時刻に裏でAIがAI Navigatorの記事を読み進めているSpace（2026年12月11日録画。人のほかのSpaceはぼかし、後半は1.5倍速）](/assets/ai-browser-tools-spaces.webp)
 
 なお、`takeOverTaskSpace`直後に`task.userPage()`が`undefined`を返すことがあるため、その場合は`task.tabs()`から`openedBy: "agent"`のタブを選んで`adopt()`します。
 
