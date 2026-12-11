@@ -5,7 +5,7 @@ description: Bitwardenから1Passwordへ移行した手順を、2026年10月の�
 eyebrow: AI実録
 answer: パスキーまで移すなら、iPhoneのBitwardenアプリから1Passwordへ直接転送する方法が一番簡単でした。PCで書き出したファイルを取り込む方法では、パスキーは移りません。
 published: 2026-10-31
-checked: 2026-10-27
+checked: 2026-12-11
 pr: false
 image: /assets/bitwarden-to-1password-ogp.webp
 sources:
@@ -17,7 +17,7 @@ sources:
     url: https://bitwarden.com/help/export-your-data/
 ---
 
-2026年10月に、パスワード管理をBitwardenから1Passwordへ移す作業をしました。パスキーの移し方でつまずいたので、その手順と結果を残します。
+2026年10月に、パスワード管理を[Bitwarden](https://bitwarden.com/)から[1Password](https://1password.com/)へ移す作業をしました。パスキーの移し方でつまずいたので、その手順と結果を残します。
 
 この記事は2026年10月時点の記録です。私は2026年10月に1Passwordへの移行を決め、Bitwardenから移しました。Bitwardenと1Passwordのどちらが良いかの比較はせず、移した手順と結果だけを書きます。
 
@@ -50,7 +50,7 @@ Bitwardenから1Passwordへ移す方法には、PCでファイルを書き出し
 
 Bitwarden側の書き出しは、公式の手順では次の流れです。
 
-1. ブラウザでBitwarden.comにサインインする
+1. ブラウザで[Bitwarden.com](https://vault.bitwarden.com/)にサインインする
 2. サイドバーの「Tools」から「Export vault」を開く
 3. 「File format」で**「.json (Encrypted)」を選び、続けて「Password protected」を選ぶ**
 4. 書き出し用のパスワードを決めて入力し、「Confirm format」を選ぶ
@@ -59,7 +59,7 @@ Bitwarden側の書き出しは、公式の手順では次の流れです。
 
 公式には、暗号化していない.jsonと、アカウント限定(Account restricted)の書き出しは取り込めないとも書かれています。CSVは1Passwordのアプリでしか取り込めません。
 
-1Password側の取り込みは、アプリを開いてロックを解除したあと、Windowsの場合は「Migrate data into 1Password」から「Bitwarden」を選びます。取り込み先の保管庫を選び、書き出したファイルを追加して、書き出し時に決めたパスワードを入力し、「Import」を選びます。私はこの方法で459件を取り込みました。
+1Password側の取り込みは、[アプリ](https://1password.com/downloads/)を開いてロックを解除したあと、Windowsの場合は「Migrate data into 1Password」から「Bitwarden」を選びます。取り込み先の保管庫を選び、書き出したファイルを追加して、書き出し時に決めたパスワードを入力し、「Import」を選びます。私はこの方法で459件を取り込みました。
 
 取り込んだ項目には、「Bitwarden JSON Import」と取り込み日時のタグが自動で付きました。あとで片付けるときの目印になります。
 
@@ -96,7 +96,7 @@ Credential Exchange(CXP)は、パスワード管理アプリ同士でパスキ�
 
 ![渡し先のアプリを選ぶ画面。1Passwordを選んで「続ける」を押す](/assets/bw-export-pick-app.webp)
 
-始める前に、**iPhoneに1Passwordアプリを入れて、ログインしておく必要がありました**。それさえ済ませておけば、操作そのものは簡単でした。
+始める前に、**iPhoneに[1Passwordアプリ](https://1password.com/downloads/ios)を入れて、ログインしておく必要がありました**。それさえ済ませておけば、操作そのものは簡単でした。
 
 ### どちらを選ぶか
 
@@ -145,7 +145,7 @@ PCの1Passwordでは、ロック解除の画面に、顔認証ではなく最初
 
 私はClaude Codeに、さまざまなサービスのAPIキーを使わせています。鍵の値が会話にそのまま出ると、会話の記録に残ってしまうので、値を見せずに使わせたいと考えました。
 
-1Passwordのコマンドラインツール(CLI)の`op run`は、保管庫にある鍵を環境変数としてコマンドに渡します。値を表示させようとしても、`<concealed by 1Password>`に置き換わります。10月26日に偽物の鍵で試したところ、会話に値は出ませんでした。
+[1Passwordのコマンドラインツール(CLI)](https://developer.1password.com/docs/cli/)の`op run`は、保管庫にある鍵を環境変数としてコマンドに渡します。値を表示させようとしても、`<concealed by 1Password>`に置き換わります。10月26日に偽物の鍵で試したところ、会話に値は出ませんでした。
 
 AI用の保管庫を別に作り、PCの環境変数にあった鍵19件と、各サービスの認証ファイルなどに書いていた鍵12件の、合わせて31件を写しました。写した値が元と同じかどうかも、値を画面に出さずに照らし合わせ、31件すべてが一致しました。ただし、各ツールは今も元の環境変数とファイルから鍵を読んでいて、1Passwordの保管庫は控えとして使っています。詳しい使い方は、別の記事にまとめる予定です。
 

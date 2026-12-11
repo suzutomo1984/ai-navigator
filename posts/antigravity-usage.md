@@ -20,7 +20,7 @@ description: Google Antigravityの使い方を2026年11月時点の公式仕様�
 eyebrow: AI実録
 answer: 非エンジニアがAntigravityを始めるなら、まず個人のGoogleアカウント（無料）でデスクトップ版のAntigravity Appを入れ、日本語の応答ルールを1つ書いてから小さなファイル整理を1回試す流れが最も迷いません。慣れてきたらCLI（agy）やMCPをつなぐと、毎日の定型作業まで任せられます。
 published: 2026-11-25
-checked: 2026-11-24
+checked: 2026-12-11
 pr: false
 image: /assets/antigravity-usage-ogp.webp
 sources:
@@ -56,7 +56,7 @@ sources:
     url: https://codelabs.developers.google.com/getting-started-google-antigravity?hl=ja
 ---
 
-Google Antigravityは、文章で指示を出すとAIエージェントが計画を立て、手元のファイル編集やコマンド実行、ブラウザでの確認まで進めてくれるプラットフォームです。2025年11月に登場してから形が大きく変わり、2026年5月の2.0以降はアプリ・IDE・CLI・SDKの複数の入口が並ぶ構成になりました。
+[Google Antigravity](https://antigravity.google/)は、文章で指示を出すとAIエージェントが計画を立て、手元のファイル編集やコマンド実行、ブラウザでの確認まで進めてくれるプラットフォームです。2025年11月に登場してから形が大きく変わり、2026年5月の2.0以降はアプリ・IDE・CLI・SDKの複数の入口が並ぶ構成になりました。
 
 私はコードをほとんど書けない非エンジニアですが、Web制作やマーケティング、経理まわりの実務で2025年11月からAntigravityを使い続けてきました。作業記録に残っているだけでも2026年11月までに159日分あり、直近の6か月（2026年6月〜11月）では81日分の業務で使っています。
 
@@ -168,7 +168,7 @@ Appの操作に当てはめても考え方は同じで、検索パレット（`C
 
 ## 料金プランと使えるモデル（2026年11月時点）
 
-Antigravityには単独の有料プランがなく、**個人のGoogle AIプラン（Google AI Plus / Pro / Ultra）**に連動して利用枠と選べるモデルが決まります。どのプランでもApp・IDE・CLI・IDE拡張の全機能と無制限のTab補完を使えます。
+Antigravityには単独の有料プランがなく、**[個人のGoogle AIプラン（Google AI Plus / Pro / Ultra）](https://gemini.google/jp/subscriptions/?hl=ja)**に連動して利用枠と選べるモデルが決まります。どのプランでもApp・IDE・CLI・IDE拡張の全機能と無制限のTab補完を使えます。
 
 2026年11月24日時点の公式料金ページおよびGoogleの日本向けプランページで確認した内容は以下のとおりです。
 
@@ -201,7 +201,7 @@ AntigravityではGoogleのGeminiだけでなく、AnthropicのClaude系モデル
 
 注意点として、**Claude 4.6系とGPT-OSS-120bは2026年11月30日に削除予定**と公式表に明記されています。それ以降、無料プランとGoogle AI Plusで使える推論モデルはGemini 3.8 Flashが中心になります。また、多くのモデルでは推論の深さ（`Low` / `Medium` / `High`、Gemini 4 NeonとHydrogenはさらに`Extra`）を会話ごとに切り替えられます。
 
-迷ったときは、まず無料の個人アカウントでGemini 3.8 Flashを試してみてください。毎日の業務で使うようになり、週次リセットでは足りなくなったり、Gemini 4系やClaude 5.5系を使いたくなったりした段階でGoogle AI Pro（月2,900円）へ上げる流れが無駄がありません。私自身もGoogle AI Proで運用しています。
+迷ったときは、まず無料の個人アカウントでGemini 3.8 Flashを試してみてください。毎日の業務で使うようになり、週次リセットでは足りなくなったり、Gemini 4系やClaude 5.5系を使いたくなったりした段階で[Google AI Pro](https://gemini.google/jp/subscriptions/?hl=ja)（月2,900円）へ上げる流れが無駄がありません。私自身もGoogle AI Proで運用しています。
 
 ## 非エンジニアが毎日の仕事で回している実例
 
@@ -209,7 +209,7 @@ AntigravityではGoogleのGeminiだけでなく、AnthropicのClaude系モデル
 
 ### 1. CLI（`agy`）で定型業務の定期実行を回す
 
-Antigravityにはコマンドライン版の**Antigravity CLI（`agy`）**があり、ターミナルから1行で入れられます。
+Antigravityにはコマンドライン版の**[Antigravity CLI（`agy`）](https://antigravity.google/docs/getting-started/?tab=cli)**があり、ターミナルから1行で入れられます。
 
 **Windows（PowerShell）**
 

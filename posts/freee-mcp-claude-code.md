@@ -21,7 +21,7 @@ description: freee MCP（freee-mcp）でAIエージェントのClaude Codeから
 eyebrow: AI実録
 answer: freee MCPは、freeeが公式に公開しているMCPサーバーです。Claude CodeなどのAIエージェントから、freee会計の取引の取得や仕訳の登録を頼めます。Claude Codeでは公式プラグインを入れるか、リモート版のURLをMCPサーバーとして追加し、/mcp からfreeeにログインすれば使えます。複数のアカウントは別名で登録して行き来でき、書き込む前にどちらのアカウントかを確かめるのが安全です。
 published: 2026-12-07
-checked: 2026-12-07
+checked: 2026-12-11
 pr: false
 image: /assets/freee-mcp-claude-code-ogp.webp
 sources:
@@ -45,7 +45,7 @@ sources:
     url: https://code.claude.com/docs/ja/mcp
 ---
 
-freeeを使っていても、毎月の仕訳の入力や銀行明細との突き合わせに時間を取られていませんか。**freee MCP**を使うと、Claude CodeなどのAIエージェントにチャットで頼むだけで、freee会計の取引の取得や登録を任せられます。
+freeeを使っていても、毎月の仕訳の入力や銀行明細との突き合わせに時間を取られていませんか。**[freee MCP](https://github.com/freee/freee-mcp)**を使うと、[Claude Code](https://code.claude.com/docs/ja/overview)などのAIエージェントにチャットで頼むだけで、[freee会計](https://www.freee.co.jp/accounting/)の取引の取得や登録を任せられます。
 
 私は2026年10月23日から、Claude Codeに同じfreee MCPを別名で2つ登録し、仕事用と個人用のfreeeを行き来しながら、毎月の仕訳チェックや請求書の登録に使っています。2026年12月7日時点の公式情報で確かめたつなぎ方と、実際の経理で使って分かった注意点をまとめます。
 
@@ -101,7 +101,7 @@ Claude Codeから見た道具（ツール）は、READMEの一覧によると次
 
 **方法1：公式プラグインで入れる（READMEで案内されている方法）**
 
-GitHubのREADMEでは、Claude Codeのプラグインとして入れる方法が案内されています。リモート版のMCPサーバーとAgent Skillsがまとめて入ります。
+[GitHubのREADME](https://github.com/freee/freee-mcp)では、Claude Codeのプラグインとして入れる方法が案内されています。リモート版のMCPサーバーとAgent Skillsがまとめて入ります。
 
 ```bash
 claude plugin marketplace add freee/freee-mcp
@@ -126,7 +126,7 @@ claude mcp add --transport http --scope user freee-mcp https://mcp.freee.co.jp/m
 
 OSS版（ローカル版）は、自分で作ったfreeeのアプリでMCPサーバーをPC上に起動する方法です。基本的な手順は以下のとおりです（公式解説とREADME）。
 
-1. Node.js（公式解説ではv18以上推奨）を入れる
+1. [Node.js](https://nodejs.org/ja)（公式解説ではv18以上推奨）を入れる
 2. [freeeアプリストアの開発者向けページ](https://app.secure.freee.co.jp/developers)でプライベートアプリを作り、コールバックURLに`http://127.0.0.1:54321/callback`を入れ、Client IDとClient Secretを控える
 3. 同じ画面で、AIに許す権限（参照・作成・更新）を業務に必要な項目だけにチェックする
 4. `npx freee-mcp configure`を実行し、対話式の案内で認証と事業所の選択を済ませる

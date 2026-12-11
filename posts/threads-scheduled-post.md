@@ -15,7 +15,7 @@ description: Threads（スレッズ）の予約投稿を、無料で使える外
 eyebrow: AI実録
 answer: Threadsだけなら、公式アプリの作成画面の「…」から予約できます。XやInstagramにも同じ話題を出すなら、無料で使えるBufferが便利です。ThreadsとXをつないで作成画面で両方を選び、日時を指定すれば、1回の作業で両方に予約できます。
 published: 2026-12-03
-checked: 2026-12-01
+checked: 2026-12-11
 pr: false
 image: /assets/threads-scheduled-post-ogp.webp
 sources:
@@ -45,7 +45,7 @@ sources:
     url: https://developers.buffer.com/guides/integrations/mcp.html
 ---
 
-Threads（スレッズ）の予約投稿は、公式アプリの作成画面から利用できます。ただ、XやInstagramにも同じ話題を出していると、アプリごとに同じ投稿を作って日時を設定するのは手間です。この記事では、複数のSNSの予約をまとめて管理できる無料の外部ツールBufferで、ThreadsとXを一緒に予約する方法を、実際の画面の情報とともに説明します。
+[Threads](https://www.threads.com/)（スレッズ）の予約投稿は、公式アプリの作成画面から利用できます。ただ、[X](https://x.com/)や[Instagram](https://www.instagram.com/)にも同じ話題を出していると、アプリごとに同じ投稿を作って日時を設定するのは手間です。この記事では、複数のSNSの予約をまとめて管理できる無料の外部ツール[Buffer](https://buffer.com/)で、ThreadsとXを一緒に予約する方法を、実際の画面の情報とともに説明します。
 
 このサイト（AI Navigator）の朝刊と更新のお知らせは、BufferからXとThreadsへ毎回自動で投稿しています。画面の写真は、2026年12月1日に私のBuffer（無料プラン）で撮ったものです。
 
@@ -213,7 +213,7 @@ Threadsの欄の「Start Thread」で連投を作って予約できます。無�
 - 「Customize for each network」でThreadsとXの本文を分け、残りの字数を見てから「Schedule Posts」を押す
 - 予約した日の後は「Publish」で、送信済みになったか、エラーが残っていないかを見る
 
-まずはBufferの無料プランでThreadsとXをつなぎ、明日出したい投稿を1件だけ予約してみてください。
+まずは[Bufferの無料プラン](https://buffer.com/pricing)でThreadsとXをつなぎ、明日出したい投稿を1件だけ予約してみてください。
 
 ## 次に読む
 

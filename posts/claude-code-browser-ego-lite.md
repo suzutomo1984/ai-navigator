@@ -49,9 +49,9 @@ sources:
     url: https://github.com/microsoft/playwright-mcp
 ---
 
-Claude Codeにブラウザ操作を任せると、作業画面を奪われる点と、ログインや人間確認で止まる点の2つが壁になります。
+[Claude Code](https://code.claude.com/docs/ja/overview)にブラウザ操作を任せると、作業画面を奪われる点と、ログインや人間確認で止まる点の2つが壁になります。
 
-私は2026年12月1日にWindowsへAI向けブラウザの**ego lite**（CLI名`ego-browser`）を入れ、仕事の管理画面や各種サービスで試しました。2026年12月3日時点の公式情報と`ego-browser skill`（ガイドv2.2.1）で確かめた仕様、実際に使えた作業と事前情報とのズレ、合わない使い方をまとめます。
+私は2026年12月1日にWindowsへAI向けブラウザの**[ego lite](https://lite.ego.app/ja)**（CLI名`ego-browser`）を入れ、仕事の管理画面や各種サービスで試しました。2026年12月3日時点の公式情報と`ego-browser skill`（ガイドv2.2.1）で確かめた仕様、実際に使えた作業と事前情報とのズレ、合わない使い方をまとめます。
 
 ## ego liteとは？Claude Codeのブラウザ操作で選ばれる理由
 

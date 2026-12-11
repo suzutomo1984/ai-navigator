@@ -26,7 +26,7 @@ description: ローカルAIで文脈補正できる日本語入力IME「Mozkey�
 eyebrow: AI実録
 answer: MozkeyをWindowsに入れたら、公式案内どおりWin+Spaceから「Mozkey」を選びます（筆者のv1.2.0環境も「Mozkey」表示。v1.0.0導入時は「Mozc」と出たため、無ければMozcも探します）。見直す設定は「入力補助」タブのライブ変換（初期値228ms）・Zenz補正（700ms）・ルビ・単打確定（v1.2.0以降はOFF）と「その他」タブの既定IMEです。推論はPC内で完結し、更新はGitHubから手動で行います。
 published: 2026-12-10
-checked: 2026-12-10
+checked: 2026-12-11
 pr: false
 image: /assets/mozkey-settings-ogp.webp
 sources:
@@ -50,7 +50,7 @@ sources:
     url: https://github.com/koyasi777/mozkey/blob/v1.3.0/src/protocol/config.proto
 ---
 
-日本語入力IME「**Mozkey（もずきー）**」をWindowsに入れたのに一覧に見当たらない、設定画面や辞書の開き方が分からない、入力がPCの外に送られないか不安——そんな疑問に答える導入・設定ガイドです。
+日本語入力IME「**[Mozkey（もずきー）](https://koyasi777.com/mozkey/)**」をWindowsに入れたのに一覧に見当たらない、設定画面や辞書の開き方が分からない、入力がPCの外に送られないか不安——そんな疑問に答える導入・設定ガイドです。
 
 私は2026年11月18日に仕事用のWindows PCへ導入し、12月7日にv1.2.0へ手動更新して使っています（12月10日に最新**v1.3.0**が公開）。公式情報（2026年12月10日確認）と実体験でまとめます。
 
