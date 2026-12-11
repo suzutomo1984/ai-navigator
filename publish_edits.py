@@ -5,12 +5,14 @@
 
 流れ:
   1 準備の確認 → 2 出す物を集める → 3 中身の確認（候補の commit を作り、本番と同じ --publish で記事を作る）
-  → 4 y/N → 5 GitHub に送る（確認した候補の commit をそのまま送る） → 6 配信を手で動かす
+  → 4 y/N → 5 GitHub に送る（手元で commit --only し、候補と同じ tree か確かめて送る） → 6 配信を手で動かす
   → 7 本番の記事ページが、3 で作った HTML と同じか確かめる。
 確認した物と送る物を同じにするため、1 で確かめた GitHub の main の SHA を親に固定し、3 の時点のファイルの中身（blob）
 を控えて、一時の index で「固定した親＋控えた blob だけ」の commit を作る。後で手元に commit ができても親を採り直さない。
-送った後も、手元の main・index・ファイルには一切触らない（ほかの作業者が stage した物を消さないため。手元をそろえるのは
-次に押した時の普通の git merge --ff-only だけで、通らなければ何も書き換えずに止める）。
+この候補は「正解の見本」で、送るのは手元で git commit --only -- <出すファイル> した commit（ほかの人が stage した物を
+巻き込まず、index の更新も git の lock の中で行う）。commit の直前に手元が確認の時のままかを確かめ、commit の後に
+その tree が見本と同じで親が固定した親かを確かめてから push する。だから送った後の手元は GitHub と同じになる。
+次に押した時の取り込みは普通の git merge --ff-only だけで、通らなければ何も書き換えずに止める。
 23:50〜6:00・15:30〜16:30・今日の朝刊が本番に無い時・自動配信が動いている（待っている）時は配信を動かさず、
 次の自動配信に任せて終わる。
 push した後に失敗しても、勝手に元に戻さない（何が起きたかと、次にすることを出す）。
@@ -53,8 +55,6 @@ PREP_PREFIX = 'posts/準備中/'
 # これが1つでもある間は配信を動かさない。
 ACTIVE = {'queued', 'in_progress', 'waiting', 'pending', 'requested'}
 ASK_HELP = 'ナビ育て係に、この窓の文をそのまま貼って頼んでください。'
-LOCAL_NOTE = ('手元はそのままです（手元の main は GitHub より前のまま、直したファイルは「変更あり」のまま残ります）。'
-              '次に 本番に反映.bat を押して「手元に取り込めませんでした」で止まったら、ナビ育て係に手元をそろえてもらってください。')
 LINE = '-' * 60
 # 本番の HTML に Cloudflare が足す計測用の1行（Web Analytics）。手元で作った HTML には無いので、比べる前にこれだけ外す。
 # 2026-12-12 に、本番の記事ページ10枚がこの1行を除いて手元の --publish の出力と一字ずつ同じことを確かめた。
@@ -360,6 +360,19 @@ def step_ready(root, dry_run, state):
     say('    gh: ログイン済み・配信を動かせます')
 
 
+def index_entries(root, paths):
+    """本物の index の中の paths の {パス: (mode, blob)}（読むだけ）。取り込みの途中の行（stage が 0 でない）は (mode, blob, stage)。"""
+    entries = {}
+    if not paths:
+        return entries
+    for record in git(root, 'ls-files', '-s', '-z', '--', *paths).stdout.split('\0'):
+        if record:
+            meta, path = record.split('\t', 1)
+            mode, blob, stage = meta.split()
+            entries[path] = (mode, blob) if stage == '0' else (mode, blob, stage)
+    return entries
+
+
 def tree_entries(root, rev, paths):
     """rev の中の paths の {パス: (mode, blob)}。無いパスは入らない。"""
     entries = {}
@@ -394,7 +407,7 @@ def fast_forward(root, behind):
     head_line = f'GitHub の main が {behind} 件進んでいますが、手元に取り込めませんでした。手元は何も書き換えていません。\n'
     if same and not other:
         raise Stop(head_line + '手元で「変更あり」になっているファイルが、GitHub の新しい中身と同じだからです'
-                   '（前に 本番に反映.bat で出した後によく起きます。手元の main だけが前のまま）:\n    ' + '\n    '.join(same) + '\n'
+                   '（手元の main だけが前のまま）:\n    ' + '\n    '.join(same) + '\n'
                    'ナビ育て係に、この窓の文をそのまま貼って、手元をそろえてもらってください。そろったら、もう一度押してください。',
                    help=False)
     if other:
@@ -612,48 +625,93 @@ def remote_main(root):
     return result.stdout.split()[0]
 
 
+def commit_locally(root, plan, state):
+    """出すファイルだけを、手元で git commit --only する。作った commit を確かめて、その SHA を返す。
+
+    commit の直前に、手元の HEAD が固定した親のまま・出すファイルの index の行が HEAD と同じ（誰も stage していない）・
+    出すファイルの中身が確認の時の blob と同じ、の3つと、GitHub の main が進んでいないかを確かめ、
+    どれかが違えば commit せずに止める。
+    commit の後に、tree が見本の候補と完全に同じで、親が固定した親（1つだけ）かを確かめ、違えば push せずに止める
+    （手元の commit は消さない。ナビ育て係に頼む）。
+    """
+    paths = sorted(plan['files'])
+    problems = []
+    branch = git(root, 'branch', '--show-current').stdout.strip()
+    if branch != 'main' or git(root, 'rev-parse', 'HEAD').stdout.strip() != plan['base']:
+        problems.append('手元の main が、準備の時の GitHub の main から動いています（手元に別の commit ができた等）')
+    head_entries = tree_entries(root, 'HEAD', paths)
+    index = index_entries(root, paths)
+    staged = [path for path in paths if index.get(path) != head_entries.get(path)]
+    if staged:
+        problems.append('出すファイルが、確認の後で git add されています: ' + '、'.join(staged))
+    changed = [path for path, (_, blob) in plan['files'].items()
+               if git(root, 'hash-object', '--', path, check=False).stdout.strip() != blob]
+    if changed:
+        problems.append('出すファイルが、確認の後で書き換わっています: ' + '、'.join(changed))
+    # 送る前に GitHub の main も見ておく（進んでいれば、commit を作る前に止める。手元に送れない commit を残さないため）
+    remote = remote_main(root)
+    if remote is None:
+        problems.append('GitHub の main を読めませんでした（ネットにつながっているか見てください）')
+    elif remote != plan['base']:
+        problems.append('GitHub の main が、準備の後でほかの変更で進みました')
+    if problems:
+        raise Stop('確認の時から手元が変わったので、commit も送信もしていません:\n    ' + '\n    '.join(problems) + '\n'
+                   'もう一度 本番に反映.bat を押してください（今の中身で確認し直します）。', help=False)
+    # 新しいファイルは git が知らないので、--only で指せるように「追加予定」の印（git add -N。中身は入れない）を付ける。
+    new = [path for path in paths if path not in head_entries]
+    if new:
+        git(root, 'add', '--intent-to-add', '--', *new)
+    result = git(root, 'commit', '--only', '--quiet', '-m', plan['message'], '--', *paths, check=False)
+    sha = git(root, 'rev-parse', 'HEAD').stdout.strip()
+    if sha == plan['base']:
+        if new:
+            git(root, 'rm', '--cached', '--quiet', '--', *new, check=False)  # 付けた印を外す
+        raise Stop('手元で commit できませんでした。何も送っていません:\n' + (result.stderr or result.stdout).strip())
+    state['stage'] = 'committed'
+    state['commit'] = sha
+    say(f'    手元で commit しました: {sha[:7]} {plan["message"]}（出すファイルだけ。ほかの変更や stage はそのまま）')
+    tree = git(root, 'rev-parse', f'{sha}^{{tree}}').stdout.strip()
+    model = git(root, 'rev-parse', f'{plan["candidate"]}^{{tree}}').stdout.strip()
+    parents = git(root, 'rev-list', '--parents', '-n', '1', sha).stdout.split()[1:]
+    if tree != model or parents != [plan['base']]:
+        why = '中身（tree）が、確認した見本と違います' if tree != model else '親が、準備の時の GitHub の main ではありません'
+        raise Stop(f'手元に作った commit（{sha[:7]}）の{why}。送らずに止めます。')
+    say('    commit の中身が、確認した見本と同じことを確かめました')
+    return sha
+
+
 def step_push(root, plan, state):
     head(5, 'GitHub に送る')
-    changed = [p for p, (_, blob) in plan['files'].items()
-               if git(root, 'hash-object', '--', p, check=False).stdout.strip() != blob]
-    if changed:
-        say('    確認した後に書き換わったファイルがあります。送るのは確認した時点の中身です（書き換えた分は今回は出ません）:')
-        show_list(changed, indent='      ')
-    candidate = plan['candidate']
-    state['commit'] = candidate
-    say(f'    送る記録: {candidate[:7]} {plan["message"]}')
-    result = git(root, 'push', '--quiet', 'origin', f'{candidate}:refs/heads/main', check=False)
+    sha = commit_locally(root, plan, state)
+    result = git(root, 'push', '--quiet', 'origin', f'{sha}:refs/heads/main', check=False)
     if result.returncode != 0:
         detail = (result.stderr or result.stdout).strip()
         remote = remote_main(root)
         if remote is None:
             state['stage'] = 'push_unknown'
             raise Stop(f'GitHub に送れたかどうか分かりません（送る途中で失敗し、GitHub の main も読めませんでした）:\n{detail}')
-        # 届いた直後に、ほかの人が上に重ねて push していることもある。候補が GitHub の main の祖先なら届いている。
+        # 届いた直後に、ほかの人が上に重ねて push していることもある。送った commit が GitHub の main の祖先なら届いている。
         # 取り直し（fetch）や祖先の判定ができなければ、届いたかは分からない。
-        landed = remote == candidate
+        landed = remote == sha
         if not landed and remote != plan['base']:
             if git(root, 'fetch', '--quiet', 'origin', check=False).returncode != 0:
                 state['stage'] = 'push_unknown'
                 raise Stop(f'GitHub に送れたかどうか分かりません（送る途中で失敗し、その後 GitHub の main が進んでいますが、取り直せませんでした）:\n{detail}')
-            ancestor = git(root, 'merge-base', '--is-ancestor', candidate, remote, check=False).returncode
+            ancestor = git(root, 'merge-base', '--is-ancestor', sha, remote, check=False).returncode
             if ancestor not in (0, 1):
                 state['stage'] = 'push_unknown'
                 raise Stop(f'GitHub に送れたかどうか分かりません（送る途中で失敗し、その後 GitHub の main が進んでいますが、届いたかを判定できませんでした）:\n{detail}')
             landed = ancestor == 0
         if not landed:
             if remote != plan['base']:
-                raise Stop('確かめている間に、GitHub の main がほかの変更で進みました。送らずに止めます。\n'
-                           'もう一度 本番に反映.bat を押してください（新しい main を取り込んで、確認からやり直します）。', help=False)
+                raise Stop('確かめている間に、GitHub の main がほかの変更で進んだので、送れませんでした。', help=False)
             raise Stop(f'GitHub に送れませんでした:\n{detail}')
         say('    送る途中で失敗と出ましたが、GitHub の main には届いていました')
     state['stage'] = 'pushed'
-    if remote_main(root) not in (candidate, None):
+    plan['candidate'] = sha  # 送った commit（tree は見本と同じ）。7 の確認の目印にする
+    if remote_main(root) not in (sha, None):
         say('    （GitHub の main は、この後さらにほかの変更で進んでいます）')
-    say('    GitHub の main に届きました')
-    # 手元の main・index・ファイルには一切触らない（ほかの作業者が stage した物を消さないため）。
-    state['local_note'] = LOCAL_NOTE
-    say('    手元の main・index・ファイルには触っていません（手元はそのままです）')
+    say('    GitHub の main に届きました（手元の main も GitHub と同じです）')
 
 
 def gh_json(*args):
@@ -831,8 +889,6 @@ def step_verify(root, plan, state):
     say('本番には出しました。')
     for post in plan['posts']:
         say(f'    {SITE}/articles/{post["slug"]}')
-    if state.get('local_note'):
-        say(state['local_note'])
     if any(p['kind'] == 'new' for p in plan['posts']):
         say('新しい記事なので、Google への案内（サイトマップ・URL 検査）はナビ育て係に頼んでください。')
 
@@ -878,8 +934,6 @@ def main(argv=None):
             say()
             say('push は済んでいます（送った記録: ' + state['commit'][:7] + '）。次の自動配信（5:00 か 15:45）で本番に出ます。')
             say('本番のページの確認はしていません。')
-            if state.get('local_note'):
-                say(state['local_note'])
             say(LINE)
             return 0
         except Stop as exc:
@@ -895,7 +949,10 @@ def main(argv=None):
 AFTERMATH = {
     'prepare': ('何も変わっていません。GitHub にも送っていません。',
                 '上に書いた理由を直してから（または時間をおいて）、もう一度 本番に反映.bat を押してください。'),
-    'push_unknown': ('変わっていません（配信は動かしていません）。GitHub に届いたかは確かめられませんでした。',
+    'committed': ('変わっていません。GitHub にも送っていません。ただし手元には、出すファイルだけの記録（commit）ができています。',
+                  '手元に commit ができたまま止まりました。自分で消したりせずに、' + ASK_HELP),
+    'push_unknown': ('変わっていません（配信は動かしていません）。GitHub に届いたかは確かめられませんでした。'
+                     '手元には、出すファイルだけの記録（commit）ができています。',
                      'もう一度押さずに、' + ASK_HELP),
     'pushed': ('まだ前のままです。直した記事は GitHub の main に送ってあります。元には戻していません。',
                '何もしなくても、次の自動配信（毎日 5:00・15:45 ごろ）で本番に出ます。急ぐときは、' + ASK_HELP),
@@ -918,12 +975,12 @@ def fail(message, help, state):
     say(message)
     say()
     say('本番はいま: ' + production)
-    if state.get('commit') and stage != 'prepare':
+    if state.get('commit') and stage in ('committed', 'push_unknown'):
+        say(f'手元の記録: {state["commit"][:7]}')
+    elif state.get('commit') and stage != 'prepare':
         say(f'送った記録: {state["commit"][:7]}')
     if state.get('run'):
         say(f'配信の実行: {state["run"]}')
-    if state.get('local_note'):
-        say(state['local_note'])
     if help or stage != 'prepare':
         say('次にすること: ' + next_step)
     else:

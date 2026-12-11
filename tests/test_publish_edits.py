@@ -313,6 +313,14 @@ def status(env):
     return sh(env['work'], 'status', '--porcelain=v1', '--untracked-files=all').splitlines()
 
 
+def local_log(env):
+    return sh(env['work'], 'log', '--format=%s', 'main').splitlines()
+
+
+def local_matches_github(env):
+    return sh(env['work'], 'rev-parse', 'HEAD') == sh(env['bare'], 'rev-parse', 'main')
+
+
 def test_nothing_changed(env, capsys):
     code, out = go(env, capsys)
     assert code == 0 and '直した記事が見つかりません' in out
@@ -329,9 +337,8 @@ def test_images_used_by_live_posts_go_with_them(env, capsys):
     code, out = go(env, capsys)
     assert code == 0, out
     assert origin_changed(env) == ['assets/alpha-new.webp', 'assets/alpha-shot.webp', 'assets/画面-日本語.webp', 'posts/本番/alpha.md']
-    # 出した物も手元では「変更あり」のまま（手元には触らない）。使っていない画像も残る
-    assert sorted(status(env)) == [' M assets/alpha-shot.webp', ' M posts/本番/alpha.md', '?? assets/alpha-new.webp',
-                                   '?? assets/gemini-task-excel.webp', '?? assets/画面-日本語.webp']
+    # 出した物は手元でも commit 済み（手元の main = GitHub の main）。使っていない画像は手元に残る
+    assert local_matches_github(env) and status(env) == ['?? assets/gemini-task-excel.webp']
     assert 'assets/gemini-task-excel.webp' in out.split('出さない画像（本番の記事が使っていない）')[1]
     assert 'OK https://ai-navigator.dev/assets/alpha-shot.webp' in out
     assert 'OK https://ai-navigator.dev/assets/画面-日本語.webp' in out
@@ -435,33 +442,63 @@ def test_fullwidth_y_is_yes(env, capsys):
 
 # --- 1. 確認した物と送る物を同じにする ---
 
-def test_file_edited_after_check_sends_what_was_checked(env, capsys):
+def test_file_edited_after_check_stops_without_commit(env, capsys):
     work = env['work']
     edit_beta(env, '\n確認した時の文です。\n')
     env['state']['on_ask'] = lambda: append(work / 'posts/本番/beta.md', '\ny を押す前に足した文です。\n')
     code, out = go(env, capsys)
+    assert code == 1 and '出すファイルが、確認の後で書き換わっています: posts/本番/beta.md' in out
+    assert 'commit も送信もしていません' in out and 'もう一度 本番に反映.bat を押してください' in out
+    assert '本番はいま: 何も変わっていません' in out
+    assert origin_log(env) == ['init'] and env['gh'].dispatched == 0
+    assert local_log(env) == ['init'] and status(env) == [' M posts/本番/beta.md']
+    # もう一度押すと、今の中身で確認し直して出す
+    env['state']['on_ask'] = None
+    code, out = go(env, capsys)
     assert code == 0, out
-    sent = sh(env['bare'], 'show', 'main:posts/本番/beta.md')
-    assert '確認した時の文です。' in sent and 'y を押す前に足した文です。' not in sent
-    assert '確認した後に書き換わったファイルがあります' in out
-    assert status(env) == [' M posts/本番/beta.md']  # 手元には触らない（後から足した分も残る）
-    assert 'y を押す前に足した文です。' not in env['site']['articles/beta'].decode('utf-8')
+    assert 'y を押す前に足した文です。' in sh(env['bare'], 'show', 'main:posts/本番/beta.md')
+    assert local_matches_github(env) and status(env) == []
+
+
+def someone_pushes(env):
+    seed = env['seed']
+    (seed / 'README.md').write_text('# 手順書\n誰かが足した\n', encoding='utf-8')
+    sh(seed, 'commit', '--quiet', '-am', 'docs: 誰かの変更'); sh(seed, 'push', '--quiet', 'origin', 'main')
 
 
 def test_origin_moved_during_confirm_is_not_overwritten(env, capsys):
-    seed = env['seed']
     edit_beta(env)
-
-    def someone_pushes():
-        (seed / 'README.md').write_text('# 手順書\n誰かが足した\n', encoding='utf-8')
-        sh(seed, 'commit', '--quiet', '-am', 'docs: 誰かの変更'); sh(seed, 'push', '--quiet', 'origin', 'main')
-
-    env['state']['on_ask'] = someone_pushes
+    env['state']['on_ask'] = lambda: someone_pushes(env)
     code, out = go(env, capsys)
-    assert code == 1 and 'GitHub の main がほかの変更で進みました' in out and 'もう一度 本番に反映.bat を押してください' in out
+    assert code == 1 and 'GitHub の main が、準備の後でほかの変更で進みました' in out
+    assert 'commit も送信もしていません' in out and 'もう一度 本番に反映.bat を押してください' in out
     assert origin_log(env) == ['docs: 誰かの変更', 'init'] and env['gh'].dispatched == 0
     assert '本番はいま: 何も変わっていません' in out
-    assert sh(env['work'], 'log', '--format=%s', 'main').splitlines() == ['init'] and status(env) == [' M posts/本番/beta.md']
+    assert local_log(env) == ['init'] and status(env) == [' M posts/本番/beta.md']
+    # もう一度押すと、新しい main を取り込んで出せる
+    env['state']['on_ask'] = None
+    code, out = go(env, capsys)
+    assert code == 0 and '新しい変更を 1 件取り込みました' in out, out
+    assert origin_log(env) == ['fix: 記事の手直し（beta）', 'docs: 誰かの変更', 'init']
+    assert local_matches_github(env) and status(env) == []
+
+
+def test_origin_moved_between_commit_and_push_keeps_the_commit_and_asks_for_help(env, capsys, monkeypatch):
+    edit_beta(env)
+    real, test_env = pe.run, env
+
+    def run(cmd, cwd=None, env=None, text=True):
+        if 'push' in cmd:
+            someone_pushes(test_env)
+        return real(cmd, cwd=cwd, env=env, text=text)
+
+    monkeypatch.setattr(pe, 'run', run)
+    code, out = go(env, capsys)
+    assert code == 1 and 'GitHub の main がほかの変更で進んだので、送れませんでした' in out
+    assert '本番はいま: 変わっていません。GitHub にも送っていません。ただし手元には' in out
+    assert '手元に commit ができたまま止まりました' in out and 'ナビ育て係' in out and '手元の記録: ' in out
+    assert origin_log(env) == ['docs: 誰かの変更', 'init'] and env['gh'].dispatched == 0
+    assert local_log(env) == ['fix: 記事の手直し（beta）', 'init']  # 自分で reset はしない
 
 
 def test_origin_ahead_is_fast_forwarded(env, capsys):
@@ -624,16 +661,19 @@ def test_new_live_post_is_published_with_note(env, capsys):
 # --- 6. push の結果が分からない時と、段ごとの案内 ---
 
 def fake_push(monkeypatch, push_lands, ls_remote_works=True, then=None):
+    """push を失敗させる。ls_remote_works=False なら、push の後だけ GitHub の main を読めなくする。"""
     real = pe.run
+    pushed = []
 
     def run(cmd, cwd=None, env=None, text=True):
         if 'push' in cmd:
+            pushed.append(cmd)
             if push_lands:
                 real(cmd, cwd=cwd, env=env, text=text)
             if then:
                 then()
             return subprocess.CompletedProcess(cmd, 128, '', 'fatal: unable to access: Could not resolve host')
-        if 'ls-remote' in cmd and not ls_remote_works:
+        if 'ls-remote' in cmd and not ls_remote_works and pushed:
             return subprocess.CompletedProcess(cmd, 128, '', 'fatal: unable to access')
         return real(cmd, cwd=cwd, env=env, text=text)
 
@@ -649,14 +689,15 @@ def test_push_error_but_it_landed_goes_on(env, capsys, monkeypatch):
     assert origin_log(env)[0] == 'fix: 記事の手直し（beta）'
 
 
-def test_push_error_and_not_landed_says_nothing_changed(env, capsys, monkeypatch):
+def test_push_error_and_not_landed_keeps_the_commit_and_asks_for_help(env, capsys, monkeypatch):
     edit_beta(env)
     fake_push(monkeypatch, push_lands=False)
     code, out = go(env, capsys)
     assert code == 1 and 'GitHub に送れませんでした' in out
-    assert '本番はいま: 何も変わっていません。GitHub にも送っていません。' in out
+    assert '本番はいま: 変わっていません。GitHub にも送っていません。ただし手元には' in out
+    assert '手元に commit ができたまま止まりました' in out
     assert origin_log(env) == ['init'] and env['gh'].dispatched == 0
-    assert sh(env['work'], 'log', '--format=%s', 'main').splitlines() == ['init']
+    assert local_log(env) == ['fix: 記事の手直し（beta）', 'init'] and status(env) == []
 
 
 def test_push_result_unknown_says_do_not_press_again(env, capsys, monkeypatch):
@@ -665,6 +706,7 @@ def test_push_result_unknown_says_do_not_press_again(env, capsys, monkeypatch):
     code, out = go(env, capsys)
     assert code == 1 and 'GitHub に送れたかどうか分かりません' in out
     assert 'GitHub に届いたかは確かめられませんでした' in out and 'もう一度押さずに' in out
+    assert '手元には、出すファイルだけの記録（commit）ができています' in out and '手元の記録: ' in out
     assert env['gh'].dispatched == 0
 
 
@@ -762,7 +804,7 @@ def test_push_error_then_origin_moved_and_cannot_tell_is_unknown(env, capsys, mo
 
 
 
-# ---------- 3回目のレビュー: 手元に触らない・配信を動かす条件・URL が無い時 ----------
+# ---------- 3〜4回目のレビュー: 手元で commit --only してから送る・配信を動かす条件・URL が無い時 ----------
 
 def after_push(monkeypatch, action):
     """送った直後に何かが起きる（時刻が進む・朝刊が消える等）。"""
@@ -792,15 +834,17 @@ def record_git(monkeypatch):
 WRITES = {'update-index', 'update-ref', 'merge', 'reset', 'checkout', 'add', 'commit', 'restore', 'switch', 'rm', 'stash', 'pull'}
 
 
-def test_live_post_only_goes_to_production_and_leaves_local_alone(env, capsys, monkeypatch):
+def writes(calls):
+    return [c for c in calls if WRITES & set(c)]
+
+
+def test_live_post_goes_out_as_a_local_commit_of_only_that_file(env, capsys, monkeypatch):
     work = env['work']
     edit_beta(env)
     (work / 'README.md').write_text('# 手順書\n他の人の書きかけ\n', encoding='utf-8')
-    index_before = {}
     original = pe.step_push
 
     def step_push(root, plan, state):
-        index_before['bytes'] = (work / '.git/index').read_bytes()
         calls.clear()
         original(root, plan, state)
 
@@ -813,33 +857,74 @@ def test_live_post_only_goes_to_production_and_leaves_local_alone(env, capsys, m
     assert 'OK https://ai-navigator.dev/articles/beta（3 で作った HTML と同じ）' in out
     assert 'OK https://ai-navigator.dev/articles/（3 で作った HTML と同じ）' in out
     assert 'README.md' in out.split('出さない物')[1]
-    # 送った後は、手元の main・index・ファイルに一切触らない
-    assert '本番には出しました。' in out and '手元はそのままです' in out.split('本番には出しました。')[1]
-    assert sh(work, 'log', '--format=%s', 'main').splitlines() == ['init']
-    assert sorted(status(env)) == [' M README.md', ' M posts/本番/beta.md']
-    assert (work / '.git/index').read_bytes() == index_before['bytes']
-    assert not [c for c in calls if WRITES & set(c)], calls
+    assert 'commit の中身が、確認した見本と同じことを確かめました' in out and '本番には出しました。' in out
+    # 手元で書き換えたのは git commit --only の1回だけ。手元の main は GitHub と同じになり、ほかの人の書きかけは残る
+    commits = writes(calls)
+    assert len(commits) == 1 and commits[0][commits[0].index('commit'):][:3] == ['commit', '--only', '--quiet'], commits
+    assert commits[0][commits[0].index('--') + 1:] == ['posts/本番/beta.md']
+    push = [c for c in calls if 'push' in c]
+    assert len(push) == 1 and push[0][-1] == sh(work, 'rev-parse', 'HEAD').strip() + ':refs/heads/main'
+    assert local_matches_github(env) and local_log(env) == ['fix: 記事の手直し（beta）', 'init']
+    assert status(env) == [' M README.md']
     assert not (work / 'articles').exists()
 
 
-def test_local_commit_or_stage_during_confirm_is_left_alone(env, capsys):
+def test_local_commit_during_confirm_stops_without_commit(env, capsys):
+    work = env['work']
+    edit_beta(env)
+
+    def others_commit():
+        (work / 'README.md').write_text('# 手順書\n手元で別の作業\n', encoding='utf-8')
+        sh(work, 'commit', '--quiet', '-m', 'wip', '--', 'README.md')
+
+    env['state']['on_ask'] = others_commit
+    code, out = go(env, capsys)
+    assert code == 1 and '手元の main が、準備の時の GitHub の main から動いています' in out
+    assert 'commit も送信もしていません' in out
+    assert origin_log(env) == ['init'] and env['gh'].dispatched == 0
+    assert local_log(env) == ['wip', 'init'] and status(env) == [' M posts/本番/beta.md']
+
+
+def test_published_file_staged_by_someone_during_confirm_stops_without_commit(env, capsys):
     work = env['work']
     edit_beta(env, '\n確認した時の文です。\n')
 
-    def others_work():
-        (work / 'README.md').write_text('# 手順書\n手元で別の作業\n', encoding='utf-8')
-        sh(work, 'commit', '--quiet', '-m', 'wip', '--', 'README.md')
+    def others_stage():
         append(work / 'posts/本番/beta.md', '\n別の人が足して add した文です。\n')
         sh(work, 'add', 'posts/本番/beta.md')
 
-    env['state']['on_ask'] = others_work
+    env['state']['on_ask'] = others_stage
+    code, out = go(env, capsys)
+    assert code == 1 and '出すファイルが、確認の後で git add されています: posts/本番/beta.md' in out
+    assert origin_log(env) == ['init'] and local_log(env) == ['init'] and env['gh'].dispatched == 0
+    assert '別の人が足して add した文です。' in sh(work, 'show', ':posts/本番/beta.md')  # stage はそのまま
+
+
+def test_same_content_staged_still_stops(env, capsys):
+    """中身が同じでも、確認の後で誰かが stage したら止める（index の行が HEAD と違う）。"""
+    work = env['work']
+    edit_beta(env)
+    env['state']['on_ask'] = lambda: sh(work, 'add', 'posts/本番/beta.md')
+    code, out = go(env, capsys)
+    assert code == 1 and '確認の後で git add されています' in out and '書き換わっています' not in out
+    assert origin_log(env) == ['init'] and local_log(env) == ['init']
+
+
+def test_other_files_staged_during_confirm_stay_staged_and_are_not_sent(env, capsys):
+    work = env['work']
+    edit_beta(env)
+
+    def others_stage():
+        (work / 'README.md').write_text('# 手順書\n別の人が stage した\n', encoding='utf-8')
+        (work / 'notes.txt').write_text('別の人の新しいファイル', encoding='utf-8')
+        sh(work, 'add', 'README.md', 'notes.txt')
+
+    env['state']['on_ask'] = others_stage
     code, out = go(env, capsys)
     assert code == 0, out
-    assert origin_log(env) == ['fix: 記事の手直し（beta）', 'init'] and origin_changed(env) == ['posts/本番/beta.md']
-    assert '別の人が足して add した文です。' not in sh(env['bare'], 'show', 'main:posts/本番/beta.md')
-    assert sh(work, 'log', '--format=%s', 'main').splitlines() == ['wip', 'init']
-    assert '別の人が足して add した文です。' in sh(work, 'show', ':posts/本番/beta.md')  # stage はそのまま
-    assert '手元はそのままです' in out
+    assert origin_changed(env) == ['posts/本番/beta.md'] and sh(env['bare'], 'show', 'main:README.md') == '# 手順書\n'
+    assert local_matches_github(env)
+    assert sorted(status(env)) == ['A  notes.txt', 'M  README.md']  # ほかの人の stage はそのまま
 
 
 def test_commit_made_locally_after_ready_never_goes_to_production(env, capsys, monkeypatch):
@@ -855,14 +940,67 @@ def test_commit_made_locally_after_ready_never_goes_to_production(env, capsys, m
 
     monkeypatch.setattr(pe, 'step_collect', bot_commits_then_collect)
     code, out = go(env, capsys)
-    assert code == 0, out
-    assert origin_log(env) == ['fix: 記事の手直し（beta）', 'init'] and origin_changed(env) == ['posts/本番/beta.md']
-    assert sh(env['bare'], 'show', 'main:README.md') == '# 手順書\n'
-    assert sh(work, 'log', '--format=%s', 'main').splitlines() == ['bot: 未承認', 'init']
+    assert code == 1 and '手元の main が、準備の時の GitHub の main から動いています' in out
+    assert origin_log(env) == ['init'] and env['gh'].dispatched == 0
+    assert local_log(env) == ['bot: 未承認', 'init']
     monkeypatch.setattr(pe, 'step_collect', original)
     code, out = go(env, capsys)
     assert code == 1 and 'まだ GitHub に送っていない記録（commit）が 1 個' in out
-    assert origin_log(env) == ['fix: 記事の手直し（beta）', 'init']
+    assert origin_log(env) == ['init']
+
+
+def changes_commit(monkeypatch, work, before=None, extra_paths=()):
+    """git commit --only の直前に何かをする（before）か、commit に余計なパスを混ぜる（extra_paths）。"""
+    real = pe.run
+    calls = []
+
+    def run(cmd, cwd=None, env=None, text=True):
+        calls.append(cmd)
+        if 'commit' in cmd and '--only' in cmd:
+            if before:
+                before()
+            cmd = cmd + list(extra_paths)
+        return real(cmd, cwd=cwd, env=env, text=text)
+
+    monkeypatch.setattr(pe, 'run', run)
+    return calls
+
+
+@pytest.mark.parametrize('broken', ['tree', 'parent'])
+def test_commit_that_differs_from_the_model_is_not_pushed(env, capsys, monkeypatch, broken):
+    work = env['work']
+    edit_beta(env)
+    (work / 'README.md').write_text('# 手順書\n他の人の書きかけ\n', encoding='utf-8')
+    if broken == 'tree':
+        calls = changes_commit(monkeypatch, work, extra_paths=['README.md'])
+    else:
+        calls = changes_commit(monkeypatch, work, before=lambda: sh(work, 'commit', '--quiet', '--allow-empty', '-m', 'race'))
+    code, out = go(env, capsys)
+    assert code == 1, out
+    why = '中身（tree）が、確認した見本と違います' if broken == 'tree' else '親が、準備の時の GitHub の main ではありません'
+    assert why in out and '送らずに止めます' in out
+    assert '手元に commit ができたまま止まりました' in out and 'ナビ育て係' in out
+    assert '本番はいま: 変わっていません。GitHub にも送っていません。ただし手元には' in out
+    assert not [c for c in calls if 'push' in c] and origin_log(env) == ['init'] and env['gh'].dispatched == 0
+    assert local_log(env)[0] == 'fix: 記事の手直し（beta）'  # 自分で reset はしない
+
+
+def test_commit_failure_leaves_nothing_behind(env, capsys, monkeypatch):
+    work = env['work']
+    write_post(work, 'gamma', 'ガンマの記事')
+    real = pe.run
+
+    def run(cmd, cwd=None, env=None, text=True):
+        if 'commit' in cmd and '--only' in cmd:
+            return subprocess.CompletedProcess(cmd, 1, '', 'error: フックが止めました')
+        return real(cmd, cwd=cwd, env=env, text=text)
+
+    monkeypatch.setattr(pe, 'run', run)
+    code, out = go(env, capsys)
+    assert code == 1 and '手元で commit できませんでした。何も送っていません' in out and 'フックが止めました' in out
+    assert '本番はいま: 何も変わっていません' in out
+    assert origin_log(env) == ['init'] and local_log(env) == ['init']
+    assert status(env) == ['?? posts/本番/gamma.md']  # 付けた「追加予定」の印も外す
 
 
 # --- 次に押した時の取り込み: 普通の merge --ff-only が通る時だけ ---
@@ -872,46 +1010,61 @@ def snapshot_local(work):
             {p: (work / p).read_bytes() for p in ('posts/本番/beta.md', 'posts/本番/alpha.md')})
 
 
-def test_next_press_after_publishing_stops_without_writing(env, capsys):
+def test_two_presses_in_a_row_both_go_out(env, capsys):
+    """1回目で出す → また直す → 2回目で出す。2回目も止まらない（送った後の手元が GitHub と同じだから）。"""
     work = env['work']
-    edit_beta(env)
+    edit_beta(env, '\n1回目に足した文です。\n')
+    append(work / 'posts/本番/alpha.md', '\nアルファにも書き足した文です。\n')
+    (work / 'scratch.txt').write_text('関係ないファイル', encoding='utf-8')
     code, out = go(env, capsys)
-    assert code == 0, out
-    before = snapshot_local(work)
+    assert code == 0 and '本番には出しました。' in out, out
+    assert local_matches_github(env) and status(env) == ['?? scratch.txt']
+    append(work / 'posts/本番/beta.md', '\n2回目に足した文です。\n')
     code, out = go(env, capsys)
-    assert code == 1 and '手元に取り込めませんでした。手元は何も書き換えていません。' in out
-    assert '手元で「変更あり」になっているファイルが、GitHub の新しい中身と同じだからです' in out
-    assert 'posts/本番/beta.md' in out and '手元をそろえてもらってください' in out
-    assert '本番はいま: 何も変わっていません' in out and env['gh'].dispatched == 1
-    assert snapshot_local(work) == before
-    # ナビ育て係が手でそろえると（ここでは git restore してから pull）、次は普通に通る
-    sh(work, 'checkout', '--quiet', '--', 'posts/本番/beta.md')
+    assert code == 0 and '本番には出しました。' in out, out
+    assert '取り込めませんでした' not in out and env['gh'].dispatched == 2
+    assert origin_log(env) == ['fix: 記事の手直し（beta）', 'fix: 記事の手直し（alpha、beta）', 'init']
+    assert origin_changed(env) == ['posts/本番/beta.md']
+    assert '2回目に足した文です。' in env['site']['articles/beta'].decode('utf-8')
+    assert local_matches_github(env) and status(env) == ['?? scratch.txt']
+    # 3回目: 直した物が無ければ、普通に「見つかりません」で終わる
     code, out = go(env, capsys)
-    assert code == 0 and '新しい変更を 1 件取り込みました' in out and '直した記事が見つかりません' in out
-    assert status(env) == []
+    assert code == 0 and '直した記事が見つかりません' in out
 
 
-def test_next_press_with_new_files_left_stops_without_writing(env, capsys):
+def test_two_presses_with_new_files(env, capsys):
     work = env['work']
     (work / 'assets/gamma-shot.webp').write_bytes(b'RIFF-gamma')
     write_post(work, 'gamma', 'ガンマの記事', body='\n![画面](/assets/gamma-shot.webp)\n')
     code, out = go(env, capsys)
     assert code == 0, out
-    assert sorted(status(env)) == ['?? assets/gamma-shot.webp', '?? posts/本番/gamma.md']
-    index = (work / '.git/index').read_bytes()
+    assert origin_changed(env) == ['assets/gamma-shot.webp', 'posts/本番/gamma.md']
+    assert local_matches_github(env) and status(env) == []  # 新しいファイルも手元で commit 済み
+    append(work / 'posts/本番/gamma.md', '\nガンマを直した文です。\n')
     code, out = go(env, capsys)
-    assert code == 1 and 'GitHub の新しい中身と同じだからです' in out
-    assert 'assets/gamma-shot.webp' in out and 'posts/本番/gamma.md' in out
-    assert (work / '.git/index').read_bytes() == index and sh(work, 'log', '--format=%s').splitlines() == ['init']
+    assert code == 0 and '本番には出しました。' in out, out
+    assert origin_changed(env) == ['posts/本番/gamma.md'] and local_matches_github(env) and status(env) == []
 
 
-def test_next_press_after_further_edit_keeps_it(env, capsys):
-    work = env['work']
-    edit_beta(env)
-    append(work / 'posts/本番/alpha.md', '\nアルファにも書き足した文です。\n')
+def test_local_files_already_same_as_new_github_stop_without_writing(env, capsys):
+    """手元の「変更あり」が GitHub の新しい中身と同じ（ほかの所から同じ物が出た）時は、取り込まずに止める。"""
+    work, seed = env['work'], env['seed']
+    append(seed / 'posts/本番/beta.md', '\nほかの所から出した文です。\n')
+    sh(seed, 'commit', '--quiet', '-am', 'fix: ほかの所から'); sh(seed, 'push', '--quiet', 'origin', 'main')
+    edit_beta(env, '\nほかの所から出した文です。\n')
+    before = snapshot_local(work)
     code, out = go(env, capsys)
-    assert code == 0, out
-    append(work / 'posts/本番/beta.md', '\nさらに書き足した文です。\n')
+    assert code == 1 and '手元に取り込めませんでした。手元は何も書き換えていません。' in out
+    assert '手元で「変更あり」になっているファイルが、GitHub の新しい中身と同じだからです' in out
+    assert 'posts/本番/beta.md' in out and '手元をそろえてもらってください' in out
+    assert snapshot_local(work) == before and env['gh'].dispatched == 0
+
+
+def test_local_edit_that_conflicts_with_new_github_stops_without_writing(env, capsys):
+    work, seed = env['work'], env['seed']
+    append(seed / 'posts/本番/beta.md', '\nほかの所から出した文です。\n')
+    sh(seed, 'commit', '--quiet', '-am', 'fix: ほかの所から'); sh(seed, 'push', '--quiet', 'origin', 'main')
+    edit_beta(env, '\n手元で書いた別の文です。\n')
     before = snapshot_local(work)
     code, out = go(env, capsys)
     assert code == 1 and '手元で書き換えたファイルが GitHub の中身と違い' in out and 'posts/本番/beta.md' in out
