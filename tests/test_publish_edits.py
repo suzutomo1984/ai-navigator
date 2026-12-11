@@ -700,13 +700,15 @@ def test_new_live_post_is_published_with_note(env, capsys):
 
 # --- 6. push の結果が分からない時と、段ごとの案内 ---
 
-def fake_push(monkeypatch, push_lands, ls_remote_works=True):
+def fake_push(monkeypatch, push_lands, ls_remote_works=True, then=None):
     real = pe.run
 
     def run(cmd, cwd=None, env=None, text=True):
         if 'push' in cmd:
             if push_lands:
                 real(cmd, cwd=cwd, env=env, text=text)
+            if then:
+                then()
             return subprocess.CompletedProcess(cmd, 128, '', 'fatal: unable to access: Could not resolve host')
         if 'ls-remote' in cmd and not ls_remote_works:
             return subprocess.CompletedProcess(cmd, 128, '', 'fatal: unable to access')
@@ -769,3 +771,34 @@ def test_page_check_mentions_origin_that_moved_on(env, capsys, monkeypatch):
     monkeypatch.setattr(pe, 'check_page', check_page)
     code, out = go(env, capsys)
     assert code == 1 and 'GitHub の main は、送った後さらにほかの変更で進んでいます' in out
+
+
+def test_push_error_but_landed_under_someone_elses_push_goes_on(env, capsys, monkeypatch):
+    seed = env['seed']
+    edit_beta(env)
+
+    def someone_pushes_on_top():
+        sh(seed, 'pull', '--quiet', 'origin', 'main')
+        (seed / 'README.md').write_text('# 手順書\n上に重ねた変更\n', encoding='utf-8')
+        sh(seed, 'commit', '--quiet', '-am', 'docs: 上に重ねた変更'); sh(seed, 'push', '--quiet', 'origin', 'main')
+
+    fake_push(monkeypatch, push_lands=True, then=someone_pushes_on_top)
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert 'GitHub の main には届いていました' in out and '送らずに止めます' not in out
+    assert origin_log(env) == ['docs: 上に重ねた変更', 'fix: 記事の手直し（beta）', 'init']
+
+
+def test_local_follow_failure_does_not_stop_delivery(env, capsys, monkeypatch):
+    edit_beta(env)
+    real = pe.run
+
+    def run(cmd, cwd=None, env=None, text=True):
+        if 'update-ref' in cmd:
+            return subprocess.CompletedProcess(cmd, 1, '', 'fatal: cannot lock ref')
+        return real(cmd, cwd=cwd, env=env, text=text)
+
+    monkeypatch.setattr(pe, 'run', run)
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert '手元の main を送った記録に合わせられませんでした' in out and '本番に出ました' in out

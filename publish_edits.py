@@ -570,7 +570,11 @@ def step_push(root, plan, state):
         if remote is None:
             state['stage'] = 'push_unknown'
             raise Stop(f'GitHub に送れたかどうか分かりません（送る途中で失敗し、GitHub の main も読めませんでした）:\n{detail}')
-        if remote != candidate:
+        # 届いた直後に、ほかの人が上に重ねて push していることもある。候補が GitHub の main の祖先なら届いている。
+        landed = remote == candidate or (
+            git(root, 'fetch', '--quiet', 'origin', check=False).returncode == 0
+            and git(root, 'merge-base', '--is-ancestor', candidate, 'origin/main', check=False).returncode == 0)
+        if not landed:
             if remote != plan['base']:
                 raise Stop('確かめている間に、GitHub の main がほかの変更で進みました。送らずに止めます。\n'
                            'もう一度 本番に反映.bat を押してください（新しい main を取り込んで、確認からやり直します）。', help=False)
@@ -580,7 +584,13 @@ def step_push(root, plan, state):
     if remote_main(root) not in (candidate, None):
         say('    （GitHub の main は、この後さらにほかの変更で進んでいます）')
     say('    GitHub の main に届きました')
-    follow_local(root, plan)
+    try:
+        follow_local(root, plan)
+    except Stop as exc:
+        # 手元を合わせられなくても、本番に出すことには関係しないので、配信へ進む。
+        say('    手元の main を送った記録に合わせられませんでした（本番に出すことには関係しません）:')
+        say('      ' + str(exc).replace('\n', '\n      '))
+        say('    手元を GitHub に合わせるのは、ナビ育て係に頼んでください。')
 
 
 def follow_local(root, plan):
