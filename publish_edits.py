@@ -209,11 +209,15 @@ def collapse(text):
     return re.sub(r'\s+', ' ', text).strip()
 
 
-def pick_snippet(text, added):
-    """足された本文の行から、本番のページで探す文を1つ選ぶ（一番長い片・最長60字）。無ければ None。"""
+def pick_snippet(text, added, old=''):
+    """足された本文の行から、本番のページで探す文を1つ選ぶ（最長60字）。無ければ None。
+
+    直す前の原稿（old）にもある文を選ぶと、直す前のページでも見つかってしまうので、old に無い部分を選ぶ。
+    長い片は60字の窓をずらして、old に無い窓を探す。
+    """
     lines = text.splitlines()
     end = front_matter_end(lines)
-    best = ''
+    pieces = []
     for number in sorted(added):
         if number <= end or number > len(lines):
             continue
@@ -223,11 +227,15 @@ def pick_snippet(text, added):
         line = LEAD.sub('', line)
         for piece in MARKUP.split(line):
             piece = collapse(piece)
-            if len(piece) > len(best) and len(re.sub(r'[\W_]', '', piece)) >= 4:
-                best = piece
-    if len(best) < 6:
-        return None
-    return best[:60]
+            if len(piece) >= 6 and len(re.sub(r'[\W_]', '', piece)) >= 4:
+                pieces.append(piece)
+    before = collapse(old)
+    for piece in sorted(pieces, key=len, reverse=True):
+        for i in range(0, max(1, len(piece) - 59)):
+            window = piece[i:i + 60]
+            if window not in before and len(re.sub(r'[\W_]', '', window)) >= 4:
+                return window
+    return None
 
 
 def added_lines(root, path, kind):
@@ -250,6 +258,24 @@ def page_text(raw):
 def page_title(raw):
     m = re.search(r'<title>(.*?)</title>', raw, re.S)
     return html.unescape(m[1]).strip() if m else None
+
+
+# 本番の記事ページのうち、原稿から決まる部品。手元の下書きモードで作ったページと一字ずつ同じになる
+# （2026-12-12、公開中の9本すべてで本番と手元が一致することを確かめた）。関連記事の欄などは比べない。
+PARTS = (('題', r'<title>(.*?)</title>'),
+         ('説明文', r'<meta name="description" content="([^"]*)">'),
+         ('先に結論', r'<aside class="answer">(.*?)</aside>'),
+         ('本文', r'<article class="article-body">(.*?)</article>'))
+
+
+def page_parts(raw):
+    # 手元（Windows）で書いたページは改行が CRLF、本番（Linux で作る）は LF なので、そろえてから比べる。
+    raw = raw.replace('\r\n', '\n')
+    parts = {}
+    for name, pattern in PARTS:
+        m = re.search(pattern, raw, re.S)
+        parts[name] = m[1] if m else None
+    return parts
 
 
 # ---------- 各段 ----------
@@ -370,7 +396,8 @@ def step_check(root, publish):
             elif asset not in paths and git(root, 'ls-files', '--error-unmatch', asset, check=False).returncode != 0:
                 problems.append(f'{path}: 使っている画像 {asset} を出せません')
         added = added_lines(root, path, kind)
-        posts.append({'path': path, 'kind': kind, 'meta': meta, 'snippet': pick_snippet(text, added), 'added': len(added)})
+        old = git(root, 'show', f'HEAD:{path}').stdout if kind == 'changed' else ''
+        posts.append({'path': path, 'kind': kind, 'meta': meta, 'snippet': pick_snippet(text, added, old), 'added': len(added)})
     for warning in warnings:
         if any(path in warning for path in paths):
             problems.append(warning)
@@ -385,6 +412,11 @@ def step_check(root, publish):
             posts.append({'path': rel, 'kind': 'image', 'meta': meta, 'snippet': None, 'added': 0})
     if problems:
         raise Stop('このままでは出せません:\n    ' + '\n    '.join(problems))
+    for post in posts:
+        page = Path(root) / 'articles' / f'{post["meta"]["slug"]}.html'
+        post['expected'] = page_parts(page.read_text(encoding='utf-8')) if page.is_file() else None
+        if not post['expected'] or None in post['expected'].values():
+            raise Stop(f'手元で作った記事ページ（articles/{post["meta"]["slug"]}.html）を読めませんでした。')
     numstat = {}
     tracked = [path for path, kind in publish if kind == 'changed']
     if tracked:
@@ -420,7 +452,7 @@ def step_check(root, publish):
     return posts, assets
 
 
-def check_delivery_time():
+def check_delivery_time(pushed=False):
     """手で動かす配信が朝刊を作ってしまう時間なら止める。
 
     personal-pick.yml は、その日の朝刊（daily/<日付>-am.html）が gh-pages に無いと、手で動かした回でも朝刊を作る。
@@ -429,16 +461,17 @@ def check_delivery_time():
     しないうえ、後の自動配信は「朝刊はもうある」として作らないので、その日の朝刊の投稿が抜ける。だから両方で止める。
     """
     moment = now()
+    nothing = '' if pushed else 'まだ何も送っていません。'
     if moment.hour < 6:
         raise Stop(f'今は {moment:%H:%M} です。0時〜5時台に配信を動かすと、朝刊が作れずに失敗の知らせが出ます。\n'
-                   '朝刊の配信（5:00）が終わってから（6時以降に）押してください。まだ何も送っていません。', help=False)
+                   '朝刊の配信（5:00）が終わってから（6時以降に）押してください。' + nothing, help=False)
     day = moment.date().isoformat()
     result = gh('api', f'repos/{NAV_REPO}/contents/daily/{day}-am.html?ref=gh-pages', '--silent')
     if result.returncode == 0:
         return
     if 'HTTP 404' in (result.stderr + result.stdout):
         raise Stop(f'今日（{day}）の朝刊がまだ本番にありません。このまま配信を動かすと朝刊づくりも一緒に走ってしまいます。\n'
-                   '朝刊の配信（5:00）が終わってから押してください。まだ何も送っていません。\n'
+                   '朝刊の配信（5:00）が終わってから押してください。' + nothing + '\n'
                    '昼を過ぎても朝刊が出ていなければ、ナビ育て係に、この窓の文をそのまま貼って知らせてください。', help=False)
     raise Stop('本番に今日の朝刊があるかを確かめられませんでした:\n' + (result.stderr or result.stdout).strip())
 
@@ -514,7 +547,7 @@ def step_deliver(state):
         sleep(POLL)
         waited += POLL
     # y の後に時間がたっていることがあるので、動かす直前にもう一度確かめる（ここで止まっても送った記事は次の自動配信で出る）。
-    check_delivery_time()
+    check_delivery_time(pushed=True)
     before = {r['databaseId'] for r in runs(WORKFLOW)}
     old_sha, _ = pages_head()
     result = gh('workflow', 'run', WORKFLOW, '--repo', VAULT_REPO, '--ref', 'master')
@@ -577,6 +610,10 @@ def check_page(post, stamp):
     expected = f'{meta["title"]} | AI Navigator'
     if status != 200 or title != expected:
         return url, f'題が違います（本番: {title or "なし"}）'
+    actual = page_parts(raw)
+    differ = [name for name, value in post['expected'].items() if actual.get(name) != value]
+    if differ:
+        return url, '、'.join(differ) + ' が手元で作ったものと違います'
     snippet = post['snippet']
     if snippet and collapse(snippet) not in page_text(raw) and collapse(snippet) not in collapse(html.unescape(raw)):
         return url, f'直した文「{snippet}」がまだページにありません'
@@ -607,7 +644,7 @@ def step_verify(root, posts, assets):
         waited += POLL
     for post in posts:
         url, _ = check_page(post, int(now().timestamp()))
-        detail = f'題と「{post["snippet"]}」を確かめました' if post['snippet'] else '題を確かめました'
+        detail = '題・説明文・先に結論・本文が手元と同じ' + (f'。直した文「{post["snippet"]}」もあります' if post['snippet'] else '')
         say(f'    OK {url}（{detail}）')
     for path, _ in assets:
         say(f'    OK {SITE}/{path}（手元の画像と同じ）')

@@ -81,6 +81,14 @@ def test_pick_snippet_skips_front_matter_and_markup():
     assert pe.pick_snippet(text, lines) == 'の入った新しい説明の文です'
 
 
+def test_pick_snippet_avoids_text_that_was_already_there():
+    old = '---\nslug: s\n---\n' + 'あ' * 70 + '、ここの言葉を少し直した。\n'
+    new = '---\nslug: s\n---\n' + 'あ' * 70 + '、ここの言葉を少しだけ直した。\n'
+    snippet = pe.pick_snippet(new, {4}, old)
+    assert snippet and snippet not in old and snippet in new
+    assert pe.pick_snippet(old, {4}, old) is None  # 何も変わっていない行からは選ばない
+
+
 def test_pick_snippet_found_in_rendered_page(tmp_path):
     import build_articles as builder
     body = '| 項目 | 内容 |\n|---|---|\n| A&B | 「引用」と `code` を含む行の説明です |\n\n段落の一行目で、\n二行目に続く長めの文章を書きました。'
@@ -171,6 +179,7 @@ class FakeGH:
         self.conclusion = 'success'
         self.update_pages = True
         self.dispatched = 0
+        self.on_list = None
         self.runs = [{'databaseId': 100, 'status': 'completed', 'conclusion': 'success',
                       'createdAt': '2026-12-12T00:00:00Z', 'event': 'workflow_run', 'url': 'https://example/run/100'}]
         self.sha, self.date = 'old', '2026-12-12T00:00:30Z'
@@ -191,6 +200,8 @@ class FakeGH:
             if path.endswith('/check-runs'):
                 return ok(json.dumps({'check_runs': [{'name': 'Cloudflare Pages', 'status': 'completed', 'conclusion': 'success'}]}))
         if a[:2] == ['run', 'list']:
+            if self.on_list:
+                self.on_list()
             if self.busy_polls and a[a.index('--workflow') + 1] == 'auto-news.yml':
                 self.busy_polls -= 1
                 return ok(json.dumps([{'databaseId': 5, 'status': 'in_progress', 'conclusion': None,
@@ -213,13 +224,15 @@ class FakeGH:
 def env(repo, monkeypatch):
     """gh・本番の取得・時刻・y/N・待ちを偽物にする。本番は「手元で作った記事ページ」をそのまま返す。"""
     fake = FakeGH()
-    state = {'answer': 'y', 'now': datetime(2026, 12, 12, 10, 30, tzinfo=pe.JST), 'stale': False, 'asked': 0}
+    state = {'answer': 'y', 'now': datetime(2026, 12, 12, 10, 30, tzinfo=pe.JST), 'stale': False, 'asked': 0, 'serve': {}}
     work = repo['work']
 
     def fetch(url):
         path = url.split('ai-navigator.dev/', 1)[1].split('?', 1)[0]
         if path.startswith('articles/'):
             page = work / 'articles' / (path.split('/', 1)[1] + '.html')
+            if path.split('/', 1)[1] in state['serve']:
+                return 200, state['serve'][path.split('/', 1)[1]], 'text/html'
             if state['stale'] or not page.is_file():
                 return 200, '<title>AI Navigator</title>'.encode(), 'text/html'
             return 200, page.read_bytes(), 'text/html'
@@ -294,7 +307,7 @@ def test_image_only_change_checks_the_article_using_it(env, capsys):
     code, out = go(env, capsys)
     assert code == 0, out
     assert origin_log(env)[0] == 'fix: 記事の画像の差し替え（alpha）'
-    assert 'OK https://ai-navigator.dev/articles/alpha（題を確かめました）' in out
+    assert 'OK https://ai-navigator.dev/articles/alpha（題・説明文・先に結論・本文が手元と同じ）' in out
 
 
 def test_prep_only_publishes_nothing(env, capsys):
@@ -490,3 +503,26 @@ def test_snippets_of_every_real_live_post_are_found_in_its_page(tmp_path):
                 assert pe.collapse(snippet) in page, f'{path.name} {number} 行目: {snippet}'
                 checked += 1
     assert checked > 100
+
+
+def test_old_page_with_same_title_is_not_success(env, capsys):
+    # 配信側で記事の生成に失敗して前回の記事に戻された回（題は同じ・本文は直す前）を「出ました」にしない。
+    import build_articles as builder
+    work = env['work']
+    builder.build(root=work)
+    env['state']['serve']['beta'] = (work / 'articles/beta.html').read_bytes()
+    post = work / 'posts/本番/beta.md'
+    post.write_text(post.read_text(encoding='utf-8').replace('ここは元の文章のままです。', 'ここは元の文章のままでした。'), encoding='utf-8')
+    code, out = go(env, capsys)
+    assert code == 1 and '本文 が手元で作ったものと違います' in out
+    assert '記事は GitHub の main に送ってあります' in out
+
+
+def test_time_check_after_push_does_not_say_nothing_was_sent(env, capsys):
+    post = env['work'] / 'posts/本番/beta.md'
+    post.write_text(post.read_text(encoding='utf-8') + '\n書き足した文です。とても長い説明。\n', encoding='utf-8')
+    env['gh'].on_list = lambda: env['state'].update(now=datetime(2026, 12, 13, 0, 5, tzinfo=pe.JST))
+    code, out = go(env, capsys)
+    assert code == 1 and '朝刊の配信（5:00）が終わってから' in out
+    assert 'まだ何も送っていません' not in out and '記事は GitHub の main に送ってあります' in out
+    assert env['gh'].dispatched == 0 and origin_log(env)[0] == 'fix: 記事の手直し（beta）'
