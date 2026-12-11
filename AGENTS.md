@@ -91,7 +91,8 @@
 ## 11. 公開する原稿は `posts/本番/`、まだ出さない原稿は `posts/準備中/` に置く
 
 - 本番（`--publish`）に出るのは `posts/本番/<名前>.md` で `published:` が今日以前の原稿だけ。`posts/準備中/` の原稿は日付を書いても出ない。`posts/` 直下に原稿を置かない（本番に出ず、警告が出る）。
-- 準備中の原稿は git で追跡しない（公開まで GitHub に出さない）。公開するときに `posts/本番/` へ移して commit する（README の [1-2](README.md#1-2-kuro-がやる公開の作業) の手順 5）。
+- 準備中の原稿は git で追跡しない（公開まで GitHub に出さない。`.gitignore` に `posts/準備中/` がある）。`git add -f` で入れない。
+- `--publish` で公開する記事が0本ならエラーで止まる（0本で成功して本番の記事を消さないため）。止まった回の配信は、前回の本番の記事ページと記事の索引を一組で戻す。公開するときに `posts/本番/` へ移して commit する（README の [1-2](README.md#1-2-kuro-がやる公開の作業) の手順 5）。
 - 理由: 2026-12-12、公開中の記事とまだ出さない原稿が同じフォルダに混ざっていて見分けにくかったので分けた（友也の OK）。
 - 確認: `build_articles.py` の `LIVE_DIR`・`PREP_DIR`・`post_paths`・`is_draft`、`tests/test_build_articles.py` の置き場のテスト。
 
