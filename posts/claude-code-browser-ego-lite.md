@@ -80,10 +80,12 @@ ego liteはCITRO LABS PTE. LIMITEDが提供するChromiumベースの**AIブラ�
 | ego lite | Chrome等からコピー可（未移行は初回ログイン後Space間で保持） | 裏のSpaceで動き前面に出ない | 無料・登録不要。他エージェント共用可。Windowsはベータ版 |
 | Claude in Chrome | 普段のChrome / Edgeのログインを共有 | 見えるChrome上で実行 | Anthropic直契約有料プラン＋`/login`必須。APIキー・WSL非対応 |
 | Desktop内蔵ブラウザ | 引き継がない（空プロファイル。中でサインイン可） | アプリ内ペイン | Desktopアプリ限定。開発確認向きでCLI非対応 |
-| Playwright MCP | 既定は隔離環境（既存接続は別設定） | `--headless`で非表示可 | Node.js必須。クロスブラウザ向き。MCP定義がコンテキスト消費 |
+| Playwright MCP | 既定は保存する専用のプロファイル（隔離モード・拡張機能で既存のブラウザにつなぐ方法も選べる） | `--headless`で非表示可 | Node.js必須。クロスブラウザ向き。MCP定義がコンテキスト消費 |
 | agent-browser | 引き継がない（専用プロファイル運用） | 前面に出ない | 無料CLIで高速。ボット確認が厳しいサイトで止まりやすい |
 
 ログイン済みの管理画面を触らせたいのに、Claude in Chromeは普段の画面と競合し、内蔵ブラウザやPlaywright MCPは未ログインから始まります。ego liteはこの間を埋める道具です。
+
+ego lite以外の道具（agent-browser・cua-driver・Claude in Chrome）をどんな作業で使い分けるかは、[AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け](https://ai-navigator.dev/articles/ai-browser-tools)にまとめました。
 
 ### agent-browserとの速度比較（各1回の計測）
 
@@ -273,5 +275,6 @@ macOS（Intel / Apple Silicon）とWindows（beta表記）に対応していま�
 
 ## 次に読む
 
+- [AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け](https://ai-navigator.dev/articles/ai-browser-tools)
 - [Google Antigravityの使い方｜日本語化・料金・非エンジニアの実務例](https://ai-navigator.dev/articles/antigravity-usage)
 - [freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点](https://ai-navigator.dev/articles/freee-mcp-claude-code)
