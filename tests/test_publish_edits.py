@@ -888,6 +888,10 @@ def test_commit_made_locally_after_ready_never_goes_to_production(env, capsys, m
     assert sh(env['bare'], 'show', 'main:README.md') == '# 手順書\n'
     assert sh(work, 'log', '--format=%s', 'main').splitlines() == ['bot: 未承認', 'init']  # 手元には何もしない
     assert '手元に別の記録（commit）ができていたため' in out.split('本番に出ました')[1]
+    # 案内のとおり、次に押してもその記録があるうちは止まり、何も送らない
+    code, out = go(env, capsys)
+    assert code == 1 and 'まだ GitHub に送っていない記録（commit）が 1 個' in out
+    assert origin_log(env) == ['fix: 記事の手直し（beta）', 'init']
 
 
 # --- 再レビュー: 共有の index と手元を触らない ---
@@ -1001,3 +1005,38 @@ def test_push_error_then_origin_moved_and_cannot_tell_is_unknown(env, capsys, mo
     code, out = go(env, capsys)
     assert code == 1 and 'GitHub に送れたかどうか分かりません' in out
     assert 'もう一度押さずに' in out and env['gh'].dispatched == 0
+
+
+def test_new_files_staged_during_confirm_then_next_press_pulls(env, capsys):
+    work = env['work']
+    (work / 'assets/gamma-shot.webp').write_bytes(b'RIFF-gamma')
+    write_post(work, 'gamma', 'ガンマの記事', body='\n![画面](/assets/gamma-shot.webp)\n')
+    env['state']['on_ask'] = lambda: sh(work, 'add', 'posts/本番/gamma.md', 'assets/gamma-shot.webp')
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert origin_changed(env) == ['assets/gamma-shot.webp', 'posts/本番/gamma.md'] and 'git add されていたため' in out
+    sh(work, 'reset', '--quiet', '--', 'posts/本番/gamma.md', 'assets/gamma-shot.webp')
+    assert sorted(status(env)) == ['?? assets/gamma-shot.webp', '?? posts/本番/gamma.md']
+    env['state']['on_ask'] = None
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert '新しい変更を 1 件取り込みました' in out and '直した記事が見つかりません' in out
+    assert status(env) == [] and sh(work, 'rev-parse', 'HEAD') == sh(env['bare'], 'rev-parse', 'main')
+
+
+def test_failed_pull_restores_the_index_lines_it_aligned(env, capsys):
+    work = env['work']
+    edit_beta(env)
+    append(work / 'posts/本番/alpha.md', '\nアルファにも書き足した文です。\n')
+    env['state']['on_ask'] = lambda: sh(work, 'add', 'posts/本番/beta.md')
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert origin_changed(env) == ['posts/本番/alpha.md', 'posts/本番/beta.md']
+    sh(work, 'reset', '--quiet', '--', 'posts/本番/beta.md')
+    append(work / 'posts/本番/beta.md', '\nさらに書き足した文です。\n')  # alpha は GitHub と同じ・beta だけ違う
+    env['state']['on_ask'] = None
+    code, out = go(env, capsys)
+    assert code == 1 and '手元に取り込めませんでした' in out
+    assert sh(work, 'diff', '--cached', '--name-only') == ''  # alpha でそろえた index の行も戻っている
+    assert sorted(status(env)) == [' M posts/本番/alpha.md', ' M posts/本番/beta.md']
+    assert sh(work, 'log', '--format=%s', 'main').splitlines() == ['init']
