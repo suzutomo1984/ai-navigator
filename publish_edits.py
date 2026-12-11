@@ -9,9 +9,10 @@
   → 7 本番の記事ページが、3 で作った HTML と同じか確かめる。
 確認した物と送る物を同じにするため、1 で確かめた GitHub の main の SHA を親に固定し、3 の時点のファイルの中身（blob）
 を控えて、一時の index で「固定した親＋控えた blob だけ」の commit を作る。後で手元に commit ができても親を採り直さない。
-本物の index・手元のファイルには触らない（送った後、手元の HEAD と出したファイルの index の行が確認の時から
-変わっていなければ、手元の main をその commit に進め、出したファイルの index の行だけをそろえる）。
-23:50〜6:00 と、今日の朝刊が本番に無い時は配信を動かさない（送った後なら次の自動配信に任せて終わる）。
+送った後も、手元の main・index・ファイルには一切触らない（ほかの作業者が stage した物を消さないため。手元をそろえるのは
+次に押した時の普通の git merge --ff-only だけで、通らなければ何も書き換えずに止める）。
+23:50〜6:00・15:30〜16:30・今日の朝刊が本番に無い時・自動配信が動いている（待っている）時は配信を動かさず、
+次の自動配信に任せて終わる。
 push した後に失敗しても、勝手に元に戻さない（何が起きたかと、次にすることを出す）。
 
 隠しの引数: --dry-run（3 の確認と朝刊の時間の確認まで。送信・配信をしない）、--repo <フォルダ>（試す時に別のフォルダを対象にする）。
@@ -52,6 +53,8 @@ PREP_PREFIX = 'posts/準備中/'
 # これが1つでもある間は配信を動かさない。
 ACTIVE = {'queued', 'in_progress', 'waiting', 'pending', 'requested'}
 ASK_HELP = 'ナビ育て係に、この窓の文をそのまま貼って頼んでください。'
+LOCAL_NOTE = ('手元はそのままです（手元の main は GitHub より前のまま、直したファイルは「変更あり」のまま残ります）。'
+              '次に 本番に反映.bat を押して「手元に取り込めませんでした」で止まったら、ナビ育て係に手元をそろえてもらってください。')
 LINE = '-' * 60
 # 本番の HTML に Cloudflare が足す計測用の1行（Web Analytics）。手元で作った HTML には無いので、比べる前にこれだけ外す。
 # 2026-12-12 に、本番の記事ページ10枚がこの1行を除いて手元の --publish の出力と一字ずつ同じことを確かめた。
@@ -60,13 +63,12 @@ SITEMAP_STUB = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://ww
 
 # 待つ長さ（秒）。配信は 2〜4 分で終わる（2026-12-11 の実行）。
 POLL = 20
-WAIT_IDLE = 60 * 60
-WAIT_RUN_APPEAR = 3 * 60
 WAIT_RUN = 40 * 60
 WAIT_CLOUDFLARE = 6 * 60
 WAIT_PAGE = 6 * 60
-# 動かした実行を探す時の、PC と GitHub の時計のずれの見込み。
-CLOCK_SKEW = timedelta(minutes=2)
+# gh が実行の URL を返さず、実行を見張らない時は、本番のページだけを長めに見直す（配信 2〜4 分＋Cloudflare）。
+POLL_BLIND = 60
+WAIT_PAGE_BLIND = 15 * 60
 
 
 class Defer(Exception):
@@ -371,45 +373,36 @@ def tree_entries(root, rev, paths):
     return entries
 
 
-def index_entries(root, paths):
-    """本物の index の中の paths の {パス: (mode, blob, stage)}。"""
-    entries = {}
-    if not paths:
-        return entries
-    for record in git(root, 'ls-files', '-s', '-z', '--', *paths).stdout.split('\0'):
-        if record:
-            meta, path = record.split('\t', 1)
-            mode, blob, stage = meta.split()
-            entries[path] = (mode, blob, stage)
-    return entries
-
-
 def fast_forward(root, behind):
-    """手元の main を origin/main まで進める（git pull --ff-only と同じ。1 で fetch 済み）。
+    """手元の main を origin/main まで進める（1 で fetch 済み。git pull --ff-only と同じ）。
 
-    前に 本番に反映.bat で出したファイルが手元に「変更」「新しいファイル」のまま残っていて（送った後に手元の main を
-    進めなかった回）、その中身が origin/main と同じなら、git は「上書きされる」として断る。だからその行だけ、
-    index を origin/main の中身にそろえてから進める（1 で add 済みの物が無いことは確かめてある）。
-    取り込めなかった時は、そろえた index の行を元に戻す。
+    普通の git merge --ff-only が通る時だけ進める。通らなければ何も書き換えずに止める（index を書き換えて通すことはしない。
+    ほかの作業者が stage した物を消す道になるため）。止めた時は、読むだけで理由を見分けて案内する。
     """
-    target = git(root, 'rev-parse', 'origin/main').stdout.strip()
-    incoming = [p for p in git(root, 'diff', '--name-only', '-z', 'HEAD', target).stdout.split('\0') if p]
-    dirty = {p for p in git(root, 'diff', '--name-only', '-z').stdout.split('\0') if p}
-    dirty |= {p for p in git(root, 'ls-files', '--others', '--exclude-standard', '-z').stdout.split('\0') if p}
-    wanted = tree_entries(root, target, [p for p in incoming if p in dirty])
-    same = {p: e for p, e in wanted.items() if git(root, 'hash-object', '--', p, check=False).stdout.strip() == e[1]}
-    before = tree_entries(root, 'HEAD', list(same))
-    for path, (mode, blob) in sorted(same.items()):
-        git(root, 'update-index', '--add', '--cacheinfo', mode, blob, path)
-    result = git(root, 'merge', '--ff-only', '--quiet', target, check=False)
+    result = git(root, 'merge', '--ff-only', '--quiet', 'origin/main', check=False)
     if result.returncode == 0:
         return
-    for path in sorted(same):
-        if path in before:
-            git(root, 'update-index', '--cacheinfo', before[path][0], before[path][1], path, check=False)
-        else:
-            git(root, 'update-index', '--force-remove', '--', path, check=False)
-    raise Stop(f'GitHub の main が {behind} 件進んでいますが、手元に取り込めませんでした:\n{(result.stderr or result.stdout).strip()}')
+    detail = (result.stderr or result.stdout).strip()
+    target = git(root, 'rev-parse', 'origin/main').stdout.strip()
+    incoming = [p for p in git(root, 'diff', '--name-only', '-z', 'HEAD', target, check=False).stdout.split('\0') if p]
+    dirty = {p for p in git(root, 'diff', '--name-only', '-z', check=False).stdout.split('\0') if p}
+    dirty |= {p for p in git(root, 'ls-files', '--others', '--exclude-standard', '-z', check=False).stdout.split('\0') if p}
+    touched = [p for p in incoming if p in dirty]
+    wanted = tree_entries(root, target, touched)
+    same = [p for p in touched if p in wanted and git(root, 'hash-object', '--', p, check=False).stdout.strip() == wanted[p][1]]
+    other = [p for p in touched if p not in same]
+    head_line = f'GitHub の main が {behind} 件進んでいますが、手元に取り込めませんでした。手元は何も書き換えていません。\n'
+    if same and not other:
+        raise Stop(head_line + '手元で「変更あり」になっているファイルが、GitHub の新しい中身と同じだからです'
+                   '（前に 本番に反映.bat で出した後によく起きます。手元の main だけが前のまま）:\n    ' + '\n    '.join(same) + '\n'
+                   'ナビ育て係に、この窓の文をそのまま貼って、手元をそろえてもらってください。そろったら、もう一度押してください。',
+                   help=False)
+    if other:
+        raise Stop(head_line + '手元で書き換えたファイルが GitHub の中身と違い、このまま取り込むと書き換えが消えてしまうためです:\n    '
+                   + '\n    '.join(other) + '\n'
+                   'ナビ育て係に、この窓の文をそのまま貼って、手元をそろえてもらってください（書き換えは残してもらえます）。',
+                   help=False)
+    raise Stop(head_line + detail + '\nナビ育て係に、この窓の文をそのまま貼って、手元をそろえてもらってください。', help=False)
 
 
 def step_collect(root):
@@ -487,9 +480,6 @@ def step_check(root, chosen, state):
     sent = dict(post_files, **{p: files[p] for p, _ in images})
     if not sent:
         return None
-    # 送った後に手元の main を進めてよいかを決めるため、確認の時の HEAD と、出すファイルの index の行を控える。
-    state['head_at_check'] = git(root, 'rev-parse', 'HEAD').stdout.strip()
-    state['index_at_check'] = index_entries(root, sorted(sent))
     # 送る commit（原稿＋使われている画像）で、もう一度、本番と同じ作り方で記事を作る。7 ではこの HTML と本番を比べる。
     builder = load_builder(work / 'first')
     today = now().astimezone(JST).date()
@@ -578,39 +568,38 @@ def show_plan(root, base, candidate, posts, images, warnings, paths):
         show_list(others, limit=10)
 
 
-def check_delivery_time(pushed=False):
-    """手で動かす配信が朝刊を作ってしまう時間なら、動かさない。
+def check_delivery_time():
+    """送る前に、配信を動かせない時間・朝刊が無い時は、何も送らずに止める。
 
     personal-pick.yml は、手で動かした時の日付を日本時間で決め（news_delivery.py の now_jst・jst_date）、
     その日の朝刊（daily/<日付>-am.html）が gh-pages に無いと朝刊も作る。朝刊を止める入力は無い
     （generate_morning=false でも作る）。0時〜5時台はその日のニュースがまだ無いので「朝刊候補が0件」で失敗し
     Slack に知らせが出る（2026-12-12 00:39）。作れた時も、手で動かした回は朝刊の SNS 投稿をしないうえ、
     後の自動配信は「朝刊はもうある」として作らないので、その日の朝刊の投稿が抜ける。
-    だから 23:50〜6:00（0時をまたぐ前に余裕を持たせる）と、今日の朝刊が本番に無い時は動かさない。
-    送る前（pushed=False）なら何も送らずに止める（Stop）。送った後なら配信を次の自動配信に任せる（Defer）。
+    だから 23:50〜6:00（0時をまたぐ前に余裕を持たせる）と、今日の朝刊が本番に無い時は送らない。
+    送った後の確かめ（15:30〜16:30・自動配信が動いている時も含む）は delivery_blocker。
     """
     moment = now().astimezone(JST)
     if moment.hour < 6 or (moment.hour, moment.minute) >= (23, 50):
-        reason = (f'今は {moment:%H:%M}（日本時間）です。23:50〜6:00 は配信を動かしません'
-                  '（0時を過ぎてから手で動かすと、朝刊が作れずに失敗の知らせが出るため）。')
-        if pushed:
-            raise Defer(reason)
-        raise Stop(reason + '\n朝刊の配信（5:00）が終わってから（6時以降に）押してください。まだ何も送っていません。', help=False)
+        raise Stop(f'今は {moment:%H:%M}（日本時間）です。23:50〜6:00 は配信を動かしません'
+                   '（0時を過ぎてから手で動かすと、朝刊が作れずに失敗の知らせが出るため）。\n'
+                   '朝刊の配信（5:00）が終わってから（6時以降に）押してください。まだ何も送っていません。', help=False)
     day = jst_day(moment)
     result = gh('api', f'repos/{NAV_REPO}/contents/daily/{day}-am.html?ref=gh-pages', '--silent')
     if result.returncode == 0:
         return
     if 'HTTP 404' in (result.stderr + result.stdout):
-        reason = f'今日（{day}）の朝刊がまだ本番にありません。今配信を動かすと、朝刊づくりも一緒に走ってしまいます。'
-        later = '\n昼を過ぎても朝刊が出ていなければ、ナビ育て係に、この窓の文をそのまま貼って知らせてください。'
-        if pushed:
-            raise Defer(reason + later)
-        raise Stop(reason + '\n朝刊の配信（5:00）が終わってから押してください。まだ何も送っていません。' + later, help=False)
+        raise Stop(f'今日（{day}）の朝刊がまだ本番にありません。今配信を動かすと、朝刊づくりも一緒に走ってしまいます。\n'
+                   '朝刊の配信（5:00）が終わってから押してください。まだ何も送っていません。\n'
+                   '昼を過ぎても朝刊が出ていなければ、ナビ育て係に、この窓の文をそのまま貼って知らせてください。', help=False)
     raise Stop('本番に今日の朝刊があるかを確かめられませんでした:\n' + (result.stderr or result.stdout).strip())
 
 
 def confirm():
     head(4, '確認')
+    moment = now().astimezone(JST)
+    if (15, 30) <= (moment.hour, moment.minute) < (16, 30):
+        say('    今は自動配信（15:45）の前後なので、送った後に配信は手で動かさず、自動配信で本番に出します。')
     answer = unicodedata.normalize('NFKC', ask('本番に出しますか? (y/N): ') or '').strip().lower()
     return answer in ('y', 'yes')
 
@@ -628,7 +617,7 @@ def step_push(root, plan, state):
     changed = [p for p, (_, blob) in plan['files'].items()
                if git(root, 'hash-object', '--', p, check=False).stdout.strip() != blob]
     if changed:
-        say('    確認した後に書き換わったファイルがあります。送るのは確認した時点の中身です（書き換えた分は、次に押した時に出ます）:')
+        say('    確認した後に書き換わったファイルがあります。送るのは確認した時点の中身です（書き換えた分は今回は出ません）:')
         show_list(changed, indent='      ')
     candidate = plan['candidate']
     state['commit'] = candidate
@@ -662,42 +651,9 @@ def step_push(root, plan, state):
     if remote_main(root) not in (candidate, None):
         say('    （GitHub の main は、この後さらにほかの変更で進んでいます）')
     say('    GitHub の main に届きました')
-    try:
-        follow_local(root, plan, state)
-    except Stop as exc:
-        # 手元を合わせられなくても、本番に出すことには関係しないので、配信へ進む。
-        say('    手元の main を送った記録に合わせられませんでした（本番に出すことには関係しません）:')
-        say('      ' + str(exc).replace('\n', '\n      '))
-        say('    手元を GitHub に合わせるのは、ナビ育て係に頼んでください。')
-        state['local_note'] = '手元の main は送った記録に合わせられませんでした。手元をそろえるのはナビ育て係に頼んでください。'
-
-
-def follow_local(root, plan, state):
-    """手元の main を送った commit に進める。確認の時から HEAD と、出したファイルの index の行がどちらも変わっていない時だけ。
-
-    進める時も、index は出したファイルの行だけを送った中身にそろえる（ほかの行・手元のファイルには触らない）。
-    変わっていたら手元には何もしない（誰かが stage した内容を上書きしないため）。
-    """
-    paths = sorted(plan['files'])
-    base_entries = {p: (mode, blob, '0') for p, (mode, blob) in tree_entries(root, plan['base'], paths).items()}
-    head_now = git(root, 'rev-parse', 'HEAD').stdout.strip()
-    branch = git(root, 'branch', '--show-current').stdout.strip()
-    index_now = index_entries(root, paths)
-    if branch != 'main' or head_now != plan['base'] or state.get('head_at_check') != plan['base']:
-        state['local_note'] = ('手元の main には触っていません（確認の後で、手元に別の記録（commit）ができていたため）。'
-                               '手元をそろえるのはナビ育て係に頼んでください（その記録が GitHub に無いうちは、次に押しても止まります）。')
-    elif index_now != state.get('index_at_check') or index_now != base_entries:
-        state['local_note'] = ('手元の main と index には触っていません（確認の後で、出したファイルが git add されていたため）。'
-                               '手元の main は、その add を取り消してから次に 本番に反映.bat を押した時の git pull でそろいます。')
-    else:
-        git(root, 'update-ref', '-m', 'publish_edits: 本番に反映', 'refs/heads/main', plan['candidate'], plan['base'])
-        for path, (mode, blob) in sorted(plan['files'].items()):
-            git(root, 'update-index', '--add', '--cacheinfo', mode, blob, path)
-        git(root, 'fetch', '--quiet', 'origin', check=False)
-        say('    手元の main も、送った記録に合わせました')
-        return
-    git(root, 'fetch', '--quiet', 'origin', check=False)
-    say('    ' + state['local_note'])
+    # 手元の main・index・ファイルには一切触らない（ほかの作業者が stage した物を消さないため）。
+    state['local_note'] = LOCAL_NOTE
+    say('    手元の main・index・ファイルには触っていません（手元はそのままです）')
 
 
 def gh_json(*args):
@@ -728,38 +684,30 @@ def pages_head():
     return data['sha'], data['commit']['author']['date']
 
 
-def wait_idle():
-    """personal-pick と auto-news の実行が、queued・in_progress・waiting などに1つも無くなるまで待つ。"""
-    waited = 0
-    while True:
-        busy = [r for wf in (COLLECT_WORKFLOW, WORKFLOW) for r in runs(wf) if r.get('status') in ACTIVE]
-        if not busy:
-            return
-        if waited >= WAIT_IDLE:
-            raise Stop('自動の配信が1時間たっても終わりません。')
-        if waited == 0:
-            say('    自動の配信が動いています（または待っています）。終わるまで待ちます。'
-                '今動かすと、待っている自動の配信を押しのけてしまうためです')
-        sleep(POLL)
-        waited += POLL
+def delivery_blocker():
+    """手で配信を動かさない理由（無ければ None）。動かす直前に1回だけ確かめる。
 
-
-def find_my_run(before, since, me):
-    """動かした実行を探す: 前に無かった・workflow_dispatch・自分が動かした・動かした時刻より後に作られた物。"""
-    waited = 0
-    while True:
-        found = [r for r in runs(WORKFLOW)
-                 if r['id'] not in before and r.get('event') == 'workflow_dispatch'
-                 and run_actor(r) == me and parse_time(r['created_at']) >= since - CLOCK_SKEW]
-        if len(found) > 1:
-            raise Stop('動かした配信の候補が2つ以上あり、どれが自分の物か決められません:\n    '
-                       + '\n    '.join(r.get('html_url', str(r['id'])) for r in found))
-        if found:
-            return found[0]
-        if waited >= WAIT_RUN_APPEAR:
-            raise Stop('動かした配信が GitHub の一覧に出てきません。')
-        sleep(5)
-        waited += 5
+    動かさない時は、送った記事を次の自動配信に任せる。最後の確かめから動かすまでの数秒の競合は受け入れる（2026-12-12 決定）。
+    """
+    moment = now().astimezone(JST)
+    clock = (moment.hour, moment.minute)
+    if moment.hour < 6 or clock >= (23, 50):
+        return (f'今は {moment:%H:%M}（日本時間）です。23:50〜6:00 は配信を動かしません'
+                '（0時を過ぎてから手で動かすと、朝刊が作れずに失敗の知らせが出るため）。')
+    if (15, 30) <= clock < (16, 30):
+        return f'今は {moment:%H:%M}（日本時間）です。15:30〜16:30 は自動配信（15:45）の前後なので、手では動かしません。'
+    day = jst_day(moment)
+    result = gh('api', f'repos/{NAV_REPO}/contents/daily/{day}-am.html?ref=gh-pages', '--silent')
+    if result.returncode != 0:
+        if 'HTTP 404' in (result.stderr + result.stdout):
+            return (f'今日（{day}）の朝刊がまだ本番にありません。今配信を動かすと、朝刊づくりも一緒に走ってしまいます。\n'
+                    '昼を過ぎても朝刊が出ていなければ、ナビ育て係に、この窓の文をそのまま貼って知らせてください。')
+        return '本番に今日の朝刊があるかを確かめられなかったので、手では動かしません。'
+    busy = [r for wf in (COLLECT_WORKFLOW, WORKFLOW) for r in runs(wf) if r.get('status') in ACTIVE]
+    if busy:
+        return ('自動の配信（personal-pick・auto-news）が動いている（または待っている）ので、手では動かしません'
+                '（今動かすと、待っている自動の配信を押しのけてしまうため）。')
+    return None
 
 
 RUN_URL = re.compile(r'https://github\.com/' + re.escape(VAULT_REPO) + r'/actions/runs/(\d+)')
@@ -778,23 +726,21 @@ def dispatched_run(output, me):
 
 def step_deliver(state):
     head(6, '配信を動かす')
-    while True:
-        wait_idle()
-        # 待った後は時刻も朝刊も変わっているかもしれないので、動かす直前に確かめる。
-        # 動かさない時は、送った記事を次の自動配信に任せる（Defer）。
-        check_delivery_time(pushed=True)
-        personal = runs(WORKFLOW)
-        if not any(r.get('status') in ACTIVE for r in personal + runs(COLLECT_WORKFLOW)):
-            break
-    before = {r['id'] for r in personal}
+    reason = delivery_blocker()
+    if reason:
+        raise Defer(reason)
     old_sha, _ = pages_head()
-    since = now()
     result = gh('workflow', 'run', WORKFLOW, '--repo', VAULT_REPO, '--ref', 'master')
     if result.returncode != 0:
         raise Stop('配信を動かせませんでした:\n' + (result.stderr or result.stdout).strip())
     state['stage'] = 'delivering'
     say('    配信（パーソナルピック）を動かしました。2〜4分かかります')
-    mine = dispatched_run(result.stdout, state['me']) or find_my_run(before, since, state['me'])
+    mine = dispatched_run(result.stdout, state['me'])
+    if mine is None:
+        # ほかの実行を候補として拾わない（取り違えるため）。実行は見張らず、本番のページだけで確かめる。
+        state['blind'] = True
+        say('    gh が実行の URL を返さなかったので、実行は見張らずに、本番のページだけで確かめます')
+        return
     state['run'] = mine.get('html_url')
     say(f'    実行: {state["run"]}')
     waited = 0
@@ -856,7 +802,11 @@ def check_asset(root, path, blob, stamp):
 
 def step_verify(root, plan, state):
     head(7, '本番の確認')
-    state['stage'] = 'verifying'
+    blind = state.get('blind')
+    state['stage'] = 'verifying_blind' if blind else 'verifying'
+    limit, interval = (WAIT_PAGE_BLIND, POLL_BLIND) if blind else (WAIT_PAGE, POLL)
+    if blind:
+        say(f'    配信が終わるのを、本番のページで待ちます（{interval} 秒ごと・最大 {limit // 60} 分）')
     waited = 0
     while True:
         stamp = int(now().timestamp())
@@ -865,20 +815,20 @@ def step_verify(root, plan, state):
         failed = [(url, why) for url, why in results if why]
         if not failed:
             break
-        if waited >= WAIT_PAGE:
+        if waited >= limit:
             note = ''
             if remote_main(root) not in (plan['candidate'], None):
                 note = '\n（GitHub の main は、送った後さらにほかの変更で進んでいます。本番がその変更を含むと、同じにはなりません）'
             raise Stop('本番の反映を確かめられませんでした:\n    ' + '\n    '.join(f'{url}: {why}' for url, why in failed) + note)
-        sleep(POLL)
-        waited += POLL
+        sleep(interval)
+        waited += interval
     for slug in plan['pages']:
         say(f'    OK {page_url(slug)}（3 で作った HTML と同じ）')
     for path, _ in plan['images']:
         say(f'    OK {SITE}/{path}（送った画像と同じ）')
     state['stage'] = 'done'
     say()
-    say('本番に出ました。')
+    say('本番には出しました。')
     for post in plan['posts']:
         say(f'    {SITE}/articles/{post["slug"]}')
     if state.get('local_note'):
@@ -950,9 +900,12 @@ AFTERMATH = {
     'pushed': ('まだ前のままです。直した記事は GitHub の main に送ってあります。元には戻していません。',
                '何もしなくても、次の自動配信（毎日 5:00・15:45 ごろ）で本番に出ます。急ぐときは、' + ASK_HELP),
     'delivering': ('配信が途中で止まったので、前のままか、確かめられていません。直した記事は GitHub の main に送ってあります。',
-                   'もう一度押しても「直した記事が見つかりません」になります。' + ASK_HELP),
+                   'もう一度押さずに、実行の URL と一緒に、' + ASK_HELP),
     'verifying': ('配信は終わりましたが、直した記事が本番のページに出たかを確かめられませんでした。',
                   '数分たってから記事の URL を開いて、直した所が変わっているかを見てください。変わっていなければ、' + ASK_HELP),
+    'verifying_blind': ('配信は動かしましたが、gh が実行の URL を返さなかったので実行は見張らず、本番のページだけを'
+                        f'{WAIT_PAGE_BLIND // 60} 分見ました。直した記事は、まだ本番のページに出ていません。',
+                        '配信がまだ途中か失敗しています。しばらくたってから記事の URL を開いて、変わっていなければ、' + ASK_HELP),
 }
 
 
