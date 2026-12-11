@@ -30,12 +30,15 @@ AI Navigator は、AI と業務効率化のニュースを毎日2回自動で集
 
 ### 1-1. 仕組み（KURO が知っておくこと）
 
-- 原稿は `posts/<名前>.md` です。名前が `_` で始まるファイルは記事になりません。
+- 原稿の置き場は2つです。公開する原稿は `posts/本番/<名前>.md`、まだ出さない原稿は `posts/準備中/<名前>.md` です（2026-12-12 に分けた）。名前が `_` で始まるファイルと `posts/_drafts/` は記事になりません。`posts/` 直下に置いた原稿は本番に出ず、警告が出ます。
+- 準備中の原稿は git で追跡しません（公開するまで GitHub に出さない）。公開するときに `posts/本番/` へ移して commit します。
 - `build_articles.py` が原稿から HTML を作ります。出力先は `articles/` です（git では追跡しない生成物）。
-- 引数なしで動かすと、下書きも含めて作ります。`sitemap.xml` と `llms.txt` には触りません。
-- `--publish` を付けると、公開日（`published:`）が今日（日本時間）以前の記事だけを作ります。あわせて `sitemap.xml` と `llms.txt` に記事を書き足します。
+- 引数なしで動かすと、`本番/` と `準備中/` の両方を、下書きも含めて作ります。`sitemap.xml` と `llms.txt` には触りません。
+- `--publish` を付けると、`posts/本番/` の中で公開日（`published:`）が今日（日本時間）以前の記事だけを作ります。`posts/準備中/` の原稿は日付に関係なく作りません。あわせて `sitemap.xml` と `llms.txt` に記事を書き足します。
+- 次の原稿があると「警告:」を出します（止めません）: 準備中にあるのに `published:` が今日以前／本番にあるのに `published:` が空か未来。
+- 同じ slug の原稿が2つあると、エラーで止まります（フォルダが違っても）。`--publish` で `posts/本番/` が無いときもエラーで止まります（0本で成功して本番の記事を消さないため。配信は前回の記事ページを使います）。
 - **`--publish` は配信の自動処理（④）が本番で動かします。手元では打ちません。** 手元で打つと、git で追跡している `llms.txt` が書き換わります。
-- 本番に出るのは、`published:` が今日以前の記事だけです。未来の日付なら、その日の配信まで出ません。
+- 本番に出るのは、`posts/本番/` にあって `published:` が今日以前の記事だけです。未来の日付なら、その日の配信まで出ません。
 - 写真は `assets/` に `.webp` で置きます。本文からは `/assets/<名前>.webp` で参照します。**配信は `assets/*.webp` しかコピーしません。** `.png` や `.jpg` は本番に出ません。
 - 友也は `記事プレビュー.bat` で自分で原稿を直して確かめます（中身は `preview_articles.py`。下書きモードで作り直し、`http://127.0.0.1:8080/articles/` を開く）。
 
@@ -46,22 +49,25 @@ AI Navigator は、AI と業務効率化のニュースを毎日2回自動で集
 1. 原稿の頭の設定を確かめる。`slug`・`title`・`checked`・`published` が入っているか。`published` が今日以前か。
    ```powershell
    cd C:\Users\suzuki.tomoya\Documents\Obsidian保管庫\ai-navigator
-   Select-String -Path posts\<名前>.md -Encoding UTF8 -Pattern '^(slug|title|published|checked):'
+   Select-String -Path posts\準備中\<名前>.md -Encoding UTF8 -Pattern '^(slug|title|published|checked):'
    ```
 2. 本文が参照する写真が `assets/` に `.webp` であるか確かめる。
    ```powershell
-   Select-String -Path posts\<名前>.md -Encoding UTF8 -Pattern '/assets/'
+   Select-String -Path posts\準備中\<名前>.md -Encoding UTF8 -Pattern '/assets/'
    ```
-3. 手元で作れるか確かめる（下書きモード。`articles/` だけが変わる）。エラーが出たら、出た行を友也に伝えて止まる。
+3. 手元で作れるか確かめる（下書きモード。`articles/` だけが変わる。準備中の原稿も作られる）。エラーが出たら、出た行を友也に伝えて止まる。
    ```powershell
    python build_articles.py
    ```
 4. 友也に「この内容で本番に出してよいか」を聞き、**「OK」をもらう。**
-5. 原稿と写真だけを commit して push する。今いるブランチが `main` であることを先に確かめる。
+5. 原稿を `posts/準備中/` から `posts/本番/` へ移し、原稿と写真だけを commit して push する。今いるブランチが `main` であることを先に確かめる。
+   準備中の原稿は git で追跡していないので `Move-Item` で移す（追跡されている原稿なら `git mv posts\準備中\<名前>.md posts\本番\<名前>.md`）。
    ```powershell
    git branch --show-current   # main と出ること
+   Move-Item posts\準備中\<名前>.md posts\本番\<名前>.md
+   python build_articles.py    # その原稿について「警告:」が出ないこと
    git status --short
-   git add posts\<名前>.md assets\<写真>.webp
+   git add posts\本番\<名前>.md assets\<写真>.webp
    git commit -m "feat: 記事「<タイトル>」を公開"
    git push origin HEAD:main
    ```
@@ -137,7 +143,7 @@ agent-browser --session kuro click '@eNN'
 | `app.js` / `style.css` | 全ページ共通の動きと見た目 |
 | `parse_news.py` | 保管庫の `自動ニュース配信/*_テックニュース.md` から `articles.json` を作る。TOP などの数字も書き換える |
 | `daily/morning_edition.py` | 朝刊（`/daily/`）を作る |
-| `build_articles.py` / `posts/` | 記事（`/articles/`）を作る |
+| `build_articles.py` / `posts/本番/`・`posts/準備中/` | 記事（`/articles/`）を作る。本番に出るのは `posts/本番/` の原稿だけ |
 | `_headers` / `_redirects` / `llms.txt` / `robots.txt` / `sitemap.xml` | Cloudflare の設定と、検索エンジン・AI 向けの案内 |
 
 `articles.json`・`articles/`・`sitemap.xml`・`robots.txt` は自動生成物です。git では追跡しません（`.gitignore`）。
