@@ -5,6 +5,7 @@ import argparse
 import html
 import json
 import re
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
 BASE = 'https://ai-navigator.dev'
@@ -73,9 +74,22 @@ def is_draft(meta, today=None):
     return not meta.get('published') or date.fromisoformat(meta['published']) > today
 
 
+SITE_HOSTS = {'ai-navigator.dev', 'www.ai-navigator.dev'}
+# 読み上げ用の言葉。見た目の ↗ は CSS（.ext-link::after）で付ける。
+EXT_LABEL = '<span class="vh">（新しいタブで開く）</span>'
+
+
+# 本文のリンク。サイトの外（ai-navigator.dev 以外）は新しいタブで開き、後ろに ↗ を付ける。サイト内は今までどおり同じタブ。
+def link(m):
+    host = urlsplit(html.unescape(m[2])).hostname or ''
+    if host.lower() in SITE_HOSTS:
+        return '<a href="'+m[2]+'">'+m[1]+'</a>'
+    return '<a class="ext-link" href="'+m[2]+'" target="_blank" rel="noopener">'+m[1]+EXT_LABEL+'</a>'
+
+
 def inline(text):
     text = html.escape(text)
-    text = re.sub(r'\[([^\]]+)\]\((https?://[^ )]+)\)', r'<a href="\2">\1</a>', text)
+    text = re.sub(r'\[([^\]]+)\]\((https?://[^ )]+)\)', link, text)
     text = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', text)
     return re.sub(r'`([^`]+)`', inline_code, text)
 
@@ -125,7 +139,7 @@ def markdown(body, headings=None):
                 section += 1
                 ident = f'sec-{section}'
                 if headings is not None:
-                    headings.append((ident, re.sub(r'</?a\b[^>]*>', '', title)))
+                    headings.append((ident, re.sub(r'<span class="vh">.*?</span>|</?a\b[^>]*>', '', title)))
                 out.append(f'<h2 id="{ident}">{title}</h2>')
             else:
                 out.append(f'<h3>{title}</h3>')
@@ -203,6 +217,56 @@ CSS = '''
 .article-card.with-thumb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; align-items:start; }
 .article-card-body { display:block; min-width:0; }
 @media (max-width: 768px) { .article-card.with-thumb { grid-template-columns:minmax(0,1fr); gap:12px; } }
+/* 本文の画像を押すと大きく開く（ZOOM_SCRIPT が付ける。script が無ければ今までどおりの画像のまま）。 */
+.zoom-trigger { display:block; position:relative; max-width:100%; padding:0; margin:0; border:0; background:none; color:inherit; font:inherit; cursor:zoom-in; }
+.zoom-trigger img { display:block; max-width:100%; height:auto; transition:box-shadow .15s ease; }
+.zoom-trigger:focus-visible { outline:3px solid var(--brand-red); outline-offset:3px; }
+.zoom-hint { position:absolute; right:8px; bottom:8px; display:inline-flex; align-items:center; gap:4px; padding:3px 9px 3px 7px; border-radius:999px; background:rgba(37,35,31,.72); color:#fff; font-size:12px; font-weight:700; line-height:1.4; pointer-events:none; transition:background .15s ease; }
+.zoom-hint svg { width:14px; height:14px; flex:none; }
+@media (hover:hover) { .zoom-trigger:hover img { box-shadow:0 0 0 2px var(--brand-red), 0 6px 18px rgba(37,35,31,.22); } .zoom-trigger:hover .zoom-hint { background:var(--brand-red); } }
+.zoom-dialog { width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:hidden; }
+.zoom-dialog::backdrop { background:rgba(15,14,12,.92); }
+.zoom-dialog[open] { display:flex; }
+.zoom-stage { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; margin:0; padding:max(56px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); cursor:zoom-out; }
+.zoom-stage img { display:block; flex:0 1 auto; min-height:0; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
+.zoom-stage figcaption { flex:none; max-width:min(100%, 900px); max-height:22vh; overflow-y:auto; color:#eee8da; font-size:13px; line-height:1.6; text-align:left; }
+.zoom-close { position:fixed; top:max(8px, env(safe-area-inset-top)); right:max(8px, env(safe-area-inset-right)); width:44px; height:44px; display:grid; place-items:center; padding:0; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(37,35,31,.7); color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+.zoom-close:hover { background:var(--brand-red); border-color:var(--brand-red); }
+.zoom-close:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+/* サイトの外へのリンク（link() が付ける）。↗ は見た目だけ。読み上げは .vh の「新しいタブで開く」。 */
+.vh { position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.ext-link::after { content:"↗"; content:"↗" / ""; display:inline-block; margin-left:.12em; font-size:.82em; line-height:1; vertical-align:.12em; text-decoration:none; }
+/* PC の広い画面だけ、本文（760px・中央のまま）の左に追従する目次、右に関連記事を置く。狭い画面は今までどおり（目次は本文の上）。
+   レールは #article-main の外側に絶対配置し、中身を sticky にする。本文の幅・位置は変えない。 */
+.toc-rail, .related-rail { display:none; }
+@media (min-width: 1280px) {
+  #article-main { position:relative; }
+  #article-main.has-toc-rail .article-toc { display:none; }
+  #article-main.has-toc-rail .toc-rail, .related-rail { display:block; }
+  .toc-rail, .related-rail { position:absolute; top:30px; bottom:100px; width:212px; line-height:1.55; }
+  .toc-rail { right:calc(100% + 4px); }
+  .related-rail { left:calc(100% + 4px); }
+}
+@media (min-width: 1440px) {
+  .toc-rail, .related-rail { width:240px; }
+  .toc-rail { right:calc(100% + 16px); }
+  .related-rail { left:calc(100% + 16px); }
+}
+.rail-inner { position:sticky; top:calc(var(--header-h) + 20px); max-height:calc(100vh - var(--header-h) - 40px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:2px 4px 8px 0; }
+#article-main .rail-title { margin:0 0 10px; color:var(--ink-muted); font-size:12px; font-weight:700; letter-spacing:.08em; line-height:1.4; }
+#article-main .toc-rail ol, #article-main .related-rail ul { margin:0; padding:0; }
+#article-main .toc-rail ol { border-left:1px solid var(--rule); }
+#article-main .toc-rail li, #article-main .related-rail li { list-style:none; margin:0; }
+.toc-rail a { display:block; margin-left:-1px; padding:6px 8px 6px 12px; border-left:2px solid transparent; color:var(--ink-muted); font-size:13px; line-height:1.55; text-decoration:none; transition:color .15s ease, background .15s ease; }
+.toc-rail a:hover { color:var(--ink); background:rgba(37,35,31,.04); }
+.toc-rail a.active { color:var(--brand-red); border-left-color:var(--brand-red); background:rgba(255,51,95,.06); font-weight:700; }
+.toc-rail a:focus-visible, .related-item:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+#article-main .related-rail li + li { margin-top:16px; padding-top:16px; border-top:1px solid var(--rule); }
+.related-item { display:block; color:var(--ink); font-size:13px; font-weight:700; line-height:1.55; text-decoration:none; }
+.related-item .article-thumb { margin-bottom:8px; }
+.related-item:hover .related-title { color:var(--brand-red); }
+/* 縦の短い画面（ノートPC など）では、関連記事3本がサムネ付きだと入りきらないので、題だけにする。 */
+@media (max-height: 759px) { .related-item .article-thumb { display:none; } }
 '''
 
 
@@ -215,6 +279,87 @@ var text=btn.closest(".code-block").querySelector("code").textContent.replace(/\
 var p=(navigator.clipboard&&window.isSecureContext)?navigator.clipboard.writeText(text).catch(function(){return fallback(text);}):fallback(text);
 p.then(function(){show(btn,"コピーしました",true);},function(){show(btn,"コピーできません",false);});});});
 })();</script>'''
+
+
+# 本文の画像（figure.article-image）を押すと、暗い背景の上に原寸まで大きく開く。動く webp は同じ src の <img> なので開いたまま動く。
+# 閉じ方: 背景・画像・× ボタン・Esc。<dialog> の showModal でフォーカスを閉じ込め、閉じたら元のボタンへ戻す。開いている間は後ろをスクロールさせない。
+ZOOM_SCRIPT = '''<script>(function(){
+var imgs=document.querySelectorAll(".article-body figure.article-image > img");
+if(!imgs.length||typeof HTMLDialogElement!=="function")return;
+var icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
+var dlg=document.createElement("dialog");dlg.className="zoom-dialog";dlg.setAttribute("aria-label","画像の拡大表示");
+dlg.innerHTML='<button type="button" class="zoom-close" aria-label="閉じる">×</button><figure class="zoom-stage"><img alt=""><figcaption></figcaption></figure>';
+document.body.appendChild(dlg);
+var big=dlg.querySelector("img"),cap=dlg.querySelector("figcaption"),closeBtn=dlg.querySelector(".zoom-close"),opener=null,saved=null;
+function lock(){if(saved)return;var w=window.innerWidth-document.documentElement.clientWidth;saved=[document.documentElement.style.overflow,document.body.style.overflow,document.body.style.paddingRight];document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";if(w>0)document.body.style.paddingRight=w+"px";}
+function unlock(){if(!saved)return;document.documentElement.style.overflow=saved[0];document.body.style.overflow=saved[1];document.body.style.paddingRight=saved[2];saved=null;}
+function open(img,btn){opener=btn;big.src=img.currentSrc||img.src;big.alt=img.alt;cap.textContent=img.alt;cap.hidden=!img.alt;lock();dlg.showModal();closeBtn.focus();}
+dlg.addEventListener("click",function(){dlg.close();});
+dlg.addEventListener("close",function(){if(dlg.open)return;unlock();big.removeAttribute("src");if(opener)opener.focus();opener=null;});
+imgs.forEach(function(img){
+var btn=document.createElement("button");btn.type="button";btn.className="zoom-trigger";btn.setAttribute("aria-haspopup","dialog");
+btn.setAttribute("aria-label","画像を拡大して見る"+(img.alt?"："+img.alt:""));
+img.parentNode.insertBefore(btn,img);btn.appendChild(img);
+var hint=document.createElement("span");hint.className="zoom-hint";hint.setAttribute("aria-hidden","true");hint.innerHTML=icon+"拡大";btn.appendChild(hint);
+btn.addEventListener("click",function(){open(img,btn);});});
+})();</script>'''
+
+
+# 左の目次（.toc-rail）で、今読んでいる見出しを光らせる（目次の項目は TOC_RAIL_SETUP が上の目次から写したもの）。
+# 光らせ方: ヘッダーの下から少し下りた線を越えた最後の ## が「今」。
+# ページの一番下まで来たら、画面に入っている一番下の見出しを光らせる（最後の短い節が線まで上がらないため）。
+# 目次を押した時は、押した見出しを光らせたまま、次にホイール・タッチ・キーで動かすか、その見出しが画面の外に出るまで保つ。目次が画面より長い時は、光る行が目次の中で見える位置まで目次だけをスクロールする。
+# 左の目次の中身は、上の目次（article-toc）の項目をその場で写して作る（HTML に同じリンクを2回書かない）。
+# 本文より前で動くので、広い画面でも上の目次が一瞬出てから消えることはない。script が動かない時は上の目次が今までどおり出る
+# （#article-main.has-toc-rail の時だけ上の目次を隠し、左の目次を出す）。
+TOC_RAIL_SETUP = ('<script>(function(){var nav=document.currentScript.previousElementSibling,src=document.querySelector(".article-toc ol");'
+                  'if(!src)return;nav.querySelector(".rail-inner").appendChild(src.cloneNode(true));nav.parentNode.classList.add("has-toc-rail");})();</script>')
+
+
+SIDE_SCRIPT = '''<script>(function(){
+var nav=document.querySelector(".toc-rail");if(!nav)return;
+var box=nav.querySelector(".rail-inner"),links=[].slice.call(nav.querySelectorAll('a[href^="#"]'));if(!links.length)return;
+var heads=links.map(function(a){return document.getElementById(a.getAttribute("href").slice(1));});
+var cur=-2,pinned=-1,queued=false;
+function line(){var h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h"))||58;return h+Math.min(140,window.innerHeight*0.3);}
+function mark(i){if(i===cur)return;cur=i;
+links.forEach(function(a,j){if(j===i){a.classList.add("active");a.setAttribute("aria-current","location");}else{a.classList.remove("active");a.removeAttribute("aria-current");}});
+if(box.scrollHeight<=box.clientHeight)return;if(i<0){box.scrollTop=0;return;}
+var a=links[i],t=a.offsetTop,b=t+a.offsetHeight;
+if(t<box.scrollTop+40)box.scrollTop=t-40;else if(b>box.scrollTop+box.clientHeight-16)box.scrollTop=b-box.clientHeight+16;}
+function update(){queued=false;if(!nav.offsetWidth)return;
+if(pinned>=0){var r=heads[pinned]?heads[pinned].getBoundingClientRect():null;if(r&&r.top>=0&&r.top<window.innerHeight){mark(pinned);return;}pinned=-1;}
+var y=line(),i=-1,k;for(k=0;k<heads.length;k++){if(heads[k]&&heads[k].getBoundingClientRect().top<=y)i=k;else break;}
+var doc=document.documentElement;
+if(i<heads.length-1&&window.innerHeight+window.pageYOffset>=doc.scrollHeight-4){for(k=heads.length-1;k>i;k--){if(heads[k]&&heads[k].getBoundingClientRect().top<window.innerHeight){i=k;break;}}}
+mark(i);}
+function queue(){if(!queued){queued=true;requestAnimationFrame(update);}}
+links.forEach(function(a,i){a.addEventListener("click",function(){pinned=i;cur=-2;mark(i);});});
+["wheel","touchstart","keydown"].forEach(function(t){window.addEventListener(t,function(){pinned=-1;},{passive:true});});
+window.addEventListener("scroll",queue,{passive:true});window.addEventListener("resize",queue);queue();
+})();</script>'''
+
+
+# 右の関連記事。①この記事の本文がリンクしている記事（出てくる順）②この記事にリンクしている記事（新しい順）③残りを新しい順、で limit 本。
+# 下書き（published が空・未来日）は入れない（手元の下書きモードでも、本番と同じ並びに見えるように）。--publish の時は posts に下書きがそもそも無い。
+ARTICLE_LINK = re.compile(r'https://(?:www\.)?ai-navigator\.dev/articles/([a-z0-9]+(?:-[a-z0-9]+)*)')
+
+
+def related_posts(meta, body, posts, today, limit=3):
+    ordered = newest_first(posts)
+    pool = {m['slug']: m for m, _ in ordered if m['slug'] != meta['slug'] and not is_draft(m, today)}
+    picked = []
+    def add(slug):
+        if slug in pool and slug not in picked and len(picked) < limit:
+            picked.append(slug)
+    for slug in ARTICLE_LINK.findall(body):
+        add(slug)
+    for m, other in ordered:
+        if meta['slug'] in ARTICLE_LINK.findall(other):
+            add(m['slug'])
+    for slug in pool:
+        add(slug)
+    return [pool[slug] for slug in picked]
 
 
 def shell(title, description, url, content, structured=None, is_article=False, draft=False, image=None):
@@ -239,7 +384,7 @@ def shell(title, description, url, content, structured=None, is_article=False, d
 </body></html>'''
 
 
-def render_article(meta, body, draft=False):
+def render_article(meta, body, draft=False, related=None):
     e = html.escape; url = BASE+'/articles/'+meta['slug']; org = {'@type':'Organization','name':'AI Navigator'}
     article = {'@context':'https://schema.org','@type':'Article','headline':meta['title'],'description':meta['description'],'dateModified':meta['checked'],'author':org,'publisher':org,'mainEntityOfPage':url}
     if meta.get('published'): article['datePublished'] = meta['published']
@@ -258,9 +403,20 @@ def render_article(meta, body, draft=False):
            'function update(){toc.open=!mobile.matches;} update();'
            'if(mobile.addEventListener) mobile.addEventListener("change",update);'
            'else if(mobile.addListener) mobile.addListener(update);})();</script>') if headings else ''
-    content = f'''<nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › {e(meta['title'])}</nav><div class="eyebrow">{'【PR】 ' if meta.get('pr') == 'true' else ''}{e(meta['eyebrow'])}</div><h1>{e(meta['title'])}</h1><div class="article-meta">確認日 {e(meta['checked'])} ・ {published} ・ AI Navigator</div>{hero}<aside class="answer"><span class="answer-label">先に結論</span>{e(meta['answer'])}</aside>{toc}<article class="article-body">{body_html}</article><section class="sources"><h2>出典</h2><ul>{sources}</ul></section>'''
+    # 広い画面だけ出す左右のレール（CSS の .toc-rail / .related-rail）。狭い画面では上の目次（article-toc）がそのまま出る。
+    toc_rail = ('<nav class="toc-rail" aria-label="目次"><div class="rail-inner"><p class="rail-title">目次</p></div></nav>'+TOC_RAIL_SETUP) if headings else ''
+    related_rail = ('<aside class="related-rail" aria-label="関連記事"><div class="rail-inner"><p class="rail-title">関連記事</p><ul>'+
+                    ''.join('<li><a class="related-item" href="/articles/'+e(m['slug'], quote=True)+'">'+
+                            ('<img class="article-thumb" src="'+e(m['image'], quote=True)+'" alt="" width="1200" height="630" loading="lazy" decoding="async">' if m.get('image') else '')+
+                            '<span class="related-title">'+e(m['title'])+'</span></a></li>' for m in related)+
+                    '</ul></div></aside>') if related else ''
+    content = f'''<nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › {e(meta['title'])}</nav><div class="eyebrow">{'【PR】 ' if meta.get('pr') == 'true' else ''}{e(meta['eyebrow'])}</div><h1>{e(meta['title'])}</h1><div class="article-meta">確認日 {e(meta['checked'])} ・ {published} ・ AI Navigator</div>{hero}<aside class="answer"><span class="answer-label">先に結論</span>{e(meta['answer'])}</aside>{toc}{toc_rail}<article class="article-body">{body_html}</article><section class="sources"><h2>出典</h2><ul>{sources}</ul></section>{related_rail}'''
+    if toc_rail:
+        content += SIDE_SCRIPT
     if 'class="code-block"' in body_html:
         content += COPY_SCRIPT
+    if 'class="article-image"' in body_html:
+        content += ZOOM_SCRIPT
     if draft:
         content = '<div class="draft-banner">下書き（公開前）・このページは本番に出ません</div>' + content
     return shell(meta['title'],meta['description'],url,content,structured,True,draft,meta.get('image'))
@@ -299,7 +455,7 @@ def build(root=ROOT, publish=False, today=None):
             posts.append((meta, body))
     posts = newest_first(posts)
     # Parse and render every article before touching any existing HTML.
-    pages = {m['slug']+'.html': render_article(m, body, is_draft(m, today)) for m,body in posts}
+    pages = {m['slug']+'.html': render_article(m, body, is_draft(m, today), related_posts(m, body, posts, today)) for m,body in posts}
     cards = ''.join(article_card(m, today) for m,_ in posts)
     pages['index.html'] = shell('AIと仕事の道具ガイド','実際に仕事で使って分かった、AIと仕事の道具の使い方・困った時の直し方',BASE+'/articles/','<nav class="crumb"><a href="/">TOP</a> › 記事</nav><h1>AIと仕事の道具ガイド</h1>'+cards+article_index_data(posts, today))
     if publish:
