@@ -1003,6 +1003,27 @@ def test_commit_failure_leaves_nothing_behind(env, capsys, monkeypatch):
     assert status(env) == ['?? posts/本番/gamma.md']  # 付けた「追加予定」の印も外す
 
 
+def test_commit_failure_keeps_a_line_someone_else_added(env, capsys, monkeypatch):
+    """commit が失敗した時、印を付けた後でほかの人が git add したファイルは、印を外すつもりで消したりしない。"""
+    work = env['work']
+    write_post(work, 'gamma', 'ガンマの記事')
+    write_post(work, 'delta', 'デルタの記事')
+    real = pe.run
+
+    def run(cmd, cwd=None, env=None, text=True):
+        if 'commit' in cmd and '--only' in cmd:
+            sh(work, 'add', 'posts/本番/delta.md')  # 印を付けた後・commit の最中に、ほかの人が add した
+            return subprocess.CompletedProcess(cmd, 1, '', 'error: フックが止めました')
+        return real(cmd, cwd=cwd, env=env, text=text)
+
+    monkeypatch.setattr(pe, 'run', run)
+    code, out = go(env, capsys)
+    assert code == 1 and '手元で commit できませんでした。何も送っていません' in out
+    assert 'ほかの人が git add したようなので、印を外さずに残しました: posts/本番/delta.md' in out
+    assert origin_log(env) == ['init'] and local_log(env) == ['init']
+    assert sorted(status(env)) == ['?? posts/本番/gamma.md', 'A  posts/本番/delta.md']
+
+
 # --- 次に押した時の取り込み: 普通の merge --ff-only が通る時だけ ---
 
 def snapshot_local(work):

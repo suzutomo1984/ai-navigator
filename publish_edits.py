@@ -625,6 +625,24 @@ def remote_main(root):
     return result.stdout.split()[0]
 
 
+def remove_intent_to_add(root, paths):
+    """自分で付けた「追加予定」の印（git add -N）を外す。外す直前に、index の行がまだ印のまま（status が「 A」）かを確かめ、
+    ほかの人が git add して中身が入った行は消さずに残す。残したパスを返す。"""
+    if not paths:
+        return []
+    ours, kept = [], []
+    listed = git(root, 'status', '--porcelain=v1', '-z', '--untracked-files=no', '--', *paths, check=False).stdout
+    states = {record[3:]: record[:2] for record in listed.split('\0') if len(record) > 3}
+    for path in paths:
+        if states.get(path) == ' A':
+            ours.append(path)
+        elif path in states:
+            kept.append(path)
+    if ours:
+        git(root, 'rm', '--cached', '--quiet', '--', *ours, check=False)
+    return kept
+
+
 def commit_locally(root, plan, state):
     """出すファイルだけを、手元で git commit --only する。作った commit を確かめて、その SHA を返す。
 
@@ -664,9 +682,9 @@ def commit_locally(root, plan, state):
     result = git(root, 'commit', '--only', '--quiet', '-m', plan['message'], '--', *paths, check=False)
     sha = git(root, 'rev-parse', 'HEAD').stdout.strip()
     if sha == plan['base']:
-        if new:
-            git(root, 'rm', '--cached', '--quiet', '--', *new, check=False)  # 付けた印を外す
-        raise Stop('手元で commit できませんでした。何も送っていません:\n' + (result.stderr or result.stdout).strip())
+        kept = remove_intent_to_add(root, new)
+        note = ('\n次のファイルは、ほかの人が git add したようなので、印を外さずに残しました: ' + '、'.join(kept)) if kept else ''
+        raise Stop('手元で commit できませんでした。何も送っていません:\n' + (result.stderr or result.stdout).strip() + note)
     state['stage'] = 'committed'
     state['commit'] = sha
     say(f'    手元で commit しました: {sha[:7]} {plan["message"]}（出すファイルだけ。ほかの変更や stage はそのまま）')
