@@ -493,7 +493,7 @@ def step_check(root, chosen, state):
     sent = dict(post_files, **{p: files[p] for p, _ in images})
     if not sent:
         return None
-    # 送る commit（原稿＋使われている画像）で、もう一度、本番と同じ作り方で記事を作る。7 ではこの HTML と本番を比べる。
+    # 見本の commit（原稿＋使われている画像。5 で送る commit と同じ tree）で、もう一度、本番と同じ作り方で記事を作る。7 ではこの HTML と本番を比べる。
     builder = load_builder(work / 'first')
     today = now().astimezone(JST).date()
     posts, problems = [], []
