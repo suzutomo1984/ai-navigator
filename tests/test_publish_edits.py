@@ -201,12 +201,13 @@ class FakeGH:
         self.update_pages = True  # gh-pages を書き換えるか
         self.rebuild = True       # 書き換えた時に、記事を作り直すか（False = 前回の記事に戻された回）
         self.extra_on_dispatch = []
+        self.print_url = True     # gh 2.99 は、出力を読む時は作った実行の URL を1行出す（GitHub が返した時だけ）
         self.on_list = None
         self.dispatched = 0
         self.next_id = 200
         old = utc(env['state']['now'] - timedelta(hours=1))
         self.runs = {'personal-pick.yml': [{'id': 100, 'status': 'completed', 'conclusion': 'success', 'event': 'workflow_run',
-                                            'created_at': old, 'html_url': 'https://example/run/100',
+                                            'created_at': old, 'html_url': 'https://github.com/suzutomo-organization/my-vault/actions/runs/100',
                                             'triggering_actor': {'login': 'tomoya'}}],
                      'auto-news.yml': []}
         self.sha, self.date = 'old', old
@@ -248,18 +249,19 @@ class FakeGH:
         self.dispatched += 1
         moment = self.env['state']['now']
         run = {'id': self.next_id, 'status': 'completed', 'conclusion': self.conclusion, 'event': 'workflow_dispatch',
-               'created_at': utc(moment), 'html_url': f'https://example/run/{self.next_id}',
+               'created_at': utc(moment), 'html_url': f'https://github.com/suzutomo-organization/my-vault/actions/runs/{self.next_id}',
                'triggering_actor': {'login': 'tomoya'}}
         self.next_id += 1
         self.runs['personal-pick.yml'].insert(0, run)
         for extra in self.extra_on_dispatch:
-            self.runs['personal-pick.yml'].insert(0, dict(run, id=self.next_id, html_url=f'https://example/run/{self.next_id}', **extra))
+            self.runs['personal-pick.yml'].insert(0, dict(run, id=self.next_id, html_url=f'https://github.com/suzutomo-organization/my-vault/actions/runs/{self.next_id}', **extra))
             self.next_id += 1
         if self.update_pages and self.conclusion == 'success':
             self.sha, self.date = f'new{self.dispatched}', utc(moment + timedelta(minutes=3))
             if self.rebuild:
                 self.env['site'].update(deploy(self.env['bare'], self.env['tmp'] / f'deploy{self.dispatched}'))
-        return ok()
+        url = run['html_url'] if self.print_url is True else (self.print_url or '')
+        return ok(url + '\n' if url else '')
 
 
 @pytest.fixture
@@ -491,7 +493,7 @@ def test_local_main_moved_during_confirm_is_left_alone(env, capsys):
     code, out = go(env, capsys)
     assert code == 0, out
     assert origin_log(env) == ['fix: 記事の手直し（beta）', 'init'] and origin_changed(env) == ['posts/本番/beta.md']
-    assert '手元の main は、確かめている間に動いていた' in out
+    assert '手元に別の記録（commit）ができていたため' in out
     assert sh(work, 'log', '--format=%s', 'main').splitlines() == ['wip', 'init']
     assert status(env) == [' M posts/本番/beta.md'] and sh(work, 'diff', '--cached', '--name-only') == ''
 
@@ -553,26 +555,29 @@ def test_waits_for_running_or_queued_delivery(env, capsys, workflow, state):
 
 def test_two_candidate_runs_stop_instead_of_guessing(env, capsys):
     edit_beta(env)
+    env['gh'].print_url = False  # gh が URL を返さない時の探し方
     env['gh'].extra_on_dispatch = [{}]
     code, out = go(env, capsys)
     assert code == 1 and '候補が2つ以上あり' in out
-    assert 'https://example/run/200' in out and 'https://example/run/201' in out
+    assert 'https://github.com/suzutomo-organization/my-vault/actions/runs/200' in out and 'https://github.com/suzutomo-organization/my-vault/actions/runs/201' in out
     assert '本番はいま: 配信が途中で止まったので' in out and 'もう一度押しても' in out
 
 
 def test_other_peoples_and_older_runs_are_not_mistaken(env, capsys):
     edit_beta(env)
+    env['gh'].print_url = False  # gh が URL を返さない時の探し方
     old = utc(env['state']['now'] - timedelta(minutes=30))
     env['gh'].extra_on_dispatch = [{'triggering_actor': {'login': 'someone'}, 'conclusion': 'failure'},
                                    {'event': 'schedule', 'conclusion': 'failure'},
                                    {'created_at': old, 'conclusion': 'failure'}]
     code, out = go(env, capsys)
     assert code == 0, out
-    assert '実行: https://example/run/200' in out
+    assert '実行: https://github.com/suzutomo-organization/my-vault/actions/runs/200' in out
 
 
 def test_own_run_not_found_stops(env, capsys):
     edit_beta(env)
+    env['gh'].print_url = False  # gh が URL を返さない時の探し方
     gh = env['gh']
     gh.extra_on_dispatch = [{'triggering_actor': {'login': 'someone'}}]
     original = gh.dispatch
@@ -591,7 +596,7 @@ def test_run_success_but_pages_not_updated_is_failure(env, capsys):
     edit_beta(env)
     env['gh'].update_pages = False
     code, out = go(env, capsys)
-    assert code == 1 and '本番（gh-pages）が書き換わっていません' in out and 'https://example/run/200' in out
+    assert code == 1 and '本番（gh-pages）が書き換わっていません' in out and 'https://github.com/suzutomo-organization/my-vault/actions/runs/200' in out
     assert '直した記事は GitHub の main に送ってあります' in out
 
 
@@ -638,15 +643,74 @@ def test_morning_edition_missing_stops(env, capsys):
     assert origin_log(env) == ['init'] and env['gh'].dispatched == 0
 
 
-def test_time_check_after_push_says_what_to_do(env, capsys):
+def test_time_check_after_push_leaves_it_to_the_auto_delivery(env, capsys):
     edit_beta(env)
     env['gh'].on_list = lambda: env['state'].update(now=datetime(2026, 12, 13, 0, 5, tzinfo=pe.JST))
     code, out = go(env, capsys)
-    assert code == 1 and '朝刊の配信（5:00）が終わってから' in out
-    assert 'まだ何も送っていません' not in out
-    assert '本番はいま: まだ前のままです。直した記事は GitHub の main に送ってあります' in out
-    assert '次の自動配信（毎日 5:00・15:45 ごろ）で本番に出ます' in out
+    assert code == 0, out
+    assert '配信は動かさずに終わります' in out and '今は 00:05（日本時間）です' in out
+    assert 'push は済んでいます' in out and '次の自動配信（5:00 か 15:45）で本番に出ます' in out
+    assert 'まだ何も送っていません' not in out and '[7] 本番の確認' not in out
     assert env['gh'].dispatched == 0 and origin_log(env)[0] == 'fix: 記事の手直し（beta）'
+
+
+@pytest.mark.parametrize('hour,minute,stops', [(23, 49, False), (23, 50, True), (23, 59, True), (5, 59, True), (6, 0, False)])
+def test_window_before_sending(env, capsys, hour, minute, stops):
+    edit_beta(env)
+    env['state']['now'] = datetime(2026, 12, 12, hour, minute, tzinfo=pe.JST)
+    code, out = go(env, capsys)
+    if stops:
+        assert code == 1 and '23:50〜6:00 は配信を動かしません' in out and 'まだ何も送っていません' in out
+        assert origin_log(env) == ['init'] and env['state']['asked'] == 0
+    else:
+        assert code == 0 and env['gh'].dispatched == 1, out
+
+
+def test_time_crossing_23_50_while_waiting_is_rechecked_just_before_dispatch(env, capsys):
+    edit_beta(env)
+    env['state']['now'] = datetime(2026, 12, 12, 23, 40, tzinfo=pe.JST)
+    gh = env['gh']
+    gh.busy = [('personal-pick.yml', 'in_progress')] * 3
+    calls = {'n': 0}
+
+    def tick():
+        calls['n'] += 1
+        if calls['n'] == 3:  # 待っている間に 23:51 になる
+            env['state']['now'] = datetime(2026, 12, 12, 23, 51, tzinfo=pe.JST)
+
+    gh.on_list = tick
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert '終わるまで待ちます' in out and '今は 23:51（日本時間）です' in out and 'push は済んでいます' in out
+    assert gh.dispatched == 0
+
+
+def test_busy_again_after_the_time_check_waits_and_checks_again(env, capsys, monkeypatch):
+    edit_beta(env)
+    gh = env['gh']
+    checks = []
+    original = pe.check_delivery_time
+
+    def counting(pushed=False):
+        checks.append(pushed)
+        if pushed and len([c for c in checks if c]) == 1:
+            gh.busy = [('auto-news.yml', 'queued')]  # 時刻を確かめた直後に、自動配信が待ちに入る
+        return original(pushed)
+
+    monkeypatch.setattr(pe, 'check_delivery_time', counting)
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert checks.count(True) == 2 and gh.dispatched == 1
+
+
+def test_morning_missing_after_push_leaves_it_to_the_auto_delivery(env, capsys):
+    edit_beta(env)
+    gh = env['gh']
+    gh.on_list = lambda: setattr(gh, 'morning', False)
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert '今日（2026-12-12）の朝刊がまだ本番にありません' in out and 'push は済んでいます' in out
+    assert gh.dispatched == 0
 
 
 # --- 5. 本番の確認（ページ全体を、3 で作った HTML と比べる） ---
@@ -802,3 +866,138 @@ def test_local_follow_failure_does_not_stop_delivery(env, capsys, monkeypatch):
     code, out = go(env, capsys)
     assert code == 0, out
     assert '手元の main を送った記録に合わせられませんでした' in out and '本番に出ました' in out
+
+
+# --- 再レビュー: 候補の親を固定する ---
+
+def test_commit_made_locally_after_ready_never_goes_to_production(env, capsys, monkeypatch):
+    work = env['work']
+    edit_beta(env)
+    original = pe.step_collect
+
+    def bot_commits_then_collect(root):
+        # 準備の確認の後で、ボットが手元に未承認の README を commit する
+        (work / 'README.md').write_text('# 未承認の README\n', encoding='utf-8')
+        sh(work, 'commit', '--quiet', '-m', 'bot: 未承認', '--', 'README.md')
+        return original(root)
+
+    monkeypatch.setattr(pe, 'step_collect', bot_commits_then_collect)
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert origin_log(env) == ['fix: 記事の手直し（beta）', 'init'] and origin_changed(env) == ['posts/本番/beta.md']
+    assert sh(env['bare'], 'show', 'main:README.md') == '# 手順書\n'
+    assert sh(work, 'log', '--format=%s', 'main').splitlines() == ['bot: 未承認', 'init']  # 手元には何もしない
+    assert '手元に別の記録（commit）ができていたため' in out.split('本番に出ました')[1]
+
+
+# --- 再レビュー: 共有の index と手元を触らない ---
+
+def test_file_staged_during_confirm_is_not_overwritten_and_next_press_pulls(env, capsys):
+    work = env['work']
+    edit_beta(env)
+    env['state']['on_ask'] = lambda: sh(work, 'add', 'posts/本番/beta.md')
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert 'git add されていたため' in out and '次に 本番に反映.bat を押した時の git pull でそろいます' in out
+    assert sh(work, 'log', '--format=%s', 'main').splitlines() == ['init']
+    assert sh(work, 'diff', '--cached', '--name-only').split() == ['posts/本番/beta.md']  # 誰かの stage はそのまま
+    # add を取り消してから次に押すと、git pull が通って手元がそろう
+    sh(work, 'reset', '--quiet', '--', 'posts/本番/beta.md')
+    env['state']['on_ask'] = None
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert '新しい変更を 1 件取り込みました' in out and '直した記事が見つかりません' in out
+    assert sh(work, 'rev-parse', 'HEAD') == sh(env['bare'], 'rev-parse', 'main') and status(env) == []
+
+
+def test_different_content_staged_during_confirm_is_kept(env, capsys):
+    work = env['work']
+    edit_beta(env, '\n確認した時の文です。\n')
+
+    def stage_other_content():
+        append(work / 'posts/本番/beta.md', '\n別の人が足して add した文です。\n')
+        sh(work, 'add', 'posts/本番/beta.md')
+
+    env['state']['on_ask'] = stage_other_content
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert '別の人が足して add した文です。' not in sh(env['bare'], 'show', 'main:posts/本番/beta.md')
+    assert '別の人が足して add した文です。' in sh(work, 'show', ':posts/本番/beta.md')
+    assert sh(work, 'log', '--format=%s', 'main').splitlines() == ['init']
+
+
+def test_other_file_staged_during_confirm_is_kept_and_main_follows(env, capsys):
+    work = env['work']
+    edit_beta(env)
+
+    def stage_readme():
+        (work / 'README.md').write_text('# 手順書\n誰かが add した\n', encoding='utf-8')
+        sh(work, 'add', 'README.md')
+
+    env['state']['on_ask'] = stage_readme
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert '手元の main も、送った記録に合わせました' in out
+    assert sh(work, 'rev-parse', 'HEAD') == sh(env['bare'], 'rev-parse', 'main')
+    assert status(env) == ['M  README.md']  # README の stage は残り、出した beta.md は差分なし
+
+
+def test_next_press_after_further_edit_does_not_lose_it(env, capsys):
+    work = env['work']
+    edit_beta(env)
+    env['state']['on_ask'] = lambda: sh(work, 'add', 'posts/本番/beta.md')
+    code, out = go(env, capsys)
+    assert code == 0, out
+    sh(work, 'reset', '--quiet', '--', 'posts/本番/beta.md')
+    append(work / 'posts/本番/beta.md', '\nさらに書き足した文です。\n')
+    env['state']['on_ask'] = None
+    code, out = go(env, capsys)
+    # 手元の変更を上書きしないよう取り込みを断り、index は元のまま（何も stage されていない）
+    assert code == 1 and '手元に取り込めませんでした' in out
+    assert sh(work, 'diff', '--cached', '--name-only') == '' and sh(work, 'log', '--format=%s', 'main').splitlines() == ['init']
+    assert 'さらに書き足した文です。' in (work / 'posts/本番/beta.md').read_text(encoding='utf-8')
+
+
+# --- 再レビュー: その他 ---
+
+def test_run_url_returned_by_gh_is_used(env, capsys):
+    edit_beta(env)
+    gh = env['gh']
+    # 自分の物に見える別の実行が並んでいても、gh が返した URL の実行を使う
+    gh.extra_on_dispatch = [{}]
+    code, out = go(env, capsys)
+    assert code == 0, out
+    assert '実行: https://github.com/suzutomo-organization/my-vault/actions/runs/200' in out
+
+
+def test_run_url_that_is_not_mine_stops(env, capsys):
+    edit_beta(env)
+    gh = env['gh']
+    gh.extra_on_dispatch = [{'triggering_actor': {'login': 'someone'}}]
+    gh.print_url = 'https://github.com/suzutomo-organization/my-vault/actions/runs/201'
+    code, out = go(env, capsys)
+    assert code == 1 and '自分が手で動かした物に見えません' in out
+
+
+@pytest.mark.parametrize('broken', ['fetch', 'merge-base'])
+def test_push_error_then_origin_moved_and_cannot_tell_is_unknown(env, capsys, monkeypatch, broken):
+    seed = env['seed']
+    edit_beta(env)
+    real = pe.run
+    pushed = {'done': False}
+
+    def run(cmd, cwd=None, env=None, text=True):
+        if 'push' in cmd and str(seed) not in ' '.join(map(str, cmd)):
+            pushed['done'] = True
+            sh(seed, 'pull', '--quiet', 'origin', 'main')
+            (seed / 'README.md').write_text('# 手順書\n別の変更\n', encoding='utf-8')
+            sh(seed, 'commit', '--quiet', '-am', 'docs: 別の変更'); sh(seed, 'push', '--quiet', 'origin', 'main')
+            return subprocess.CompletedProcess(cmd, 128, '', 'fatal: the remote end hung up unexpectedly')
+        if pushed['done'] and broken in cmd:
+            return subprocess.CompletedProcess(cmd, 128, '', 'fatal: unable to access')
+        return real(cmd, cwd=cwd, env=env, text=text)
+
+    monkeypatch.setattr(pe, 'run', run)
+    code, out = go(env, capsys)
+    assert code == 1 and 'GitHub に送れたかどうか分かりません' in out
+    assert 'もう一度押さずに' in out and env['gh'].dispatched == 0
