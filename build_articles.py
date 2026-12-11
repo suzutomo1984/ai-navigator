@@ -493,6 +493,10 @@ def build(root=ROOT, publish=False, today=None):
             warn(f'posts/{name} は置き場が違います。本番に出ません。posts/{LIVE_DIR}/ か posts/{PREP_DIR}/ へ移します。')
         if not publish or not is_draft(meta, today):
             posts.append((meta, body))
+    if publish and not posts:
+        # 公開する記事が0本なら、成功扱いにしない。articles/ の掃除と sitemap.xml・llms.txt の書き換えの前に止める
+        # （止まれば配信は前回の本番の記事ページと記事の索引を一組で戻す）。
+        raise PostError(f'公開する記事が0本です。posts/{LIVE_DIR}/ に published が今日以前の原稿がありません。')
     posts = newest_first(posts)
     # Parse and render every article before touching any existing HTML.
     pages = {m['slug']+'.html': render_article(m, body, is_draft(m, today), related_posts(m, body, posts, today)) for m,body in posts}

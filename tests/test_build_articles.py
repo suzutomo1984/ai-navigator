@@ -166,8 +166,10 @@ def test_preview_drafts_and_publish_cleanup(tmp_path):
     assert index.count('class="draft-badge"') == len(drafts)
     assert all((tmp_path / name).read_bytes() == value for name, value in before.items())
     (tmp_path / 'articles/stale.html').write_text('old', encoding='utf-8')
+    # 公開が0本だと止まる（下の test_publish_zero_articles_stops）ので、公開日が来た記事を1本足してから掃除を確かめる。
+    (tmp_path / 'posts/本番/live-one.md').write_text(PLAIN_POST.replace('slug: plain-post', 'slug: live-one').replace('published:\n', 'published: 2026-10-30\n'), encoding='utf-8')
     builder.build(tmp_path, publish=True, today=today)
-    assert sorted(p.name for p in (tmp_path / 'articles').glob('*.html')) == ['index.html']
+    assert sorted(p.name for p in (tmp_path / 'articles').glob('*.html')) == ['index.html', 'live-one.html']
     assert 'class="draft-badge"' not in (tmp_path / 'articles/index.html').read_text(encoding='utf-8')
     assert 'https://ai-navigator.dev/articles/future' not in (tmp_path / 'sitemap.xml').read_text(encoding='utf-8')
     assert 'https://ai-navigator.dev/articles/bitwarden-to-1password' not in (tmp_path / 'llms.txt').read_text(encoding='utf-8')
@@ -436,3 +438,26 @@ def test_preview_snapshot_names_include_folder(tmp_path, monkeypatch):
     assert sorted(preview_articles.snapshot()) == ['本番/live.md', '準備中/prep.md']
     (tmp_path / 'posts/準備中/prep.md').rename(tmp_path / 'posts/本番/prep.md')
     assert sorted(preview_articles.snapshot()) == ['本番/live.md', '本番/prep.md']
+
+def test_publish_zero_articles_stops_and_keeps_outputs(tmp_path, monkeypatch):
+    # posts/本番/ はあるが、公開日が来た原稿が0本: 成功扱いにせず止める。前の articles/・sitemap.xml・llms.txt は1字も変えない。
+    today = date(2026, 12, 12)
+    live = staged_post(tmp_path, '本番', 'live', '2026-12-10')
+    build_with_warnings(tmp_path, monkeypatch, publish=True, today=today)
+    before = {p.name: p.read_bytes() for p in (tmp_path / 'articles').glob('*.html')}
+    indexes = {name: (tmp_path / name).read_bytes() for name in ('sitemap.xml', 'llms.txt')}
+    assert sorted(before) == ['index.html', 'live.html']
+    live.write_text(live.read_text(encoding='utf-8').replace('published: 2026-12-10', 'published: 2026-12-13'), encoding='utf-8')
+    staged_post(tmp_path, '本番', 'empty', '')
+    staged_post(tmp_path, '準備中', 'prep-due', '2026-12-01')
+    with pytest.raises(builder.PostError, match='公開する記事が0本です'):
+        build_with_warnings(tmp_path, monkeypatch, publish=True, today=today)
+    assert {p.name: p.read_bytes() for p in (tmp_path / 'articles').glob('*.html')} == before
+    assert {name: (tmp_path / name).read_bytes() for name in ('sitemap.xml', 'llms.txt')} == indexes
+    # 本番/ が空のフォルダだけの時も止まる。下書きモードは止まらない。
+    for path in (tmp_path / 'posts/本番').glob('*.md'):
+        path.unlink()
+    with pytest.raises(builder.PostError, match='公開する記事が0本です'):
+        build_with_warnings(tmp_path, monkeypatch, publish=True, today=today)
+    build_with_warnings(tmp_path, monkeypatch, today=today)
+    assert (tmp_path / 'articles/prep-due.html').exists()

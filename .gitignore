@@ -25,3 +25,6 @@ sitemap.xml
 
 # テストの実行キャッシュ
 tests/__pycache__/
+
+# 公開前の原稿（posts/準備中/）は GitHub に出さない（2026-12-12）。公開するときに posts/本番/ へ移してから git add する。
+posts/準備中/
