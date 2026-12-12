@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">  <!-- 旧ドメイン(ai-news-eev.pages.dev)からの来訪を独自ドメインへ転送する。
+       note記事・過去のSNS投稿に旧URLが残っており、Cloudflare Pagesでは
+       pages.dev を301転送する手段が無いため（2026-08-16に_redirects・
+       Redirect Rulesの両方を実測して不可を確認）、クライアント側で転送する。
+       GA4より前に置き、旧ドメインでの計測発火とチラつきを防ぐ。 -->
+  <script>
+    (function () {
+      if (location.hostname === "ai-news-eev.pages.dev") {
+        location.replace("https://ai-navigator.dev" + location.pathname + location.search + location.hash);
+      }
+    })();
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NNQDZVDZ');</script>
+  <!-- End Google Tag Manager -->
+  <script>
+    // GTM移行後もJS側の gtag(...) 呼び出しを生かすためのスタブ。
+    // 実体は dataLayer.push なので、GTM がそのまま受け取る。
+    // ⚠️ これを消すと app.js の typeof ガードが false になり
+    //    select_content / select_item が静かに停止する（JSエラーは出ない）。
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+  </script>
+
+<title>Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点 | AI Navigator</title><meta name="description" content="Threads（スレッズ）の予約投稿を、無料で使える外部ツールBufferでXと同時に行う方法を画面つきで解説。公式の予約機能との違い、無料プランでできること、チャンネルの接続・投稿枠の設定・日時指定の手順、予約した投稿の確認、文字数や投稿されない時の対処まで、運営者の実例でまとめます。"><meta property="og:title" content="Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点"><meta property="og:description" content="Threads（スレッズ）の予約投稿を、無料で使える外部ツールBufferでXと同時に行う方法を画面つきで解説。公式の予約機能との違い、無料プランでできること、チャンネルの接続・投稿枠の設定・日時指定の手順、予約した投稿の確認、文字数や投稿されない時の対処まで、運営者の実例でまとめます。"><meta property="og:type" content="article"><meta property="og:url" content="https://ai-navigator.dev/articles/threads-scheduled-post"><meta property="og:image" content="https://ai-navigator.dev/assets/threads-scheduled-post-ogp.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点"><meta name="twitter:description" content="Threads（スレッズ）の予約投稿を、無料で使える外部ツールBufferでXと同時に行う方法を画面つきで解説。公式の予約機能との違い、無料プランでできること、チャンネルの接続・投稿枠の設定・日時指定の手順、予約した投稿の確認、文字数や投稿されない時の対処まで、運営者の実例でまとめます。"><meta name="twitter:image" content="https://ai-navigator.dev/assets/threads-scheduled-post-ogp.webp">  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"><link rel="canonical" href="https://ai-navigator.dev/articles/threads-scheduled-post"><script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点", "description": "Threads（スレッズ）の予約投稿を、無料で使える外部ツールBufferでXと同時に行う方法を画面つきで解説。公式の予約機能との違い、無料プランでできること、チャンネルの接続・投稿枠の設定・日時指定の手順、予約した投稿の確認、文字数や投稿されない時の対処まで、運営者の実例でまとめます。", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "tomomo", "url": "https://ai-navigator.dev/about#operator", "worksFor": {"@id": "https://ai-navigator.dev/#organization"}}, "publisher": {"@type": "Organization", "@id": "https://ai-navigator.dev/#organization", "name": "AI Navigator", "url": "https://ai-navigator.dev/", "sameAs": ["https://x.com/AINavigatorJP", "https://www.threads.com/@nori12162"]}, "mainEntityOfPage": "https://ai-navigator.dev/articles/threads-scheduled-post", "datePublished": "2026-12-03", "image": "https://ai-navigator.dev/assets/threads-scheduled-post-ogp.webp"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Threadsで予約投稿はできますか？", "acceptedAnswer": {"@type": "Answer", "text": "可能です。公式の予約機能は2025年1月23日に使えるようになりました。作成画面の「…」から「Schedule」を選び、日時を指定してもう一度「Schedule」を押します。XやInstagramにも同時に出すなら、Bufferのような外部ツールを使います。"}}, {"@type": "Question", "name": "予約した投稿はどこで確認できますか？", "acceptedAnswer": {"@type": "Answer", "text": "公式の予約機能なら下書きフォルダです。Bufferなら左のメニューの「Publish」で、「Queue」のタブを一覧（List）かカレンダー（Calendar）で見ます。"}}, {"@type": "Question", "name": "Threadsの予約投稿は無料で使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "公式の予約機能は作成画面からそのまま使え、料金の案内は公式の発表にありません。Bufferには無料プランがあり、3チャンネルまで、1チャンネルにつき同時に10件まで予約できます（2026年11月30日時点）。"}}, {"@type": "Question", "name": "Bufferで返信や連投（スレッド）も予約できますか？", "acceptedAnswer": {"@type": "Answer", "text": "Threadsの欄の「Start Thread」で連投を作って予約できます。無料プランでは1チャンネルにつき同時に1件までです。公式の予約機能では返信は予約できません。"}}, {"@type": "Question", "name": "Bufferの予約時刻が日本の時刻とずれるのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "チャンネルの「Channel settings」→「Posting Schedule」で、Time Zoneが「Tokyo」になっているかを見てください。設定はチャンネルごとなので、ThreadsとXの両方を確かめます。"}}]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TOP", "item": "https://ai-navigator.dev/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://ai-navigator.dev/articles/"}, {"@type": "ListItem", "position": 3, "name": "Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点", "item": "https://ai-navigator.dev/articles/threads-scheduled-post"}]}]</script><style>
+#article-main { max-width:760px; margin:var(--header-h) auto 0; padding:30px 22px 100px; line-height:1.8; overflow-wrap:anywhere; }
+#article-main h1 { font-family:"Noto Serif JP",serif; font-size:clamp(27px,5vw,40px); line-height:1.4; margin:12px 0; }
+#article-main h2 { font-size:23px; border-bottom:1px solid var(--rule-strong); margin:42px 0 14px; padding-bottom:8px; scroll-margin-top:calc(var(--header-h) + 16px); }
+#article-main h3 { font-size:18px; font-weight:700; margin:28px 0 8px; }
+#article-main p, #article-main ul, #article-main ol { margin:14px 0; line-height:1.8; }
+#article-main ul, #article-main ol { padding-left:1.5em; }
+.crumb,.article-meta { color:var(--ink-muted); font-size:12px; }
+.eyebrow { color:var(--brand-red); font-weight:700; font-size:12px; margin-top:20px; }
+.answer { border-left:3px solid var(--brand-red); background:rgba(255,51,95,.06); padding:16px; margin:24px 0; }
+.answer-label { display:block; color:var(--brand-red); font-size:12px; font-weight:700; }
+.draft-banner { padding:14px 16px; margin-bottom:24px; border:2px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); color:var(--brand-red); font-weight:700; overflow-wrap:anywhere; }
+.draft-badge { display:inline-block; color:var(--brand-red); border:1px solid var(--brand-red); border-radius:var(--radius-sm); padding:1px 7px; font-size:12px; font-weight:700; }
+.article-image { margin:22px 0; } .article-image img { display:block; max-width:100%; height:auto; }
+.article-body ul > li, .sources ul > li { list-style:disc; }
+.article-body ol > li { list-style:decimal; }
+.article-toc { border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); padding:14px 18px; }
+.article-toc summary { cursor:pointer; font-weight:700; }
+.article-toc summary::before { content:'＋'; margin-right:8px; }
+.article-toc[open] summary::before { content:'−'; }
+#article-main .article-toc ol { margin:12px 0 0; padding-left:1.6em; }
+.article-toc li { list-style:decimal; margin:6px 0; line-height:1.7; }
+.article-toc a { color:var(--ink); }
+.placeholder { border:1px dashed var(--rule-strong); aspect-ratio:16/9; display:grid; place-items:center; margin:22px 0; padding:16px; text-align:center; color:var(--ink-muted); }
+.sources { border-top:1px solid var(--rule); margin-top:40px; padding-top:16px; font-size:13px; }
+/* 記事の頭の「書いた人」の箱と、本文の後のフォローの箱（author_box・follow_box）。画像は使わない。 */
+.author-box { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:14px 0 0; padding:10px 14px; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); font-size:13px; line-height:1.6; }
+.author-text { min-width:0; flex:1 1 260px; }
+#article-main .author-box p { margin:0; line-height:1.6; }
+.author-label { color:var(--ink-muted); font-size:12px; font-weight:700; margin-right:8px; }
+.author-line a { color:var(--ink); font-weight:700; }
+.author-role { color:var(--ink-muted); }
+.author-bio { color:var(--ink-muted); font-size:12px; }
+.author-follow { display:flex; flex-wrap:wrap; gap:8px; }
+.follow-chip { display:inline-flex; align-items:center; min-height:32px; padding:2px 12px; border:1px solid var(--rule-strong); border-radius:999px; color:var(--ink); font-size:12px; font-weight:700; text-decoration:none; }
+.follow-chip:hover { border-color:var(--brand-red); color:var(--brand-red); }
+.follow-box { margin:44px 0 0; padding:18px 20px; border:1px solid var(--rule-strong); border-left:3px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); }
+#article-main .follow-box p { margin:0; }
+#article-main .follow-title { font-weight:700; font-size:16px; line-height:1.6; }
+#article-main .follow-text { margin-top:6px; color:var(--ink-muted); font-size:13px; line-height:1.7; }
+#article-main .follow-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.follow-btn { display:inline-flex; align-items:center; min-height:40px; padding:6px 18px; border-radius:999px; background:var(--ink); color:#fff; font-size:14px; font-weight:700; text-decoration:none; }
+.follow-btn:hover { background:var(--brand-red); color:#fff; }
+.follow-chip:focus-visible, .follow-btn:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+.table-wrap { overflow-x:auto; max-width:100%; } table { border-collapse:collapse; font-size:14px; } th,td { border:1px solid var(--rule); padding:8px; }
+#article-main code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; font-size:.88em; color:#a3123a; background:#ece4d1; border:1px solid var(--rule); border-radius:4px; padding:.05em .35em; white-space:nowrap; overflow-wrap:normal; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+#article-main code.long { white-space:normal; overflow-wrap:anywhere; }
+.code-block { margin:10px 0 22px; border-radius:var(--radius-sm); background:#25231f; color:#f7f3e8; overflow:hidden; max-width:100%; }
+.code-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px 6px 14px; border-bottom:1px solid rgba(247,243,232,.16); font-size:12px; }
+.code-lang { color:#cfc7b6; font-weight:700; letter-spacing:.02em; }
+.copy-btn { font:inherit; font-size:12px; font-weight:700; color:#f7f3e8; background:transparent; border:1px solid rgba(247,243,232,.4); border-radius:4px; padding:3px 10px; cursor:pointer; min-width:7.5em; }
+.copy-btn:hover, .copy-btn:focus-visible { background:rgba(247,243,232,.12); }
+.copy-btn.copied { color:#25231f; background:#8fd6a1; border-color:#8fd6a1; }
+#article-main .code-block pre { margin:0; padding:12px 14px; overflow-x:auto; white-space:pre; overflow-wrap:normal; line-height:1.6; }
+#article-main .code-block code { color:inherit; background:none; border:0; padding:0; font-size:14px; white-space:pre; overflow-wrap:normal; }
+.article-card { display:block; padding:22px 0; border-bottom:1px solid var(--rule); color:inherit; } .article-card h2 { margin:0 0 8px!important; border:0!important; } .article-card p { margin:4px 0!important; }
+/* 記事のサムネ（頭の設定に image がある記事だけ）。1200×630 の比率を保ち、幅は親に合わせる。 */
+.article-thumb { display:block; width:100%; height:auto; aspect-ratio:1200/630; object-fit:cover; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); }
+.article-hero { margin:20px 0 0; } .article-hero .article-thumb { max-width:100%; }
+.article-card.with-thumb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; align-items:start; }
+.article-card-body { display:block; min-width:0; }
+@media (max-width: 768px) { .article-card.with-thumb { grid-template-columns:minmax(0,1fr); gap:12px; } }
+/* 本文の画像を押すと大きく開く（ZOOM_SCRIPT が付ける。script が無ければ今までどおりの画像のまま）。 */
+.zoom-trigger { display:block; position:relative; max-width:100%; padding:0; margin:0; border:0; background:none; color:inherit; font:inherit; cursor:zoom-in; }
+.zoom-trigger img { display:block; max-width:100%; height:auto; transition:box-shadow .15s ease; }
+.zoom-trigger:focus-visible { outline:3px solid var(--brand-red); outline-offset:3px; }
+.zoom-hint { position:absolute; right:8px; bottom:8px; display:inline-flex; align-items:center; gap:4px; padding:3px 9px 3px 7px; border-radius:999px; background:rgba(37,35,31,.72); color:#fff; font-size:12px; font-weight:700; line-height:1.4; pointer-events:none; transition:background .15s ease; }
+.zoom-hint svg { width:14px; height:14px; flex:none; }
+@media (hover:hover) { .zoom-trigger:hover img { box-shadow:0 0 0 2px var(--brand-red), 0 6px 18px rgba(37,35,31,.22); } .zoom-trigger:hover .zoom-hint { background:var(--brand-red); } }
+.zoom-dialog { width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:hidden; }
+.zoom-dialog::backdrop { background:rgba(15,14,12,.92); }
+.zoom-dialog[open] { display:flex; }
+.zoom-stage { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; margin:0; padding:max(56px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); cursor:zoom-out; }
+.zoom-stage img { display:block; flex:0 1 auto; min-height:0; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
+.zoom-stage figcaption { flex:none; max-width:min(100%, 900px); max-height:22vh; overflow-y:auto; color:#eee8da; font-size:13px; line-height:1.6; text-align:left; }
+.zoom-close { position:fixed; top:max(8px, env(safe-area-inset-top)); right:max(8px, env(safe-area-inset-right)); width:44px; height:44px; display:grid; place-items:center; padding:0; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(37,35,31,.7); color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+.zoom-close:hover { background:var(--brand-red); border-color:var(--brand-red); }
+.zoom-close:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+/* サイトの外へのリンク（link() が付ける）。↗ は見た目だけ。読み上げは .vh の「新しいタブで開く」。 */
+.vh { position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.ext-link::after { content:"↗"; content:"↗" / ""; display:inline-block; margin-left:.12em; font-size:.82em; line-height:1; vertical-align:.12em; text-decoration:none; }
+/* PC の広い画面だけ、本文（760px・中央のまま）の左に追従する目次、右に関連記事を置く。狭い画面は今までどおり（目次は本文の上）。
+   レールは #article-main の外側に絶対配置し、中身を sticky にする。本文の幅・位置は変えない。 */
+.toc-rail, .related-rail { display:none; }
+@media (min-width: 1280px) {
+  #article-main { position:relative; }
+  #article-main.has-toc-rail .article-toc { display:none; }
+  #article-main.has-toc-rail .toc-rail, .related-rail { display:block; }
+  .toc-rail, .related-rail { position:absolute; top:30px; bottom:100px; width:212px; line-height:1.55; }
+  .toc-rail { right:calc(100% + 4px); }
+  .related-rail { left:calc(100% + 4px); }
+}
+@media (min-width: 1440px) {
+  .toc-rail, .related-rail { width:240px; }
+  .toc-rail { right:calc(100% + 16px); }
+  .related-rail { left:calc(100% + 16px); }
+}
+.rail-inner { position:sticky; top:calc(var(--header-h) + 20px); max-height:calc(100vh - var(--header-h) - 40px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:2px 4px 8px 0; }
+#article-main .rail-title { margin:0 0 10px; color:var(--ink-muted); font-size:12px; font-weight:700; letter-spacing:.08em; line-height:1.4; }
+#article-main .toc-rail ol, #article-main .related-rail ul { margin:0; padding:0; }
+#article-main .toc-rail ol { border-left:1px solid var(--rule); }
+#article-main .toc-rail li, #article-main .related-rail li { list-style:none; margin:0; }
+.toc-rail a { display:block; margin-left:-1px; padding:6px 8px 6px 12px; border-left:2px solid transparent; color:var(--ink-muted); font-size:13px; line-height:1.55; text-decoration:none; transition:color .15s ease, background .15s ease; }
+.toc-rail a:hover { color:var(--ink); background:rgba(37,35,31,.04); }
+.toc-rail a.active { color:var(--brand-red); border-left-color:var(--brand-red); background:rgba(255,51,95,.06); font-weight:700; }
+.toc-rail a:focus-visible, .related-item:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+#article-main .related-rail li + li { margin-top:16px; padding-top:16px; border-top:1px solid var(--rule); }
+.related-item { display:block; color:var(--ink); font-size:13px; font-weight:700; line-height:1.55; text-decoration:none; }
+.related-item .article-thumb { margin-bottom:8px; }
+.related-item:hover .related-title { color:var(--brand-red); }
+/* 縦の短い画面（ノートPC など）では、関連記事3本がサムネ付きだと入りきらないので、題だけにする。 */
+@media (max-height: 759px) { .related-item .article-thumb { display:none; } }
+</style></head><body>  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NNQDZVDZ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="header">
+    <a href="/" id="logo">
+      <span id="logo-icon">Ai</span>
+      <div id="logo-group">
+        <span id="logo-text">AI Navigator</span>
+        <span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>
+      </div>
+    </a>
+
+    <nav id="tabbar">
+      <a class="tab-btn" href="/">🏠 TOP</a>
+      <a class="tab-btn" href="/news">📰 AIニュース</a>
+      <a class="tab-btn" href="/daily/">🌅 朝刊</a>
+      <a class="tab-btn active" href="/articles/">📝 記事</a>
+      <a class="tab-btn" href="/about">🛠️ 作り方</a>
+    </nav>
+
+    <div style="flex-shrink:0; width:1px;"></div>
+  </header>
+
+  <!-- ボトムナビ -->
+  <nav id="bottom-nav">
+    <a class="bnav-item" href="/">
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label">TOP</span>
+    </a>
+    <a class="bnav-item" href="/news">
+      <span class="bnav-icon">📰</span>
+      <span class="bnav-label">ニュース</span>
+    </a>
+    <a class="bnav-item" href="/daily/">
+      <span class="bnav-icon">🌅</span>
+      <span class="bnav-label">朝刊</span>
+    </a>
+    <a class="bnav-item active" href="/articles/">
+      <span class="bnav-icon">📝</span>
+      <span class="bnav-label">記事</span>
+    </a>
+    <a class="bnav-item" href="/about">
+      <span class="bnav-icon">🛠️</span>
+      <span class="bnav-label">作り方</span>
+    </a>
+  </nav>
+
+<main id="article-main"><nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点</nav><div class="eyebrow">AI実録</div><h1>Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点</h1><div class="article-meta">確認日 2026-12-11 ・ 公開 2026-12-03 ・ AI Navigator</div><aside class="author-box" aria-label="この記事を書いた人"><div class="author-text"><p class="author-line"><span class="author-label">書いた人</span><a href="/about#operator">tomomo</a><span class="author-role">（AI Navigator 運営）</span></p><p class="author-bio">AIと仕事の道具を自分の仕事で試し、分かったことを書いています。</p></div><p class="author-follow"><a class="follow-chip" href="https://x.com/AINavigatorJP" target="_blank" rel="noopener">X<span class="vh">（新しいタブで開く）</span></a><a class="follow-chip" href="https://www.threads.com/@nori12162" target="_blank" rel="noopener">Threads<span class="vh">（新しいタブで開く）</span></a></p></aside><figure class="article-hero"><img class="article-thumb" src="/assets/threads-scheduled-post-ogp.webp" alt="Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点" width="1200" height="630" loading="eager" decoding="async"></figure><aside class="answer"><span class="answer-label">先に結論</span>Threadsだけなら、公式アプリの作成画面の「…」から予約できます。XやInstagramにも同じ話題を出すなら、無料で使えるBufferが便利です。ThreadsとXをつないで作成画面で両方を選び、日時を指定すれば、1回の作業で両方に予約できます。</aside><details class="article-toc" open><summary>目次</summary><ol><li><a href="#sec-1">Threads公式の予約機能とBufferの違い</a></li><li><a href="#sec-2">Bufferの無料プランでできること</a></li><li><a href="#sec-3">BufferでThreadsを予約投稿する手順</a></li><li><a href="#sec-4">予約した投稿の確認・編集・削除</a></li><li><a href="#sec-5">ThreadsとXを同時に運用する時の文字数</a></li><li><a href="#sec-6">予約投稿が失敗・公開されないときの原因と対処</a></li><li><a href="#sec-7">外部ツールにつなぐときの権限とセキュリティ</a></li><li><a href="#sec-8">よくある質問</a></li><li><a href="#sec-9">まとめ</a></li><li><a href="#sec-10">次に読む</a></li></ol></details><script>(function(){const toc=document.currentScript.previousElementSibling;const mobile=window.matchMedia("(max-width: 768px)");function update(){toc.open=!mobile.matches;} update();if(mobile.addEventListener) mobile.addEventListener("change",update);else if(mobile.addListener) mobile.addListener(update);})();</script><nav class="toc-rail" aria-label="目次"><div class="rail-inner"><p class="rail-title">目次</p></div></nav><script>(function(){var nav=document.currentScript.previousElementSibling,src=document.querySelector(".article-toc ol");if(!src)return;nav.querySelector(".rail-inner").appendChild(src.cloneNode(true));nav.parentNode.classList.add("has-toc-rail");})();</script><article class="article-body"><p><a class="ext-link" href="https://www.threads.com/" target="_blank" rel="noopener">Threads<span class="vh">（新しいタブで開く）</span></a>（スレッズ）の予約投稿は、公式アプリの作成画面から利用できます。ただ、<a class="ext-link" href="https://x.com/" target="_blank" rel="noopener">X<span class="vh">（新しいタブで開く）</span></a>や<a class="ext-link" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram<span class="vh">（新しいタブで開く）</span></a>にも同じ話題を出していると、アプリごとに同じ投稿を作って日時を設定するのは手間です。この記事では、複数のSNSの予約をまとめて管理できる無料の外部ツール<a class="ext-link" href="https://buffer.com/" target="_blank" rel="noopener">Buffer<span class="vh">（新しいタブで開く）</span></a>で、ThreadsとXを一緒に予約する方法を、実際の画面の情報とともに説明します。</p>
+<p>このサイト（AI Navigator）の朝刊と更新のお知らせは、BufferからXとThreadsへ毎回自動で投稿しています。画面の写真は、2026年12月1日に私のBuffer（無料プラン）で撮ったものです。</p>
+<h2 id="sec-1">Threads公式の予約機能とBufferの違い</h2>
+<p>公式の予約機能は、作成画面の「…」（3点メニュー）から「Schedule」を選び、日時を指定してもう一度「Schedule」を押すだけです（Threads公式アカウントの告知、2025年1月23日）。予約した投稿は下書きフォルダに入り、そこで編集や削除ができます。</p>
+<div class="table-wrap"><table><thead><tr><th>比べる点</th><th>Threads公式の予約機能</th><th>Buffer（無料プラン）</th></tr></thead><tbody><tr><td>予約できる先</td><td>Threadsだけ</td><td>Threads・X・Instagramなど（3チャンネルまで）</td></tr><tr><td>1回の作業で複数のSNSへ</td><td>できない</td><td>できる</td></tr><tr><td>予約の確認</td><td>下書きフォルダ</td><td>一覧とカレンダー</td></tr><tr><td>返信・連投の予約</td><td>返信は予約できない（Mosseri氏の告知）</td><td>連投は1チャンネルにつき同時に1件まで</td></tr><tr><td>予約できる件数・期間</td><td>公式の説明では見つからなかった</td><td>1チャンネルにつき同時に10件まで</td></tr></tbody></table></div>
+<p>Threadsだけに出すなら公式機能で十分です。公式機能の件数や期間の上限は公式の説明に無いので、予約の画面でどこまで先の日付を選べるかを見ておきます。XやInstagramにも出すなら、Bufferがおすすめです。</p>
+<h2 id="sec-2">Bufferの無料プランでできること</h2>
+<p>無料プラン（$0/月）の情報です（Buffer公式の料金ページとヘルプ、2026年11月30日時点）。</p>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>無料プラン</th></tr></thead><tbody><tr><td>つなげるSNSアカウント（チャンネル）</td><td>3つまで</td></tr><tr><td>1チャンネルに予約しておける投稿</td><td>同時に10件まで（公開されると枠が空く）</td></tr><tr><td>連投（スレッド）の予約</td><td>1チャンネルにつき同時に1件まで</td></tr><tr><td>利用できる人数</td><td>1人</td></tr><tr><td>AIとの連携（MCP）</td><td>使える</td></tr></tbody></table></div>
+<p>「10件」は月の上限ではなく同時にためておける数で、1日1投稿なら常に10日先まで予約できます。私はXとThreadsの2つをつないで無料プランのまま使っていて、送信済みの投稿は2つ合わせて733件になりました（2026年12月1日時点）。</p>
+<h2 id="sec-3">BufferでThreadsを予約投稿する手順</h2>
+<p>画面は英語です。ボタンの名前は、2026年12月1日に見た画面のとおりに書きます。</p>
+<h3>1. ThreadsとXをつなぐ</h3>
+<p>左のメニューの「Connect Channel」を押すと「Connect a New Channel」が開き、つなぐSNSを選べます。Threadsを選び、画面の案内に従ってアクセスを許可します。Xも同じようにつなぎます。</p>
+<figure class="article-image"><img src="/assets/threads-sched-buffer-connect.webp" alt="Bufferの「Connect a New Channel」の画面。Instagram・Threads・LinkedIn・Facebook・Bluesky・Substack・YouTube・TikTok・Mastodonなどから、つなぐSNSを選ぶ"></figure>
+<p>Buffer公式ヘルプでは、Threadsをつなぐ条件として次の2つを挙げています。</p>
+<ul><li>ThreadsのアカウントがInstagramのアカウントと連携していること</li><li>Threadsのアカウントが公開アカウントであること</li></ul>
+<p>つなぐ時はアカウントを選ぶ画面が出ず、ブラウザでログイン中のアカウントがつながります。複数のアカウントを持っている人は、先に正しいアカウントでログインしておきます。</p>
+<h3>2. タイムゾーンと投稿枠を設定する</h3>
+<p>左のメニューでチャンネル名を押し、「Channel settings」を開きます。「Posting Schedule」の画面で、次の2つを設定します。</p>
+<ul><li><strong>Time Zone</strong>: 日本の時刻で予約するために「Tokyo」にする</li><li><strong>Posting Slots</strong>: 曜日ごとの投稿の時刻（投稿枠）。下の「Add a new posting time for」で曜日と時刻を選び、「Add Posting Slot」で追加する</li></ul>
+<figure class="article-image"><img src="/assets/threads-sched-buffer-slots.webp" alt="BufferのChannel Settings（Posting Schedule）の画面。Time ZoneがTokyo、Posting Slotsに曜日ごとの投稿時刻が並ぶ"></figure>
+<p>設定はチャンネルごとなので、ThreadsとXの両方で行います。投稿枠を作っておくと、毎回日時を選ばなくても、作成画面の「Next Available」で次の空いている枠に入れられます。</p>
+<h3>3. 投稿を作って日時を指定する</h3>
+<p>「+ New」（または「New Post」）で作成画面（Create Post）を開き、上に並ぶアイコンから、投稿先のThreadsとXを選びます。本文（テキスト）を入れ、必要なら画像も添付すると、右側に投稿の見え方（Post Previews）が出ます。</p>
+<p>下の「Next Available」を押すと、予約のしかたを選べます。</p>
+<ul><li><strong>Next Available</strong>: 投稿枠の次の空きに入れる</li><li><strong>Prioritize</strong>: 予約の列の先頭に入れる</li><li><strong>Now</strong>: すぐに投稿する（押すと公開されるので注意）</li><li><strong>Set Date and Time</strong>: 日付と時刻を指定する</li></ul>
+<p>「Set Date and Time」を選ぶとカレンダーが開くので、日付と時刻（Select Time）を選び、「Done」を押します。時刻の横に「Asia/Tokyo」と出ていれば、日本の時刻で予約されます。</p>
+<figure class="article-image"><img src="/assets/threads-sched-buffer-composer.webp" alt="Bufferの作成画面。投稿先にThreadsとXの2つを選び、「Set Date and Time」のカレンダーで日時を指定しているところ（Asia/Tokyo）"></figure>
+<h3>4. ThreadsとXで本文を分けて調整する</h3>
+<p>「Customize for each network」を押すと、ThreadsとXの入力欄が分かれ、内容をSNSごとに直せます。それぞれの欄の下に、残りの字数が出ます。Threadsの欄では、連投にする「Start Thread」や、トピック（Topic）も入れられます。最後に右下の「Schedule Posts」を押すと予約が確定します。</p>
+<figure class="article-image"><img src="/assets/threads-sched-buffer-customize.webp" alt="Bufferの「Customize for each network」の画面。Threadsの欄に本文、残り字数444、Start Thread、Topic、Locationが並ぶ"></figure>
+<h2 id="sec-4">予約した投稿の確認・編集・削除</h2>
+<p>予約した投稿は、左のメニューの「Publish」で確認します。上のタブで「Queue」（予約）・「Drafts」（下書き）・「Sent」（送信済み）を切り替え、右上の「List」と「Calendar」で、一覧かカレンダーかを選べます。</p>
+<figure class="article-image"><img src="/assets/threads-sched-buffer-queue.webp" alt="BufferのPublish画面（List）。Queue・Drafts・Approvals・Sentのタブと、Tokyoの時刻で並ぶ投稿枠"></figure>
+<figure class="article-image"><img src="/assets/threads-sched-buffer-calendar.webp" alt="BufferのPublish画面（Calendar）。週ごとのカレンダーに、XとThreadsへ送った朝刊の投稿が並ぶ"></figure>
+<p>カレンダーでは、XとThreadsに同じ時刻に出した投稿が並んで見えます。公開前の投稿はここから開いて直したり削除したりできます。同時に作った投稿も、予約後はチャンネルごとの別の投稿になるので、一括では直せません。公開後の編集・削除はBufferからはできず、Threadsの画面で操作します（Buffer公式ヘルプ）。</p>
+<h2 id="sec-5">ThreadsとXを同時に運用する時の文字数</h2>
+<p>ThreadsとXは文字数の数え方が違います。</p>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>X（旧Twitter。無料のアカウント）</th><th>Threads</th></tr></thead><tbody><tr><td>上限</td><td>重み付きで280</td><td>500字</td></tr><tr><td>日本語1字</td><td>2と数える（すべて日本語なら140字まで）</td><td>1字</td></tr><tr><td>URL</td><td>長さに関係なく23と数える</td><td>そのままの文字数</td></tr></tbody></table></div>
+<p>出典: X Developer Documentation（Counting Characters）、Meta for Developers（Threads posts）</p>
+<p>Bufferの画面も、この数え方で残りの字数を出していました。2026年12月1日に日本語42字と英字14字（計56字）を入れると、Threadsの欄は残り444（500−56）、Xの欄は残り182（280−98）でした。Xの280に収まる本文なら、Threadsの500字にもそのまま収まります。</p>
+<h2 id="sec-6">予約投稿が失敗・公開されないときの原因と対処</h2>
+<p>公式機能で予約した時は、最後の「Schedule」まで押したか、下書きフォルダに予約した投稿と日時が入っているか、返信を予約しようとしていないかを確かめます。Bufferで予約した時に私が経験したことは次の3つです。</p>
+<p><strong>1. 文字数の見積もりが外れた</strong></p>
+<p>2026年7月30日、AI（Claude Code）に用意させたXとThreadsの投稿文は、AIが目分量で見積もった字数と実際に数えた字数を比べると、3案とも上限を超えていました。</p>
+<div class="table-wrap"><table><thead><tr><th>投稿案</th><th>目分量の見積もり</th><th>数えた結果</th><th>結果</th></tr></thead><tbody><tr><td>X案A</td><td>約170字</td><td>重み315（上限280）</td><td>35超過</td></tr><tr><td>X案B</td><td>約160字</td><td>重み281（上限280）</td><td>1超過</td></tr><tr><td>Threads案</td><td>約480字</td><td>511字（上限500）</td><td>11超過</td></tr></tbody></table></div>
+<p>紹介したいURLだけで96字あり、本文を削っても収まらなかったため、URLを2投稿目（連投の続き）に移すと、1投稿目482字・2投稿目110字で通りました。予約する前に、各欄の残り字数を見てください。長いURLは削らずに2投稿目へ回します。</p>
+<p><strong>2. 予約した投稿がエラーのまま残っていた</strong></p>
+<p>2026年8月12日に失敗した投稿を調べると、8月9日予定のThreadsの投稿が「処理中で止まっている」まま残っていました。Bufferの表示は「やり直せば通るはず」で、やり直しも削除もできる状態でした。Bufferは失敗を知らせてくれないので、予約した日の後に「Publish」の一覧を見て、残っていればやり直すか削除してください。</p>
+<p><strong>3. Threadsは公開までに少し時間がかかる</strong></p>
+<p>2026年11月29日の投稿では、Xは直後から「送信済み（sent）」でしたが、Threadsは直後が「送信中（sending）」で、約10秒後に送信済みになり公開URLが付きました。送信中と出ても失敗と決めず、少し待ってから、もう一度状態とThreadsのプロフィールを見てください。</p>
+<h2 id="sec-7">外部ツールにつなぐときの権限とセキュリティ</h2>
+<p>外部ツールにつなぐと、ツールがあなたのアカウントで投稿できるようになります。ツールの利用規約と公式ヘルプで、何を許可するのかを先に知っておきます。</p>
+<ul><li><strong>つなぐ時の権限</strong>: Buffer公式ヘルプは、表示される権限をすべて許可するよう案内しています。</li><li><strong>AIとつなぐ時（MCP）</strong>: Buffer公式の説明には、つなぐとアカウント内のすべてのチャンネルに届くこと、つなぐ先は公式の <code class="long">https://mcp.buffer.com/mcp</code> を使うこと、AI側の実行前の確認をオンのままにすることが書かれています。最初はAIに「下書きに保存して」と頼み、画面で中身を見てから予約すると誤投稿を防げます。</li><li><strong>複数人で運用する時</strong>: パスワードを共有せず、ユーザー招待の機能を使います。Bufferの無料プランは1人までで、人を増やすには有料のTeamプランが必要です。</li><li><strong>使うのをやめる時</strong>: Bufferでは「Channels」を開き、外したいチャンネルの「…」から「Disconnect Channel」を選びます。予約済みの投稿や分析のデータも消え、元に戻せません（Buffer公式ヘルプ）。</li></ul>
+<h2 id="sec-8">よくある質問</h2>
+<h3>Threadsで予約投稿はできますか？</h3>
+<p>可能です。公式の予約機能は2025年1月23日に使えるようになりました。作成画面の「…」から「Schedule」を選び、日時を指定してもう一度「Schedule」を押します。XやInstagramにも同時に出すなら、Bufferのような外部ツールを使います。</p>
+<h3>予約した投稿はどこで確認できますか？</h3>
+<p>公式の予約機能なら下書きフォルダです。Bufferなら左のメニューの「Publish」で、「Queue」のタブを一覧（List）かカレンダー（Calendar）で見ます。</p>
+<h3>Threadsの予約投稿は無料で使えますか？</h3>
+<p>公式の予約機能は作成画面からそのまま使え、料金の案内は公式の発表にありません。Bufferには無料プランがあり、3チャンネルまで、1チャンネルにつき同時に10件まで予約できます（2026年11月30日時点）。</p>
+<h3>Bufferで返信や連投（スレッド）も予約できますか？</h3>
+<p>Threadsの欄の「Start Thread」で連投を作って予約できます。無料プランでは1チャンネルにつき同時に1件までです。公式の予約機能では返信は予約できません。</p>
+<h3>Bufferの予約時刻が日本の時刻とずれるのはなぜですか？</h3>
+<p>チャンネルの「Channel settings」→「Posting Schedule」で、Time Zoneが「Tokyo」になっているかを見てください。設定はチャンネルごとなので、ThreadsとXの両方を確かめます。</p>
+<h2 id="sec-9">まとめ</h2>
+<ul><li>Threadsだけなら公式の予約機能（作成画面の「…」→「Schedule」）で足りる</li><li>XやInstagramにも出すなら、Bufferの無料プラン（3チャンネル・各10件）で1回の作業で予約できる</li><li>最初にチャンネルごとにTime Zoneを「Tokyo」にし、投稿枠（Posting Slots）を作っておく</li><li>「Customize for each network」でThreadsとXの本文を分け、残りの字数を見てから「Schedule Posts」を押す</li><li>予約した日の後は「Publish」で、送信済みになったか、エラーが残っていないかを見る</li></ul>
+<p>まずは<a class="ext-link" href="https://buffer.com/pricing" target="_blank" rel="noopener">Bufferの無料プラン<span class="vh">（新しいタブで開く）</span></a>でThreadsとXをつなぎ、明日出したい投稿を1件だけ予約してみてください。</p>
+<h2 id="sec-10">次に読む</h2>
+<ul><li><a href="https://ai-navigator.dev/articles/claude-code-browser-ego-lite">Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</a></li></ul></article><aside class="follow-box" aria-label="フォローのご案内"><p class="follow-title">朝刊や新しい記事は、XとThreadsでお知らせしています</p><p class="follow-text">この記事は、AI Navigator 運営のtomomoが書きました。フォローすると、次の記事を見逃しません。</p><p class="follow-buttons"><a class="follow-btn" href="https://x.com/AINavigatorJP" target="_blank" rel="noopener">Xでフォロー<span class="vh">（新しいタブで開く）</span></a><a class="follow-btn" href="https://www.threads.com/@nori12162" target="_blank" rel="noopener">Threadsでフォロー<span class="vh">（新しいタブで開く）</span></a></p></aside><section class="sources"><h2>出典</h2><ul><li><a target="_blank" rel="noopener noreferrer" href="https://www.threads.com/@threads/post/DFLXKN5yOQj">&quot;Threads (@threads) 予約投稿ができるようになった告知（2025-01-23）&quot;</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://www.threads.com/@mosseri/post/DDsaaXqT5Xv">&quot;Adam Mosseri (@mosseri) 予約投稿のテスト開始と返信は予約できない旨（2024-12-17）&quot;</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://about.fb.com/news/2024/08/new-threads-features-for-creators-and-businesses/">New Threads Features for Creators and Businesses | Meta Newsroom（2024-08-15）</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://developers.facebook.com/documentation/threads/posts">Threads posts | Meta for Developers</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://docs.x.com/fundamentals/counting-characters">Counting Characters | X Developer Documentation</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://buffer.com/pricing">Pricing | Buffer</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.buffer.com/en-us/articles/how-many-posts-can-i-schedule-in-advance-Kmy2IEecqm">How many posts can I schedule in advance? | Buffer Help Center</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.buffer.com/en-us/articles/connecting-your-channels-to-buffer-HvWLgAJvL9">Connecting your channels to Buffer | Buffer Help Center</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.buffer.com/en-us/articles/scheduling-posts-4Qdld7giAZ">Scheduling posts | Buffer Help Center</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.buffer.com/en-us/articles/using-threads-with-buffer-HN9ZUFnVZv">Using Threads with Buffer | Buffer Help Center</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.buffer.com/en-us/articles/disconnecting-a-channel-from-buffer-33vFDqJJjv">Disconnecting a channel from Buffer | Buffer Help Center</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://developers.buffer.com/guides/integrations/mcp.html">MCP server | Buffer API</a></li></ul></section><aside class="related-rail" aria-label="関連記事"><div class="rail-inner"><p class="rail-title">関連記事</p><ul><li><a class="related-item" href="/articles/claude-code-browser-ego-lite"><img class="article-thumb" src="/assets/claude-code-browser-ego-lite-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</span></a></li><li><a class="related-item" href="/articles/ai-browser-tools"><img class="article-thumb" src="/assets/ai-browser-tools-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け</span></a></li><li><a class="related-item" href="/articles/1password-browser-extension"><img class="article-thumb" src="/assets/1password-browser-extension-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">1Passwordの拡張機能が毎回パスワードを聞く時の直し方</span></a></li></ul></div></aside><script>(function(){
+var nav=document.querySelector(".toc-rail");if(!nav)return;
+var box=nav.querySelector(".rail-inner"),links=[].slice.call(nav.querySelectorAll('a[href^="#"]'));if(!links.length)return;
+var heads=links.map(function(a){return document.getElementById(a.getAttribute("href").slice(1));});
+var cur=-2,pinned=-1,queued=false;
+function line(){var h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h"))||58;return h+Math.min(140,window.innerHeight*0.3);}
+function mark(i){if(i===cur)return;cur=i;
+links.forEach(function(a,j){if(j===i){a.classList.add("active");a.setAttribute("aria-current","location");}else{a.classList.remove("active");a.removeAttribute("aria-current");}});
+if(box.scrollHeight<=box.clientHeight)return;if(i<0){box.scrollTop=0;return;}
+var a=links[i],t=a.offsetTop,b=t+a.offsetHeight;
+if(t<box.scrollTop+40)box.scrollTop=t-40;else if(b>box.scrollTop+box.clientHeight-16)box.scrollTop=b-box.clientHeight+16;}
+function update(){queued=false;if(!nav.offsetWidth)return;
+if(pinned>=0){var r=heads[pinned]?heads[pinned].getBoundingClientRect():null;if(r&&r.top>=0&&r.top<window.innerHeight){mark(pinned);return;}pinned=-1;}
+var y=line(),i=-1,k;for(k=0;k<heads.length;k++){if(heads[k]&&heads[k].getBoundingClientRect().top<=y)i=k;else break;}
+var doc=document.documentElement;
+if(i<heads.length-1&&window.innerHeight+window.pageYOffset>=doc.scrollHeight-4){for(k=heads.length-1;k>i;k--){if(heads[k]&&heads[k].getBoundingClientRect().top<window.innerHeight){i=k;break;}}}
+mark(i);}
+function queue(){if(!queued){queued=true;requestAnimationFrame(update);}}
+links.forEach(function(a,i){a.addEventListener("click",function(){pinned=i;cur=-2;mark(i);});});
+["wheel","touchstart","keydown"].forEach(function(t){window.addEventListener(t,function(){pinned=-1;},{passive:true});});
+window.addEventListener("scroll",queue,{passive:true});window.addEventListener("resize",queue);queue();
+})();</script><script>(function(){
+var imgs=document.querySelectorAll(".article-body figure.article-image > img");
+if(!imgs.length||typeof HTMLDialogElement!=="function")return;
+var icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
+var dlg=document.createElement("dialog");dlg.className="zoom-dialog";dlg.setAttribute("aria-label","画像の拡大表示");
+dlg.innerHTML='<button type="button" class="zoom-close" aria-label="閉じる">×</button><figure class="zoom-stage"><img alt=""><figcaption></figcaption></figure>';
+document.body.appendChild(dlg);
+var big=dlg.querySelector("img"),cap=dlg.querySelector("figcaption"),closeBtn=dlg.querySelector(".zoom-close"),opener=null,saved=null;
+function lock(){if(saved)return;var w=window.innerWidth-document.documentElement.clientWidth;saved=[document.documentElement.style.overflow,document.body.style.overflow,document.body.style.paddingRight];document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";if(w>0)document.body.style.paddingRight=w+"px";}
+function unlock(){if(!saved)return;document.documentElement.style.overflow=saved[0];document.body.style.overflow=saved[1];document.body.style.paddingRight=saved[2];saved=null;}
+function open(img,btn){opener=btn;big.src=img.currentSrc||img.src;big.alt=img.alt;cap.textContent=img.alt;cap.hidden=!img.alt;lock();dlg.showModal();closeBtn.focus();}
+dlg.addEventListener("click",function(){dlg.close();});
+dlg.addEventListener("close",function(){if(dlg.open)return;unlock();big.removeAttribute("src");if(opener)opener.focus();opener=null;});
+imgs.forEach(function(img){
+var btn=document.createElement("button");btn.type="button";btn.className="zoom-trigger";btn.setAttribute("aria-haspopup","dialog");
+btn.setAttribute("aria-label","画像を拡大して見る"+(img.alt?"："+img.alt:""));
+img.parentNode.insertBefore(btn,img);btn.appendChild(img);
+var hint=document.createElement("span");hint.className="zoom-hint";hint.setAttribute("aria-hidden","true");hint.innerHTML=icon+"拡大";btn.appendChild(hint);
+btn.addEventListener("click",function(){open(img,btn);});});
+})();</script></main>
+  <footer id="site-footer">
+    <p class="footer-title">AI Navigator</p>
+    <p class="footer-desc">AIを仕事で使いこなすための情報マガジン。記事は、運営者が自分の仕事で実際に試した結果をもとに書いています。</p>
+    <p class="footer-meta">運営: tomomo / <a href="/">TOP</a> / <a href="/news">AIニュース</a> / <a href="/articles/">記事</a> / <a href="/official">リリースノート</a> / <a href="/about">作り方</a> / <a href="/privacy">プライバシーポリシー</a> / <a href="/about#operator">運営者情報</a></p>
+  </footer>
+</body></html>

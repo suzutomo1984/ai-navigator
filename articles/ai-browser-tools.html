@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">  <!-- 旧ドメイン(ai-news-eev.pages.dev)からの来訪を独自ドメインへ転送する。
+       note記事・過去のSNS投稿に旧URLが残っており、Cloudflare Pagesでは
+       pages.dev を301転送する手段が無いため（2026-08-16に_redirects・
+       Redirect Rulesの両方を実測して不可を確認）、クライアント側で転送する。
+       GA4より前に置き、旧ドメインでの計測発火とチラつきを防ぐ。 -->
+  <script>
+    (function () {
+      if (location.hostname === "ai-news-eev.pages.dev") {
+        location.replace("https://ai-navigator.dev" + location.pathname + location.search + location.hash);
+      }
+    })();
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NNQDZVDZ');</script>
+  <!-- End Google Tag Manager -->
+  <script>
+    // GTM移行後もJS側の gtag(...) 呼び出しを生かすためのスタブ。
+    // 実体は dataLayer.push なので、GTM がそのまま受け取る。
+    // ⚠️ これを消すと app.js の typeof ガードが false になり
+    //    select_content / select_item が静かに停止する（JSエラーは出ない）。
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+  </script>
+
+<title>AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け | AI Navigator</title><meta name="description" content="AIにブラウザ操作をさせる道具をego lite・agent-browser・cua-driver・Claude in Chromeの4つで比較。ログインを使うか、画面を取られてよいか、ブラウザの外も触るかで選ぶ目安と、止まった場面をまとめます。"><meta property="og:title" content="AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け"><meta property="og:description" content="AIにブラウザ操作をさせる道具をego lite・agent-browser・cua-driver・Claude in Chromeの4つで比較。ログインを使うか、画面を取られてよいか、ブラウザの外も触るかで選ぶ目安と、止まった場面をまとめます。"><meta property="og:type" content="article"><meta property="og:url" content="https://ai-navigator.dev/articles/ai-browser-tools"><meta property="og:image" content="https://ai-navigator.dev/assets/ai-browser-tools-ogp.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け"><meta name="twitter:description" content="AIにブラウザ操作をさせる道具をego lite・agent-browser・cua-driver・Claude in Chromeの4つで比較。ログインを使うか、画面を取られてよいか、ブラウザの外も触るかで選ぶ目安と、止まった場面をまとめます。"><meta name="twitter:image" content="https://ai-navigator.dev/assets/ai-browser-tools-ogp.webp">  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"><link rel="canonical" href="https://ai-navigator.dev/articles/ai-browser-tools"><script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け", "description": "AIにブラウザ操作をさせる道具をego lite・agent-browser・cua-driver・Claude in Chromeの4つで比較。ログインを使うか、画面を取られてよいか、ブラウザの外も触るかで選ぶ目安と、止まった場面をまとめます。", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "tomomo", "url": "https://ai-navigator.dev/about#operator", "worksFor": {"@id": "https://ai-navigator.dev/#organization"}}, "publisher": {"@type": "Organization", "@id": "https://ai-navigator.dev/#organization", "name": "AI Navigator", "url": "https://ai-navigator.dev/", "sameAs": ["https://x.com/AINavigatorJP", "https://www.threads.com/@nori12162"]}, "mainEntityOfPage": "https://ai-navigator.dev/articles/ai-browser-tools", "datePublished": "2026-12-11", "image": "https://ai-navigator.dev/assets/ai-browser-tools-ogp.webp"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "AIにブラウザ操作をさせる無料の道具はありますか？", "acceptedAnswer": {"@type": "Answer", "text": "あります。ego liteは無料でアカウント登録も不要、agent-browserとcua-driverはオープンソースで無料です（2026年12月11日時点の公式情報）。Claude in ChromeはAnthropicの有料プランが必要です。ego lite・agent-browser・cua-driverは、つなぐAIモデル側の利用料金が別にかかります。"}}, {"@type": "Question", "name": "Claude in Chromeとego liteは何が違いますか？", "acceptedAnswer": {"@type": "Answer", "text": "どちらも自分のログイン状態を使えますが、動く場所が違います。Claude in Chromeは普段のChromeの見えるウィンドウで動くため、AIの動きを目で追えます。ego liteはAI用の別のSpaceで裏で動くため、AIの作業中も人は別の作業を続けられます。"}}, {"@type": "Question", "name": "agent-browserでInstagramやThreadsにログインできないのはなぜですか？", "acceptedAnswer": {"@type": "Answer", "text": "私の環境（2026年12月1日）では、ロボット対策に弾かれてログインできませんでした。原因の詳細までは確かめていません。ロボット対策の厳しいサイトは、自分のログイン状態を使える道具に回すか、人が操作すると止まりにくくなります。"}}, {"@type": "Question", "name": "cua-driverでブラウザを操作しても大丈夫ですか？", "acceptedAnswer": {"@type": "Answer", "text": "公式は、対応するアプリとOSなら裏で動けると説明しています。ただ私の環境では、Chromeに文字を打たせた時にChromeが前に出て作業画面を取られたため、ブラウザの操作には使わず、ブラウザの外のアプリだけに使っています。"}}, {"@type": "Question", "name": "Playwright MCPとの違いは何ですか？", "acceptedAnswer": {"@type": "Answer", "text": "Playwright MCPは、Playwrightのブラウザ自動化をMCPでAIにつなぐ道具で、Node.js 20以上が必要です。既定ではログイン情報を保存する専用のプロファイルで動き、テスト用の隔離モードや、拡張機能で今動いているブラウザにつなぐ方法も選べます。私は使っていないため比較表には入れていませんが、開発やテストの自動化に組み込みたい場合の候補です。"}}, {"@type": "Question", "name": "WindowsとMacのどちらでも使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "ego liteはmacOSとWindows（ベータ版）、agent-browserとcua-driverはmacOS・Windows・Linuxに対応しています。Claude in ChromeはChromeが動くPCで使えます（Claude Codeから使う場合はWSLを除く）。"}}]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TOP", "item": "https://ai-navigator.dev/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://ai-navigator.dev/articles/"}, {"@type": "ListItem", "position": 3, "name": "AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け", "item": "https://ai-navigator.dev/articles/ai-browser-tools"}]}]</script><style>
+#article-main { max-width:760px; margin:var(--header-h) auto 0; padding:30px 22px 100px; line-height:1.8; overflow-wrap:anywhere; }
+#article-main h1 { font-family:"Noto Serif JP",serif; font-size:clamp(27px,5vw,40px); line-height:1.4; margin:12px 0; }
+#article-main h2 { font-size:23px; border-bottom:1px solid var(--rule-strong); margin:42px 0 14px; padding-bottom:8px; scroll-margin-top:calc(var(--header-h) + 16px); }
+#article-main h3 { font-size:18px; font-weight:700; margin:28px 0 8px; }
+#article-main p, #article-main ul, #article-main ol { margin:14px 0; line-height:1.8; }
+#article-main ul, #article-main ol { padding-left:1.5em; }
+.crumb,.article-meta { color:var(--ink-muted); font-size:12px; }
+.eyebrow { color:var(--brand-red); font-weight:700; font-size:12px; margin-top:20px; }
+.answer { border-left:3px solid var(--brand-red); background:rgba(255,51,95,.06); padding:16px; margin:24px 0; }
+.answer-label { display:block; color:var(--brand-red); font-size:12px; font-weight:700; }
+.draft-banner { padding:14px 16px; margin-bottom:24px; border:2px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); color:var(--brand-red); font-weight:700; overflow-wrap:anywhere; }
+.draft-badge { display:inline-block; color:var(--brand-red); border:1px solid var(--brand-red); border-radius:var(--radius-sm); padding:1px 7px; font-size:12px; font-weight:700; }
+.article-image { margin:22px 0; } .article-image img { display:block; max-width:100%; height:auto; }
+.article-body ul > li, .sources ul > li { list-style:disc; }
+.article-body ol > li { list-style:decimal; }
+.article-toc { border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); padding:14px 18px; }
+.article-toc summary { cursor:pointer; font-weight:700; }
+.article-toc summary::before { content:'＋'; margin-right:8px; }
+.article-toc[open] summary::before { content:'−'; }
+#article-main .article-toc ol { margin:12px 0 0; padding-left:1.6em; }
+.article-toc li { list-style:decimal; margin:6px 0; line-height:1.7; }
+.article-toc a { color:var(--ink); }
+.placeholder { border:1px dashed var(--rule-strong); aspect-ratio:16/9; display:grid; place-items:center; margin:22px 0; padding:16px; text-align:center; color:var(--ink-muted); }
+.sources { border-top:1px solid var(--rule); margin-top:40px; padding-top:16px; font-size:13px; }
+/* 記事の頭の「書いた人」の箱と、本文の後のフォローの箱（author_box・follow_box）。画像は使わない。 */
+.author-box { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:14px 0 0; padding:10px 14px; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); font-size:13px; line-height:1.6; }
+.author-text { min-width:0; flex:1 1 260px; }
+#article-main .author-box p { margin:0; line-height:1.6; }
+.author-label { color:var(--ink-muted); font-size:12px; font-weight:700; margin-right:8px; }
+.author-line a { color:var(--ink); font-weight:700; }
+.author-role { color:var(--ink-muted); }
+.author-bio { color:var(--ink-muted); font-size:12px; }
+.author-follow { display:flex; flex-wrap:wrap; gap:8px; }
+.follow-chip { display:inline-flex; align-items:center; min-height:32px; padding:2px 12px; border:1px solid var(--rule-strong); border-radius:999px; color:var(--ink); font-size:12px; font-weight:700; text-decoration:none; }
+.follow-chip:hover { border-color:var(--brand-red); color:var(--brand-red); }
+.follow-box { margin:44px 0 0; padding:18px 20px; border:1px solid var(--rule-strong); border-left:3px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); }
+#article-main .follow-box p { margin:0; }
+#article-main .follow-title { font-weight:700; font-size:16px; line-height:1.6; }
+#article-main .follow-text { margin-top:6px; color:var(--ink-muted); font-size:13px; line-height:1.7; }
+#article-main .follow-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.follow-btn { display:inline-flex; align-items:center; min-height:40px; padding:6px 18px; border-radius:999px; background:var(--ink); color:#fff; font-size:14px; font-weight:700; text-decoration:none; }
+.follow-btn:hover { background:var(--brand-red); color:#fff; }
+.follow-chip:focus-visible, .follow-btn:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+.table-wrap { overflow-x:auto; max-width:100%; } table { border-collapse:collapse; font-size:14px; } th,td { border:1px solid var(--rule); padding:8px; }
+#article-main code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; font-size:.88em; color:#a3123a; background:#ece4d1; border:1px solid var(--rule); border-radius:4px; padding:.05em .35em; white-space:nowrap; overflow-wrap:normal; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+#article-main code.long { white-space:normal; overflow-wrap:anywhere; }
+.code-block { margin:10px 0 22px; border-radius:var(--radius-sm); background:#25231f; color:#f7f3e8; overflow:hidden; max-width:100%; }
+.code-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px 6px 14px; border-bottom:1px solid rgba(247,243,232,.16); font-size:12px; }
+.code-lang { color:#cfc7b6; font-weight:700; letter-spacing:.02em; }
+.copy-btn { font:inherit; font-size:12px; font-weight:700; color:#f7f3e8; background:transparent; border:1px solid rgba(247,243,232,.4); border-radius:4px; padding:3px 10px; cursor:pointer; min-width:7.5em; }
+.copy-btn:hover, .copy-btn:focus-visible { background:rgba(247,243,232,.12); }
+.copy-btn.copied { color:#25231f; background:#8fd6a1; border-color:#8fd6a1; }
+#article-main .code-block pre { margin:0; padding:12px 14px; overflow-x:auto; white-space:pre; overflow-wrap:normal; line-height:1.6; }
+#article-main .code-block code { color:inherit; background:none; border:0; padding:0; font-size:14px; white-space:pre; overflow-wrap:normal; }
+.article-card { display:block; padding:22px 0; border-bottom:1px solid var(--rule); color:inherit; } .article-card h2 { margin:0 0 8px!important; border:0!important; } .article-card p { margin:4px 0!important; }
+/* 記事のサムネ（頭の設定に image がある記事だけ）。1200×630 の比率を保ち、幅は親に合わせる。 */
+.article-thumb { display:block; width:100%; height:auto; aspect-ratio:1200/630; object-fit:cover; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); }
+.article-hero { margin:20px 0 0; } .article-hero .article-thumb { max-width:100%; }
+.article-card.with-thumb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; align-items:start; }
+.article-card-body { display:block; min-width:0; }
+@media (max-width: 768px) { .article-card.with-thumb { grid-template-columns:minmax(0,1fr); gap:12px; } }
+/* 本文の画像を押すと大きく開く（ZOOM_SCRIPT が付ける。script が無ければ今までどおりの画像のまま）。 */
+.zoom-trigger { display:block; position:relative; max-width:100%; padding:0; margin:0; border:0; background:none; color:inherit; font:inherit; cursor:zoom-in; }
+.zoom-trigger img { display:block; max-width:100%; height:auto; transition:box-shadow .15s ease; }
+.zoom-trigger:focus-visible { outline:3px solid var(--brand-red); outline-offset:3px; }
+.zoom-hint { position:absolute; right:8px; bottom:8px; display:inline-flex; align-items:center; gap:4px; padding:3px 9px 3px 7px; border-radius:999px; background:rgba(37,35,31,.72); color:#fff; font-size:12px; font-weight:700; line-height:1.4; pointer-events:none; transition:background .15s ease; }
+.zoom-hint svg { width:14px; height:14px; flex:none; }
+@media (hover:hover) { .zoom-trigger:hover img { box-shadow:0 0 0 2px var(--brand-red), 0 6px 18px rgba(37,35,31,.22); } .zoom-trigger:hover .zoom-hint { background:var(--brand-red); } }
+.zoom-dialog { width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:hidden; }
+.zoom-dialog::backdrop { background:rgba(15,14,12,.92); }
+.zoom-dialog[open] { display:flex; }
+.zoom-stage { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; margin:0; padding:max(56px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); cursor:zoom-out; }
+.zoom-stage img { display:block; flex:0 1 auto; min-height:0; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
+.zoom-stage figcaption { flex:none; max-width:min(100%, 900px); max-height:22vh; overflow-y:auto; color:#eee8da; font-size:13px; line-height:1.6; text-align:left; }
+.zoom-close { position:fixed; top:max(8px, env(safe-area-inset-top)); right:max(8px, env(safe-area-inset-right)); width:44px; height:44px; display:grid; place-items:center; padding:0; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(37,35,31,.7); color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+.zoom-close:hover { background:var(--brand-red); border-color:var(--brand-red); }
+.zoom-close:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+/* サイトの外へのリンク（link() が付ける）。↗ は見た目だけ。読み上げは .vh の「新しいタブで開く」。 */
+.vh { position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.ext-link::after { content:"↗"; content:"↗" / ""; display:inline-block; margin-left:.12em; font-size:.82em; line-height:1; vertical-align:.12em; text-decoration:none; }
+/* PC の広い画面だけ、本文（760px・中央のまま）の左に追従する目次、右に関連記事を置く。狭い画面は今までどおり（目次は本文の上）。
+   レールは #article-main の外側に絶対配置し、中身を sticky にする。本文の幅・位置は変えない。 */
+.toc-rail, .related-rail { display:none; }
+@media (min-width: 1280px) {
+  #article-main { position:relative; }
+  #article-main.has-toc-rail .article-toc { display:none; }
+  #article-main.has-toc-rail .toc-rail, .related-rail { display:block; }
+  .toc-rail, .related-rail { position:absolute; top:30px; bottom:100px; width:212px; line-height:1.55; }
+  .toc-rail { right:calc(100% + 4px); }
+  .related-rail { left:calc(100% + 4px); }
+}
+@media (min-width: 1440px) {
+  .toc-rail, .related-rail { width:240px; }
+  .toc-rail { right:calc(100% + 16px); }
+  .related-rail { left:calc(100% + 16px); }
+}
+.rail-inner { position:sticky; top:calc(var(--header-h) + 20px); max-height:calc(100vh - var(--header-h) - 40px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:2px 4px 8px 0; }
+#article-main .rail-title { margin:0 0 10px; color:var(--ink-muted); font-size:12px; font-weight:700; letter-spacing:.08em; line-height:1.4; }
+#article-main .toc-rail ol, #article-main .related-rail ul { margin:0; padding:0; }
+#article-main .toc-rail ol { border-left:1px solid var(--rule); }
+#article-main .toc-rail li, #article-main .related-rail li { list-style:none; margin:0; }
+.toc-rail a { display:block; margin-left:-1px; padding:6px 8px 6px 12px; border-left:2px solid transparent; color:var(--ink-muted); font-size:13px; line-height:1.55; text-decoration:none; transition:color .15s ease, background .15s ease; }
+.toc-rail a:hover { color:var(--ink); background:rgba(37,35,31,.04); }
+.toc-rail a.active { color:var(--brand-red); border-left-color:var(--brand-red); background:rgba(255,51,95,.06); font-weight:700; }
+.toc-rail a:focus-visible, .related-item:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+#article-main .related-rail li + li { margin-top:16px; padding-top:16px; border-top:1px solid var(--rule); }
+.related-item { display:block; color:var(--ink); font-size:13px; font-weight:700; line-height:1.55; text-decoration:none; }
+.related-item .article-thumb { margin-bottom:8px; }
+.related-item:hover .related-title { color:var(--brand-red); }
+/* 縦の短い画面（ノートPC など）では、関連記事3本がサムネ付きだと入りきらないので、題だけにする。 */
+@media (max-height: 759px) { .related-item .article-thumb { display:none; } }
+</style></head><body>  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NNQDZVDZ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="header">
+    <a href="/" id="logo">
+      <span id="logo-icon">Ai</span>
+      <div id="logo-group">
+        <span id="logo-text">AI Navigator</span>
+        <span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>
+      </div>
+    </a>
+
+    <nav id="tabbar">
+      <a class="tab-btn" href="/">🏠 TOP</a>
+      <a class="tab-btn" href="/news">📰 AIニュース</a>
+      <a class="tab-btn" href="/daily/">🌅 朝刊</a>
+      <a class="tab-btn active" href="/articles/">📝 記事</a>
+      <a class="tab-btn" href="/about">🛠️ 作り方</a>
+    </nav>
+
+    <div style="flex-shrink:0; width:1px;"></div>
+  </header>
+
+  <!-- ボトムナビ -->
+  <nav id="bottom-nav">
+    <a class="bnav-item" href="/">
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label">TOP</span>
+    </a>
+    <a class="bnav-item" href="/news">
+      <span class="bnav-icon">📰</span>
+      <span class="bnav-label">ニュース</span>
+    </a>
+    <a class="bnav-item" href="/daily/">
+      <span class="bnav-icon">🌅</span>
+      <span class="bnav-label">朝刊</span>
+    </a>
+    <a class="bnav-item active" href="/articles/">
+      <span class="bnav-icon">📝</span>
+      <span class="bnav-label">記事</span>
+    </a>
+    <a class="bnav-item" href="/about">
+      <span class="bnav-icon">🛠️</span>
+      <span class="bnav-label">作り方</span>
+    </a>
+  </nav>
+
+<main id="article-main"><nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け</nav><div class="eyebrow">AI実録</div><h1>AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け</h1><div class="article-meta">確認日 2026-12-11 ・ 公開 2026-12-11 ・ AI Navigator</div><aside class="author-box" aria-label="この記事を書いた人"><div class="author-text"><p class="author-line"><span class="author-label">書いた人</span><a href="/about#operator">tomomo</a><span class="author-role">（AI Navigator 運営）</span></p><p class="author-bio">AIと仕事の道具を自分の仕事で試し、分かったことを書いています。</p></div><p class="author-follow"><a class="follow-chip" href="https://x.com/AINavigatorJP" target="_blank" rel="noopener">X<span class="vh">（新しいタブで開く）</span></a><a class="follow-chip" href="https://www.threads.com/@nori12162" target="_blank" rel="noopener">Threads<span class="vh">（新しいタブで開く）</span></a></p></aside><figure class="article-hero"><img class="article-thumb" src="/assets/ai-browser-tools-ogp.webp" alt="AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け" width="1200" height="630" loading="eager" decoding="async"></figure><aside class="answer"><span class="answer-label">先に結論</span>AIにブラウザ操作をさせる道具は、「自分のログインを使うか」「作業中の画面を取られてよいか」「ブラウザの外のアプリも触るか」の3つで選ぶと迷いにくくなります。私の運用では、自分のアカウントでいつものサイトを触る作業はego lite、ログインの要らない決まった手順のくり返しはagent-browser、ブラウザの外のアプリはcua-driverに分けています。この3つとは別に、普段のChromeを見ながら任せるClaude in Chromeや、クラウドで動くGeminiのTaskもあります。どの道具もログイン・人間確認・ブラウザの許可の確認では止まるので、そこは人が押す前提で組みます。</aside><details class="article-toc" open><summary>目次</summary><ol><li><a href="#sec-1">結論：AIのブラウザ操作は「3つの問い」で道具を選ぶ</a></li><li><a href="#sec-2">AIのブラウザ操作ツール4つの比較表</a></li><li><a href="#sec-3">道具ごとの向き・不向き（実際に使った場面）</a></li><li><a href="#sec-4">迷った時の選び方の順番</a></li><li><a href="#sec-5">つまずきやすい所と対策</a></li><li><a href="#sec-6">よくある質問</a></li><li><a href="#sec-7">まとめ</a></li><li><a href="#sec-8">次に読む</a></li></ol></details><script>(function(){const toc=document.currentScript.previousElementSibling;const mobile=window.matchMedia("(max-width: 768px)");function update(){toc.open=!mobile.matches;} update();if(mobile.addEventListener) mobile.addEventListener("change",update);else if(mobile.addListener) mobile.addListener(update);})();</script><nav class="toc-rail" aria-label="目次"><div class="rail-inner"><p class="rail-title">目次</p></div></nav><script>(function(){var nav=document.currentScript.previousElementSibling,src=document.querySelector(".article-toc ol");if(!src)return;nav.querySelector(".rail-inner").appendChild(src.cloneNode(true));nav.parentNode.classList.add("has-toc-rail");})();</script><article class="article-body"><p>AIにブラウザ操作を任せる道具は、<a class="ext-link" href="https://claude.com/claude-in-chrome" target="_blank" rel="noopener">Claude in Chrome<span class="vh">（新しいタブで開く）</span></a>、<a class="ext-link" href="https://agent-browser.dev/" target="_blank" rel="noopener">agent-browser<span class="vh">（新しいタブで開く）</span></a>、<a class="ext-link" href="https://lite.ego.app/ja" target="_blank" rel="noopener">ego lite<span class="vh">（新しいタブで開く）</span></a>、<a class="ext-link" href="https://github.com/microsoft/playwright-mcp" target="_blank" rel="noopener">Playwright MCP<span class="vh">（新しいタブで開く）</span></a>、Computer Use（AIが画面を見てパソコンを操作する技術）を使う道具と複数あり、名前だけでは違いが分かりません。実際に使うと「作業中の画面を取られる」「ログインで止まる」「ロボット対策で弾かれる」の3つの壁にぶつかります。</p>
+<p>私はこのサイト（AI Navigator）の運営をAIに手伝わせる中で、<strong>ego lite・agent-browser・<a class="ext-link" href="https://cua.ai/docs/cua-driver" target="_blank" rel="noopener">cua-driver<span class="vh">（新しいタブで開く）</span></a>・Claude in Chrome</strong>の4つを使ったり試したりしてきました。2026年12月11日には、実際に止まった場面をきっかけに使い分けを決め直しています。この記事では、2026年12月11日に確認した公式情報と、その時々の記録をもとに4つを比べ、それぞれの特徴と迷った時の選び方のポイントをまとめます。</p>
+<h2 id="sec-1">結論：AIのブラウザ操作は「3つの問い」で道具を選ぶ</h2>
+<p>AIにブラウザを操作させる道具の違いは、性能の上下よりも「どのブラウザを、誰のログインで、どの画面で動かすか」にあります。どれも「AIが画面を読み、クリックや入力を実行する」という仕組みは似ていますが、作業の内容によって向き不向きがはっきり分かれます。迷ったら以下の3つを順に問います。</p>
+<ol><li><strong>自分のログインを使うか</strong>：自分のアカウントで社内システムの管理画面やSNSを触るなら、ログイン状態をそのまま使える道具が必要です</li><li><strong>作業中の画面を取られてよいか</strong>：AIの作業中も自分が別の作業を続けるなら、裏で動く道具が必要です</li><li><strong>ブラウザの外も触るか</strong>：Excelや設定画面などデスクトップのアプリまで触るなら、ブラウザ専用の道具では届きません</li></ol>
+<figure class="article-image"><img src="/assets/ai-browser-tools-choose.webp" alt="AIにブラウザ操作をさせる道具を3つの問いで選ぶ流れ。APIで済むならブラウザを使わない。自分のログインが要るならego lite、ログイン不要の決まった手順のくり返しならagent-browser、ブラウザの外のアプリならcua-driver（2026年12月11日に決めた使い分け）"></figure>
+<p>この3つで、私の運用は次のように分けています（2026年12月11日に決めた使い分け）。</p>
+<div class="table-wrap"><table><thead><tr><th>場面</th><th>使う道具</th></tr></thead><tbody><tr><td>自分のアカウントでいつものサイトを触る（Gemini、SEOツール、note、GA4の画面など）</td><td><strong>ego lite</strong>（基本はこれ）</td></tr><tr><td>ログインの要らない決まった手順のくり返し（公開ページの見え方の確認、たくさんのページを順に開いて撮る など）</td><td><strong>agent-browser</strong></td></tr><tr><td>ブラウザの外のアプリ（Excel、Windowsの設定、デスクトップのアプリ）</td><td><strong>cua-driver</strong></td></tr></tbody></table></div>
+<p>あわせて、AIがego lite以外の道具を使う時は、先に私に伝えてから使う決まりにしています。SNSの予約投稿やGA4・Search Consoleの数字のように<strong>APIで済む作業は、そもそもブラウザを使わせません</strong>。</p>
+<h2 id="sec-2">AIのブラウザ操作ツール4つの比較表</h2>
+<p>4つの道具を「操作する物」「ログイン」「画面を取るか」「速さの手応え」「止まりやすい所」で並べます。速さは今回計測していないため、私の手応えとして書きます。表の下に、私の環境で起きたことと公式の説明を分けて補足します。</p>
+<div class="table-wrap"><table><thead><tr><th>道具</th><th>操作する物</th><th>ログイン</th><th>画面を取るか</th><th>速さの手応え</th><th>止まりやすい所</th></tr></thead><tbody><tr><td>ego lite</td><td>AI用のブラウザ</td><td>移したログインを使う</td><td>取らない</td><td>agent-browserと差なし</td><td>許可の確認</td></tr><tr><td>agent-browser</td><td>テスト用のChrome</td><td>既定は引き継がない</td><td>取らない</td><td>速い</td><td>ロボット対策</td></tr><tr><td>cua-driver</td><td>アプリとブラウザ</td><td>普段のまま</td><td>取った（1回）</td><td>相当速い</td><td>画面の取り合い</td></tr><tr><td>Claude in Chrome</td><td>普段のChrome</td><td>普段のまま</td><td>見える窓で動く</td><td>記録なし</td><td>ログイン・CAPTCHA</td></tr></tbody></table></div>
+<ul><li><strong>ego lite</strong>：Chromiumベースの、AIエージェント向けのブラウザです。Chromeから移したログインを使え、引き継がれないサイトは初回に人が入ります。AIは裏の専用Spaceで動くため、作業中の画面に出てきません。私の環境では、ブラウザが出す許可の確認で止まったことがあります</li><li><strong>agent-browser</strong>：テスト用のChrome（Chrome for Testing）をコマンドで操作します。既定では普段のログインを引き継ぎませんが、専用のプロファイルに人が一度ログインすれば使い回せます（起動中のChromeにつなぐ設定もあります）。画面を出さずに動かせます。InstagramとThreadsは、ロボット対策に弾かれてログインできませんでした</li><li><strong>cua-driver</strong>：デスクトップのアプリと普段のブラウザを、外から操作します。公式は、対応するアプリとOSなら裏で動けると説明していますが、私の環境の1回では、文字を打つたびにChromeが前に出ました</li><li><strong>Claude in Chrome</strong>：普段のChromeに入れる拡張機能で、普段のログインを共有します。見えるChromeのウィンドウで動き、ログインページやCAPTCHAでは一時停止します（公式）。私の環境では、新しいタブがClaudeのタブグループから外れて操作できないことがありました</li></ul>
+<p>ego liteとagent-browserの速さは、前の記事で同じページを1回ずつ測った範囲では大きな差がありませんでした（<a href="https://ai-navigator.dev/articles/claude-code-browser-ego-lite">Claude Codeのブラウザ操作はego liteで</a>）。違いが出るのは速さよりも、ログインの扱いと画面の取り方です。</p>
+<p>料金・対応OS・入れ方は次のとおりです（2026年12月11日に各公式で確認）。</p>
+<div class="table-wrap"><table><thead><tr><th>道具</th><th>提供元</th><th>料金</th><th>対応OS</th></tr></thead><tbody><tr><td>ego lite</td><td>Citro Labs</td><td>無料・登録不要</td><td>macOS、Windows（ベータ版）</td></tr><tr><td>agent-browser</td><td>Vercel Labs</td><td>無料（オープンソース）</td><td>macOS、Linux、Windows</td></tr><tr><td>cua-driver</td><td>Cua（trycua）</td><td>無料（オープンソース）</td><td>macOS、Windows、Linux</td></tr><tr><td>Claude in Chrome</td><td>Anthropic</td><td>有料プラン</td><td>Chromeが動くPC（拡張機能）</td></tr></tbody></table></div>
+<ul><li><strong>ego lite</strong>：<a class="ext-link" href="https://lite.ego.app/download" target="_blank" rel="noopener">公式サイト<span class="vh">（新しいタブで開く）</span></a>からダウンロードしてインストールします。<a class="ext-link" href="https://code.claude.com/docs/ja/overview" target="_blank" rel="noopener">Claude Code<span class="vh">（新しいタブで開く）</span></a>などのエージェントにスキルが自動で入ります。Linux版は時期未定です</li><li><strong>agent-browser</strong>：Apache-2.0のオープンソースです。<a class="ext-link" href="https://agent-browser.dev/installation" target="_blank" rel="noopener">公式の手順<span class="vh">（新しいタブで開く）</span></a>では、<code class="long">npm install -g agent-browser</code> のあと <code>agent-browser install</code> で入れます。Windowsはx64版です</li><li><strong>cua-driver</strong>：MITのオープンソースです。Windowsは<a class="ext-link" href="https://github.com/trycua/cua#cua-driver" target="_blank" rel="noopener">公式のPowerShellの1行<span class="vh">（新しいタブで開く）</span></a>でインストールします。別製品のCua Spacesには有料プランがあります</li><li><strong>Claude in Chrome</strong>：Pro・Max・Ultra・Team・Enterpriseのいずれかが必要で、<a class="ext-link" href="https://chromewebstore.google.com/detail/claude/fcoeoabgfenejglbffodgkkbkcdhcgfn" target="_blank" rel="noopener">Chromeウェブストア<span class="vh">（新しいタブで開く）</span></a>から拡張機能を入れます。Claude Codeから使う場合は、Microsoft Edgeでも動作します</li></ul>
+<p>ego lite・agent-browser・cua-driverは、操作の内容を判断するAI（LLM）を別につないで使うため、AIモデル側の利用料金や契約が道具とは別にかかります。コストは両方を合わせて見ます。Claude in Chromeは、Claudeの有料プランの中で使います。</p>
+<h3>クラウドで動く選択肢：GeminiのTaskのリモート ブラウザ</h3>
+<p>ここまでの4つは、手元のPCでブラウザを動かす道具です。これとは別に、AIのサービス側のクラウドでブラウザを動かす方法もあります。</p>
+<p>GoogleのGeminiアプリの<a class="ext-link" href="https://support.google.com/gemini/answer/17094507?hl=ja" target="_blank" rel="noopener">Task（タスク）<span class="vh">（新しいタブで開く）</span></a>は、Geminiに仕事を割り当てると、パソコンのChromeにつなぐ方法と、<strong>クラウドの別のリモート ブラウザ</strong>を使う方法でウェブサイトを操作します。公式ヘルプ（2026年12月11日確認）によると、リモート ブラウザならデバイスを閉じても処理が続き、ログインが必要なステップではユーザーが引き継ぐまで一時停止します。</p>
+<p>使える条件は、18歳以上で、個人のGoogleアカウントでログインしていること、Geminiの履歴がオンになっていることです。仕事用・学校用のGoogleアカウントでは、現時点では使えません。リモート ブラウザはログイン情報を含むCookieなどを次回用に保存するため、設定から削除することも可能です。</p>
+<p>自分のPCや画面を使わずに任せたい時の選択肢ですが、会社の業務で使うなら、個人のアカウントに限られる点を先に確かめてください。</p>
+<h3>表の外の選択肢：Playwright MCP</h3>
+<p>検索でよく名前が挙がる<strong>Playwright MCP</strong>は、プログラムからブラウザを操作するMicrosoftのライブラリ<a class="ext-link" href="https://playwright.dev/" target="_blank" rel="noopener">Playwright<span class="vh">（新しいタブで開く）</span></a>を、MCP経由でAIにつなぐ道具です。公式のREADME（2026年12月11日確認）によると、Node.js 20以上が必要で、ページをスクリーンショットではなくアクセシビリティツリー（ページの構造をテキストにしたもの）で読み取ります。</p>
+<p>ログインの扱いは3つから選べます。既定はログイン情報を保存する専用のプロファイルで、テスト用に毎回まっさらにする隔離モードや、拡張機能を入れて今動いているChromeやEdgeにつなぐ方法もあります。またREADMEは、コーディングエージェントで使うなら、ツールの定義でコンテキストを消費しにくい「Playwright CLI＋スキル」の方を勧めています。</p>
+<p>私の運用ではPlaywright MCPを使っていないため、この記事の比較表には入れていません。開発やテストのワークフローにブラウザ操作を組み込みたい場合の候補です。</p>
+<h2 id="sec-3">道具ごとの向き・不向き（実際に使った場面）</h2>
+<h3>ego lite：自分のログインでいつものサイトを触る作業</h3>
+<p>ego liteは、AIエージェントのために作られたChromiumベースのブラウザです。公式サイトでは「エージェントは設定なしで接続し、最初からログイン状態で、専用の Space で作業します。操作を奪うことはなく」と説明しています。Chromeからブックマーク・パスワード・Cookieをコピーして移せるため、既存のログインを使って、自分のアカウントで触るサイトをAIに任せやすい道具です。人の作業とAIの作業をSpaceという単位で分ける仕組みで、AIが使っているSpaceは一覧から確かめられます。</p>
+<p>使っていて一番よかったのは、<strong>AIが裏の別のSpaceでブラウザを操作している間も、私は別のブラウザを普通に使えたこと</strong>です（2026年12月5日）。従来のように、AIに任せている間は画面やマウスを譲って待つ、という時間がありません。</p>
+<figure class="article-image"><img src="/assets/ai-browser-tools-spaces.webp" alt="ego liteの画面を2026年12月11日に録画したもの。はじめにAlt+SのSpace一覧で、AIのSpaceに「Running」と出ている所。続けて、左は人がWikipediaを操作しているSpace、右は同じ時刻に裏でAIがAI Navigatorの記事を読み進めているSpace（後半は1.5倍速。人のほかのSpaceはぼかしています）"></figure>
+<p>一方で、止まる場面もあります。2026年12月11日、私の指示でこのサイトの運営を手伝うAIにGeminiの新しい機能を試させた時、ego liteで開いたGeminiのページに<strong>クリップボードの許可の確認</strong>が出て、AIの作業はそこで止まりました。</p>
+<p>また、ego liteはAIの操作中に青い縁や操作バーが画面に重なるため、操作画面の録画には向きません。導入の手順・ログインの受け渡し・録画に向かない理由は、<a href="https://ai-navigator.dev/articles/claude-code-browser-ego-lite">前の記事</a>に詳しくまとめています。</p>
+<h3>agent-browser：ログインの要らない決まった手順のくり返し</h3>
+<p>agent-browserは、Vercel Labsが公開しているオープンソースのブラウザ自動化CLIです。公式のREADMEによると、Rustで作られたプログラムで、<code>snapshot</code>でページを読むと要素ごとに<code>@e1</code>のような番号が付き、AIはその番号を指定して押す・入力する、をコマンド1回ずつくり返します。既定ではテスト用のChrome（Chrome for Testing）を使い、セッションごとに別のブラウザが立ち上がります。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>agent-browser open example.com
+agent-browser snapshot -i
+agent-browser click @e1</code></pre></div>
+<p>私の運用では、公開した記事の見え方の確認（ページの移動とスクリーンショット）や、たくさんのページを順に開いてスクリーンショットを撮る作業に向いています。速く、画面を出さずに動かせるので、決まった手順をくり返す作業ほど便利です。2026年11月29日には、AI専用のプロファイルを用意して私が一度noteへログインしておき、noteへの記事の投稿（見出し画像・ハッシュタグまで）をagent-browserで回しました。</p>
+<p>弱いのは<strong>ロボット対策</strong>です。2026年12月1日、InstagramとThreadsは、agent-browserでも、普段使っている開発ツール（Orca）の内蔵ブラウザでも、ロボット対策に弾かれてログインできませんでした。11月30日には、agent-browserでclaude.aiを開いた時の人間確認も通せませんでした。自分のアカウントで触る作業は、12月5日からego liteに寄せています。</p>
+<h3>cua-driver：ブラウザの外のアプリだけに使う</h3>
+<p>cua-driverは、GitHubのtrycuaが公開しているオープンソースの道具（Cua Driver）です。公式のREADMEでは、macOS・Windows・Linuxのデスクトップのアプリとブラウザを、AIエージェントが調べて操作するための道具と説明しています。対応するアプリとOSなら、ポインタを動かさず、フォーカスも取らずに裏で動ける（background delivery）とされ、公式の対応表では、WindowsのChromeとEdgeについて、文字の入力や裏からのクリックなどが確認済みの操作として並んでいます。ただし同じ対応表には、Windowsでは裏で動くChromiumの一部の操作や、管理者の権限で動くアプリへの操作は、受け付けられないか確認されていない、という注記もあります。</p>
+<p>ただ、私の環境での1回は違いました。2026年12月11日、さきほどのGeminiの試しでego liteが許可の確認で止まったあと、AIは私の普段のChromeをcua-driverで外から操作しました。操作はとても速く、私も「cua-driverって相当操作早くなかった？」と感じました。一方で、<strong>文字を打つたびにChromeが前に出てきて、私の作業画面を取りました</strong>。</p>
+<p>そこで「次からはegoでやって」と伝え、cua-driverはExcel・Windowsの設定・デスクトップのアプリなど、ブラウザの外のアプリだけに使うと決めました。公式の説明と私の1回の結果が違った理由は確かめていません。これは道具の限界と決めつけたものではなく、私の運用のルールです。</p>
+<h3>Claude in Chrome：普段のChromeで、見ながら任せる時</h3>
+<p>Claude in Chromeは、AnthropicのChrome拡張機能です。公式ヘルプ（2026年12月11日確認）によると、有料プラン（Pro・Max・Ultra・Team・Enterprise）で使え、Chromeのサイドパネル、Claude Cowork、Claude Codeから起動できます。Claude Codeの公式ドキュメントでは、Claudeはブラウザのログイン状態を共有し、<strong>操作はリアルタイムで表示されるChromeのウィンドウで実行される</strong>と書かれています。ログインページやCAPTCHAに当たると一時停止して、人に手動で処理するよう求めます。</p>
+<p>Claudeが開いたタブは、セッションごとのタブグループにまとめられます。2026年12月1日、私がInstagramとThreadsの画面を触らせようとした時は、新しいタブがClaudeのタブグループから外れてしまい、操作できませんでした（私が試してやめた1回の出来事で、原因までは追っていません）。</p>
+<p>普段のChromeのログインをそのまま使えて、AIの動きを目で追えるので、自分が見ている画面でAIと一緒に進めたい時や、開発中のWebアプリの動作確認・デバッグに向いています。逆に、AIに任せている間に自分は別の作業をしたい時は、画面が見えるChromeで動く点がぶつかります。なお、Claude Codeから使う場合、APIキーでの認証やWSLでは使えません。</p>
+<h2 id="sec-4">迷った時の選び方の順番</h2>
+<p>道具を選ぶ前に、まず「ブラウザを使わずに済むか」から問います。私はこの順で決めています。</p>
+<ol><li><strong>APIで済むか</strong>：SNSの予約投稿、GA4・Search Consoleの数字の取得など、APIがある作業はブラウザを使わない</li><li><strong>自分のログインが要るか</strong>：要るならego lite</li><li><strong>ログイン不要の決まった手順のくり返しか</strong>：agent-browser。公開ページの確認やスクリーンショットの一括取得など</li><li><strong>ブラウザの外のアプリか</strong>：cua-driver。Excelや設定画面など</li></ol>
+<p>1〜4は私の運用の決まりです。これとは別に、次の2つは私の決まりの外の道具で、公式の説明から見た候補として足しておきます。</p>
+<ul><li><strong>普段のChromeを見ながら一緒に進めたい時</strong>：Claude in Chrome</li><li><strong>自分のPCを閉じても続けてほしい時</strong>：クラウドで動くGeminiのTaskのリモート ブラウザ（個人のGoogleアカウントのみ）</li></ul>
+<p>1つの作業の中で道具を乗り換えると、ログインの状態や画面の扱いが変わることがあります。12月11日も、ego liteからcua-driverへ乗り換えた先で画面を取られました。ego lite以外の道具を使う前にAIが私に伝える決まりにしたのは、この時からです。</p>
+<h2 id="sec-5">つまずきやすい所と対策</h2>
+<h3>ブラウザの許可の確認は人が押す</h3>
+<p>ブラウザが出す「許可しますか？」の確認（12月11日はクリップボードの許可）や、AIにブラウザを使わせてよいかを聞く確認では、AIの作業が止まることがあります。各社の公式も、こうした場面では人に渡す作りにしています。具体的には次のとおりです。</p>
+<ul><li><strong>Claude in Chrome</strong>：ログインページやCAPTCHAに当たると一時停止して、人に処理を求める（Claude Code公式ドキュメント）</li><li><strong>GeminiのTask</strong>：Geminiが初めてウェブをブラウジングする時、Chromeの自動ブラウジングを接続する許可を求める。ログインが要るステップでは人が引き継ぐまで一時停止する（Gemini公式ヘルプ）</li><li><strong>ego lite</strong>：AIが<code>handOff()</code>で止まり、人がそのSpaceを開いて操作したあと、AIに返せる（前の記事）</li></ul>
+<p>対策は、<strong>確認が出たらその場で人へ渡す</strong>ことです。別の道具に乗り換えると、12月11日のように乗り換えた先で別の問題に当たることがあります。このサイトの運営を手伝うAIも、ego liteでログインや人間確認に当たったら、<code>handOff()</code>で私に渡す決まりで動いています。</p>
+<h3>ロボット対策で弾かれる</h3>
+<p>agent-browserのように、まっさらなテスト用のブラウザから始める道具は、ロボット対策の厳しいサイトで止まりやすくなります。私の環境では、InstagramとThreadsはログインできず、claude.aiの人間確認も通せませんでした。</p>
+<p>対策は2つです。1つは、自分のログイン状態を使える道具（ego liteなど）に回し、初回だけ人がログインすること。もう1つは、どうしても通らない画面は人が操作することです。私はThreadsの画面が要る時、AIに無理をさせず自分で撮っています。また、サイトによっては利用規約で自動操作を制限している場合があるため、業務で使う前に対象のサイトの利用規約も確認します。</p>
+<h3>ログインは初回に人が通す</h3>
+<p>普段のログインを使える道具でも、すべてのサイトが最初からログイン済みになるとは限りません。前の記事で試した時、ego liteへ移したログインは、Googleは引き継がれ、claude.aiとMicrosoft 365は引き継がれていませんでした。</p>
+<p>最初から「全部自動でログインできる」と当てにせず、<strong>初回だけは人がログインする手順</strong>で組みます。パスワードや認証コードは、AIとのチャットに貼らないでください。GeminiのTaskの公式ヘルプも、ログイン情報・支払いの詳細・デリケートな情報をタスクのスレッドに直接入力せず、ブラウザ上で直接入力するよう案内しています。</p>
+<h3>ログイン済みのブラウザを任せる時のセキュリティ</h3>
+<p>ログイン済みのブラウザをAIに任せると、AIは人と同じ権限でサイトにアクセスし、操作できます。Claude in Chromeの公式ヘルプは「安全分類器で強化されていますが、リスクがあります」と書き、GeminiのTaskの公式ヘルプは、ウェブページやメールに隠れた悪意のある指示でAIに意図しない動作をさせる<strong>プロンプトインジェクション</strong>の例（メールやドキュメントの個人情報を一般公開の外部サイトに投稿する、など）を挙げ、AIが意図しない動作をする可能性があると説明しています。同じヘルプは「意図しない有害なアクションを防ぐうえでユーザーによる監視が重要となります」とも書いています。</p>
+<ul><li>触らせるサイトとアカウントを絞る</li><li>送信・支払い・公開・設定の変更など、取り消せない最後のボタンは人が押す（フォームの送信も含める）</li><li>タスクが完了したら、保存されたブラウザのデータを必要に応じて削除する（GeminiのTaskは設定から削除できる）</li></ul>
+<p>ego liteの公式サイトも、請求書の取得や突き合わせはAIに任せても「承認と支払いは引き続きあなたが行います」と書いています。どの道具でも、取り消せない操作の確認は人が行う前提で使います。</p>
+<h2 id="sec-6">よくある質問</h2>
+<h3>AIにブラウザ操作をさせる無料の道具はありますか？</h3>
+<p>あります。ego liteは無料でアカウント登録も不要、agent-browserとcua-driverはオープンソースで無料です（2026年12月11日時点の公式情報）。Claude in ChromeはAnthropicの有料プランが必要です。ego lite・agent-browser・cua-driverは、つなぐAIモデル側の利用料金が別にかかります。</p>
+<h3>Claude in Chromeとego liteは何が違いますか？</h3>
+<p>どちらも自分のログイン状態を使えますが、動く場所が違います。Claude in Chromeは普段のChromeの見えるウィンドウで動くため、AIの動きを目で追えます。ego liteはAI用の別のSpaceで裏で動くため、AIの作業中も人は別の作業を続けられます。</p>
+<h3>agent-browserでInstagramやThreadsにログインできないのはなぜですか？</h3>
+<p>私の環境（2026年12月1日）では、ロボット対策に弾かれてログインできませんでした。原因の詳細までは確かめていません。ロボット対策の厳しいサイトは、自分のログイン状態を使える道具に回すか、人が操作すると止まりにくくなります。</p>
+<h3>cua-driverでブラウザを操作しても大丈夫ですか？</h3>
+<p>公式は、対応するアプリとOSなら裏で動けると説明しています。ただ私の環境では、Chromeに文字を打たせた時にChromeが前に出て作業画面を取られたため、ブラウザの操作には使わず、ブラウザの外のアプリだけに使っています。</p>
+<h3>Playwright MCPとの違いは何ですか？</h3>
+<p>Playwright MCPは、Playwrightのブラウザ自動化をMCPでAIにつなぐ道具で、Node.js 20以上が必要です。既定ではログイン情報を保存する専用のプロファイルで動き、テスト用の隔離モードや、拡張機能で今動いているブラウザにつなぐ方法も選べます。私は使っていないため比較表には入れていませんが、開発やテストの自動化に組み込みたい場合の候補です。</p>
+<h3>WindowsとMacのどちらでも使えますか？</h3>
+<p>ego liteはmacOSとWindows（ベータ版）、agent-browserとcua-driverはmacOS・Windows・Linuxに対応しています。Claude in ChromeはChromeが動くPCで使えます（Claude Codeから使う場合はWSLを除く）。</p>
+<h2 id="sec-7">まとめ</h2>
+<ul><li><strong>3つの問いで選ぶ</strong>：自分のログインを使うか、画面を取られてよいか、ブラウザの外も触るか</li><li><strong>ego lite</strong>：自分のアカウントでいつものサイトを触る作業の基本。AIが裏で動く間も、人は別のブラウザを普通に使える</li><li><strong>agent-browser</strong>：ログインの要らない決まった手順のくり返しに。速いが、ロボット対策の厳しいサイトでは止まりやすい</li><li><strong>cua-driver</strong>：ブラウザの外のアプリだけに。私の環境ではブラウザの文字入力で画面を取られた</li><li><strong>Claude in Chrome</strong>：私の決まりの外の候補。普段のChromeでAIの動きを見ながら一緒に進める時に</li><li><strong>止まる所は人が押す</strong>：ログイン・人間確認・ブラウザの許可の確認は、その場で人へ渡す</li></ul>
+<p>まずは、自分が任せたい作業を1つ選び、「ログインが要るか」「画面を取られてよいか」の2つだけ書き出してみてください。それだけで、試す道具をかなり絞り込めます。AIエージェントやAIブラウザを業務へ取り入れる順番は、今後まとめるAI独学ロードマップの記事でも整理していきます。</p>
+<h2 id="sec-8">次に読む</h2>
+<ul><li><a href="https://ai-navigator.dev/articles/claude-code-browser-ego-lite">Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</a></li><li><a href="https://ai-navigator.dev/articles/threads-scheduled-post">Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点</a></li><li><a href="https://ai-navigator.dev/articles/1password-browser-extension">1Passwordの拡張機能が毎回パスワードを聞く時の直し方</a></li></ul></article><aside class="follow-box" aria-label="フォローのご案内"><p class="follow-title">朝刊や新しい記事は、XとThreadsでお知らせしています</p><p class="follow-text">この記事は、AI Navigator 運営のtomomoが書きました。フォローすると、次の記事を見逃しません。</p><p class="follow-buttons"><a class="follow-btn" href="https://x.com/AINavigatorJP" target="_blank" rel="noopener">Xでフォロー<span class="vh">（新しいタブで開く）</span></a><a class="follow-btn" href="https://www.threads.com/@nori12162" target="_blank" rel="noopener">Threadsでフォロー<span class="vh">（新しいタブで開く）</span></a></p></aside><section class="sources"><h2>出典</h2><ul><li><a target="_blank" rel="noopener noreferrer" href="https://lite.ego.app/ja">ego(lite) 公式トップページ（日本語）</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://lite.ego.app/download">Download ego(lite) | ego(lite) 公式ダウンロード・FAQ</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/vercel-labs/agent-browser">vercel-labs/agent-browser | GitHub</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/trycua/cua">trycua/cua（Cua Driver） | GitHub</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://cua.ai/docs/cua-driver/concepts/platform-support">Platform support | Cua Driver 公式ドキュメント</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.claude.com/ja/articles/12012173-claude-in-chrome-%E3%81%AE%E4%BD%BF%E3%81%84%E6%96%B9">Claude in Chrome の使い方 | Claude ヘルプセンター</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/ja/chrome">Chrome で Claude Code を使用する | Claude Code 公式ドキュメント</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.google.com/gemini/answer/17094507?hl=ja">Gemini アプリでタスクとワークフローを管理する | Gemini アプリ ヘルプ</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/microsoft/playwright-mcp">microsoft/playwright-mcp | GitHub</a></li></ul></section><aside class="related-rail" aria-label="関連記事"><div class="rail-inner"><p class="rail-title">関連記事</p><ul><li><a class="related-item" href="/articles/claude-code-browser-ego-lite"><img class="article-thumb" src="/assets/claude-code-browser-ego-lite-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</span></a></li><li><a class="related-item" href="/articles/threads-scheduled-post"><img class="article-thumb" src="/assets/threads-scheduled-post-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点</span></a></li><li><a class="related-item" href="/articles/1password-browser-extension"><img class="article-thumb" src="/assets/1password-browser-extension-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">1Passwordの拡張機能が毎回パスワードを聞く時の直し方</span></a></li></ul></div></aside><script>(function(){
+var nav=document.querySelector(".toc-rail");if(!nav)return;
+var box=nav.querySelector(".rail-inner"),links=[].slice.call(nav.querySelectorAll('a[href^="#"]'));if(!links.length)return;
+var heads=links.map(function(a){return document.getElementById(a.getAttribute("href").slice(1));});
+var cur=-2,pinned=-1,queued=false;
+function line(){var h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h"))||58;return h+Math.min(140,window.innerHeight*0.3);}
+function mark(i){if(i===cur)return;cur=i;
+links.forEach(function(a,j){if(j===i){a.classList.add("active");a.setAttribute("aria-current","location");}else{a.classList.remove("active");a.removeAttribute("aria-current");}});
+if(box.scrollHeight<=box.clientHeight)return;if(i<0){box.scrollTop=0;return;}
+var a=links[i],t=a.offsetTop,b=t+a.offsetHeight;
+if(t<box.scrollTop+40)box.scrollTop=t-40;else if(b>box.scrollTop+box.clientHeight-16)box.scrollTop=b-box.clientHeight+16;}
+function update(){queued=false;if(!nav.offsetWidth)return;
+if(pinned>=0){var r=heads[pinned]?heads[pinned].getBoundingClientRect():null;if(r&&r.top>=0&&r.top<window.innerHeight){mark(pinned);return;}pinned=-1;}
+var y=line(),i=-1,k;for(k=0;k<heads.length;k++){if(heads[k]&&heads[k].getBoundingClientRect().top<=y)i=k;else break;}
+var doc=document.documentElement;
+if(i<heads.length-1&&window.innerHeight+window.pageYOffset>=doc.scrollHeight-4){for(k=heads.length-1;k>i;k--){if(heads[k]&&heads[k].getBoundingClientRect().top<window.innerHeight){i=k;break;}}}
+mark(i);}
+function queue(){if(!queued){queued=true;requestAnimationFrame(update);}}
+links.forEach(function(a,i){a.addEventListener("click",function(){pinned=i;cur=-2;mark(i);});});
+["wheel","touchstart","keydown"].forEach(function(t){window.addEventListener(t,function(){pinned=-1;},{passive:true});});
+window.addEventListener("scroll",queue,{passive:true});window.addEventListener("resize",queue);queue();
+})();</script><script>(function(){
+function fallback(text){var t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(t);return ok?Promise.resolve():Promise.reject();}
+function show(btn,msg,ok){clearTimeout(btn._t);btn.textContent=msg;btn.classList.toggle("copied",ok);btn._t=setTimeout(function(){btn.textContent="コピー";btn.classList.remove("copied");},1600);}
+document.querySelectorAll(".code-block .copy-btn").forEach(function(btn){btn.setAttribute("aria-live","polite");btn.addEventListener("click",function(){
+var text=btn.closest(".code-block").querySelector("code").textContent.replace(/\n+$/,"");
+var p=(navigator.clipboard&&window.isSecureContext)?navigator.clipboard.writeText(text).catch(function(){return fallback(text);}):fallback(text);
+p.then(function(){show(btn,"コピーしました",true);},function(){show(btn,"コピーできません",false);});});});
+})();</script><script>(function(){
+var imgs=document.querySelectorAll(".article-body figure.article-image > img");
+if(!imgs.length||typeof HTMLDialogElement!=="function")return;
+var icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
+var dlg=document.createElement("dialog");dlg.className="zoom-dialog";dlg.setAttribute("aria-label","画像の拡大表示");
+dlg.innerHTML='<button type="button" class="zoom-close" aria-label="閉じる">×</button><figure class="zoom-stage"><img alt=""><figcaption></figcaption></figure>';
+document.body.appendChild(dlg);
+var big=dlg.querySelector("img"),cap=dlg.querySelector("figcaption"),closeBtn=dlg.querySelector(".zoom-close"),opener=null,saved=null;
+function lock(){if(saved)return;var w=window.innerWidth-document.documentElement.clientWidth;saved=[document.documentElement.style.overflow,document.body.style.overflow,document.body.style.paddingRight];document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";if(w>0)document.body.style.paddingRight=w+"px";}
+function unlock(){if(!saved)return;document.documentElement.style.overflow=saved[0];document.body.style.overflow=saved[1];document.body.style.paddingRight=saved[2];saved=null;}
+function open(img,btn){opener=btn;big.src=img.currentSrc||img.src;big.alt=img.alt;cap.textContent=img.alt;cap.hidden=!img.alt;lock();dlg.showModal();closeBtn.focus();}
+dlg.addEventListener("click",function(){dlg.close();});
+dlg.addEventListener("close",function(){if(dlg.open)return;unlock();big.removeAttribute("src");if(opener)opener.focus();opener=null;});
+imgs.forEach(function(img){
+var btn=document.createElement("button");btn.type="button";btn.className="zoom-trigger";btn.setAttribute("aria-haspopup","dialog");
+btn.setAttribute("aria-label","画像を拡大して見る"+(img.alt?"："+img.alt:""));
+img.parentNode.insertBefore(btn,img);btn.appendChild(img);
+var hint=document.createElement("span");hint.className="zoom-hint";hint.setAttribute("aria-hidden","true");hint.innerHTML=icon+"拡大";btn.appendChild(hint);
+btn.addEventListener("click",function(){open(img,btn);});});
+})();</script></main>
+  <footer id="site-footer">
+    <p class="footer-title">AI Navigator</p>
+    <p class="footer-desc">AIを仕事で使いこなすための情報マガジン。記事は、運営者が自分の仕事で実際に試した結果をもとに書いています。</p>
+    <p class="footer-meta">運営: tomomo / <a href="/">TOP</a> / <a href="/news">AIニュース</a> / <a href="/articles/">記事</a> / <a href="/official">リリースノート</a> / <a href="/about">作り方</a> / <a href="/privacy">プライバシーポリシー</a> / <a href="/about#operator">運営者情報</a></p>
+  </footer>
+</body></html>

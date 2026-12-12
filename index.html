@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <!-- 旧ドメイン(ai-news-eev.pages.dev)からの来訪を独自ドメインへ転送する。
+       note記事・過去のSNS投稿に旧URLが残っており、Cloudflare Pagesでは
+       pages.dev を301転送する手段が無いため（2026-08-16に_redirects・
+       Redirect Rulesの両方を実測して不可を確認）、クライアント側で転送する。
+       GA4より前に置き、旧ドメインでの計測発火とチラつきを防ぐ。 -->
+  <script>
+    (function () {
+      if (location.hostname === "ai-news-eev.pages.dev") {
+        location.replace("https://ai-navigator.dev" + location.pathname + location.search + location.hash);
+      }
+    })();
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NNQDZVDZ');</script>
+  <!-- End Google Tag Manager -->
+  <script>
+    // GTM移行後もJS側の gtag(...) 呼び出しを生かすためのスタブ。
+    // 実体は dataLayer.push なので、GTM がそのまま受け取る。
+    // ⚠️ これを消すと app.js の typeof ガードが false になり
+    //    select_content / select_item が静かに停止する（JSエラーは出ない）。
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+  </script>
+  <title>AI Navigator — AIを仕事で使いこなすための情報マガジン</title>
+  <meta name="description" content="AIを仕事で使いこなすための情報マガジン。実際に仕事で試して分かった道具の使い方・困った時の直し方の記事と、毎日2回集めるAIニュース・朝刊・リリースノートを載せています。">
+  <meta property="og:title" content="AI Navigator — AIを仕事で使いこなすための情報マガジン">
+  <meta property="og:description" content="AIを仕事で使いこなすための情報マガジン。実際に仕事で試して分かった道具の使い方・困った時の直し方の記事と、毎日2回集めるAIニュース・朝刊・リリースノートを載せています。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ai-navigator.dev/">
+  <meta property="og:image" content="https://ai-navigator.dev/ogp.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AI Navigator — AIを仕事で使いこなすための情報マガジン">
+  <meta name="twitter:description" content="AIを仕事で使いこなすための情報マガジン。仕事で試した道具の使い方の記事と、毎日のAIニュース・朝刊を載せています。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- h1（サイト名）を画面に出さない指定。style.css はキャッシュで古い版が残ることがあるので、この HTML に持たせる（2026-12-12） -->
+  <style>.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }</style>
+  <link rel="canonical" href="https://ai-navigator.dev/">
+  <!-- Google Search Console 所有権確認（parse_news.pyのマーカー外に置き永続させる） -->
+  <meta name="google-site-verification" content="sMyt7yNITx-OGEmHm53QLi_ijx-3gliF_lUvUbxhm18" />
+  <!-- JSON_LD:start -->
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "WebSite", "name": "AI Navigator", "description": "中小企業の経営者・現場担当者向けAIビジネスニュース。", "url": "https://ai-navigator.dev/", "inLanguage": "ja"}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "CollectionPage", "name": "AI Navigator — 2026-12-12 のAIニュース", "description": "AIビジネスニュースを毎日自動収集・要約配信。", "url": "https://ai-navigator.dev/", "dateModified": "2026-12-12T22:19:35.990944+09:00", "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Introducing GPT‑6.3 Astra", "url": "https://openai.com/index/introducing-gpt-6-3-astra"}, {"@type": "ListItem", "position": 2, "name": "Trusted agents need trusted content: Azure Document Intelligence", "url": "https://devblogs.microsoft.com/foundry/trusted-agents-need-trusted-content-whats-new-in-azure-document-intelligence-and-content-understanding/"}, {"@type": "ListItem", "position": 3, "name": "ChatGPT・Claudeに「今日の適時開示」を聞く — 日本株のMCPコネクタ", "url": "https://zenn.dev/tickercode/articles/tickercode-mcp-disclosure"}, {"@type": "ListItem", "position": 4, "name": "Meta最新「Muse API」の思考トークン活用術", "url": "https://zenn.dev/tetoka_po/articles/meta-muse-api-python-routing"}, {"@type": "ListItem", "position": 5, "name": "Claude Codeの rm -rf・git push の前で「許可しますか？」を出すフック", "url": "https://zenn.dev/ai_ops_memo/articles/3df2b0fe2e69ae"}, {"@type": "ListItem", "position": 6, "name": "ローカルLLMの日本語崩壊を93%止める技術", "url": "https://zenn.dev/moonpour_c/books/7b46ae53a93085"}, {"@type": "ListItem", "position": 7, "name": "Midjourney V9 アップデート", "url": "https://the-decoder.com/midjourney-is-back-with-a-major-v9-update-to-its-ai-image-generator/"}, {"@type": "ListItem", "position": 8, "name": "Qwen-SVG：画像・動画・音声を「コード」で生成する新モデル", "url": "https://the-decoder.com/alibabas-qwen-team-unveils-qwen-svg-an-ai-model-that-generates-images-animation-text-and-sound-as-code/"}, {"@type": "ListItem", "position": 9, "name": "magnitudedev/magnitude ⭐注目リポジトリ", "url": "https://github.com/magnitudedev/magnitude"}, {"@type": "ListItem", "position": 10, "name": "OpenUI：次世代のUI生成標準", "url": "https://github.com/thesysdev/openui"}, {"@type": "ListItem", "position": 11, "name": "非エンジニアの事業者のための Claude Code 入門", "url": "https://zenn.dev/keihayama/books/c73cd5566886a8"}, {"@type": "ListItem", "position": 12, "name": "日本の祝日ルールに基づいた営業日計算ツール（HTML1枚）", "url": "https://zenn.dev/jissen_money/articles/fa8f42794a724c"}, {"@type": "ListItem", "position": 13, "name": "複数PDFから特定の語を探してCSVに一覧化するスクリプト", "url": "https://zenn.dev/noa_senn/articles/python-pdf-text-search-pdfplumber"}, {"@type": "ListItem", "position": 14, "name": "全銀ファイルの検証をブラウザだけで完結させるツール", "url": "https://note.com/aisupportworks/n/n947197450c97"}, {"@type": "ListItem", "position": 15, "name": "FigmaのデザインをClaude Codeで即座にWebページ化", "url": "https://note.com/haru_webai/n/nd2d2f14ce60b"}, {"@type": "ListItem", "position": 16, "name": "Googleスプレッドシート×GAS自動処理コード量産プロンプト", "url": "https://note.com/quirky_frog4014/n/n5e622eecfe07"}, {"@type": "ListItem", "position": 17, "name": "社内の「自動化」通販カタログ 2026冬号", "url": "https://note.com/futuresky/n/n631406d4fa8f"}, {"@type": "ListItem", "position": 18, "name": "AIにテストを任せる前に「境界線」を引く重要性", "url": "https://zenn.dev/headwaters/articles/ae60b6eb8dc1f3"}, {"@type": "ListItem", "position": 19, "name": "AIスキル実行時の自動フィードバックシステム", "url": "https://zenn.dev/aiforall/articles/77f98077c0aa88"}, {"@type": "ListItem", "position": 20, "name": "「これ先月も頼んだ」を自動化する作業レシピ作成", "url": "https://zenn.dev/nttdata_tech/articles/6f1f0d829575e3"}, {"@type": "ListItem", "position": 21, "name": "How Mozilla used GPT-6 Cyber to find 146 Firefox bugs", "url": "https://openai.com/business/customer-stories/mozilla-firefox-security"}, {"@type": "ListItem", "position": 22, "name": "タスクを割り振る開発は終わった", "url": "https://zenn.dev/awesome_kou/articles/end-of-task-assignment-dev"}, {"@type": "ListItem", "position": 23, "name": "Nearly every scenario in Anthropic's new paper ends in an AI explosion by 2029", "url": "https://the-decoder.com/nearly-every-scenario-in-anthropics-new-paper-ends-in-an-ai-explosion-by-2029/"}, {"@type": "ListItem", "position": 24, "name": "TRACE Act：中国モデル規制がビジネスに与える影響", "url": "https://dev.to/guiadeti/trace-act-pode-ampliar-controles-sobre-modelos-chineses-e-suas-derivacoes-1a8h"}, {"@type": "ListItem", "position": 25, "name": "SpaceX流の熱ポンプ技術でデータセンターを冷却するスタートアップが320億円調達", "url": "https://techcrunch.com/2026/12/11/spacex-inspired-heat-pump-startup-raises-320m-to-cool-data-centers/"}, {"@type": "ListItem", "position": 26, "name": "AI時代の私の勉強法", "url": "https://qiita.com/shivvvvvv/items/b8abc77db8e755aa3167"}, {"@type": "ListItem", "position": 27, "name": "「素のパラドックス」— AIに\"素でいい\"と言ったら、全員似てきた話", "url": "https://zenn.dev/mimitabu/articles/a5ed4be012c9f9"}, {"@type": "ListItem", "position": 28, "name": "AIに値段を作らせない — 誤判定から学んだ「裏取り」の設計", "url": "https://zenn.dev/parasite_notify/articles/e37d3aedf06618"}, {"@type": "ListItem", "position": 29, "name": "12時間の朗読を聴かせたのに「あおい」が言えなかった話", "url": "https://qiita.com/taguchi_sapeet/items/472cc93e72eaf0b72f69"}, {"@type": "ListItem", "position": 30, "name": "実践者の「勘所」を数値化したら、生き残ったのは2つだった", "url": "https://zenn.dev/dgtl_chika/articles/human-eyes-ablation"}]}}
+</script>
+<!-- JSON_LD:end -->
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NNQDZVDZ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <!-- ヘッダー: ロゴ | タブ | 検索 -->
+  <header id="header">
+    <a href="/" id="logo">
+      <span id="logo-icon">Ai</span>
+      <div id="logo-group">
+        <span id="logo-text">AI Navigator</span>
+        <span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>
+      </div>
+    </a>
+
+    <nav id="tabbar">
+      <a class="tab-btn active" href="/">🏠 TOP</a>
+      <a class="tab-btn" href="/news">📰 AIニュース</a>
+      <a class="tab-btn" href="/daily/">🌅 朝刊</a>
+      <a class="tab-btn" href="/articles/">📝 記事</a>
+      <a class="tab-btn" href="/about">🛠️ 作り方</a>
+    </nav>
+
+    <div style="flex-shrink:0; width:1px;"></div>
+  </header>
+
+  <!-- ボトムナビ -->
+  <nav id="bottom-nav">
+    <a class="bnav-item active" href="/">
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label">TOP</span>
+    </a>
+    <a class="bnav-item" href="/news">
+      <span class="bnav-icon">📰</span>
+      <span class="bnav-label">ニュース</span>
+    </a>
+    <a class="bnav-item" href="/daily/">
+      <span class="bnav-icon">🌅</span>
+      <span class="bnav-label">朝刊</span>
+    </a>
+    <a class="bnav-item" href="/articles/">
+      <span class="bnav-icon">📝</span>
+      <span class="bnav-label">記事</span>
+    </a>
+    <a class="bnav-item" href="/about">
+      <span class="bnav-icon">🛠️</span>
+      <span class="bnav-label">作り方</span>
+    </a>
+  </nav>
+
+  <!-- ランディング部。可視の main ランドマークは記事一覧側(#main)の1個だけにするため div にする -->
+  <!-- ランディングの主コンテンツ。記事一覧は news.html に分離済みなので、
+       このページの main ランドマークはここ1個だけ -->
+  <main id="landing-main">
+    <section class="top-intro" aria-label="AI Navigatorの案内">
+      <!-- ページの h1 はサイトの名前（ヘッダーのロゴと同じ文）。画面には出さず、見た目はロゴに任せる。朝刊のカードは h2（2026-12-12） -->
+      <h1 class="visually-hidden">AI Navigator — AIを仕事で使いこなすための情報マガジン</h1>
+      <!-- SNS の「AIニュースを更新しました」から来た人が、記事欄の下の朝刊やニュース一覧へすぐ行けるように（2026-12-05） -->
+      <p><span class="top-intro-text">毎朝8時、中小企業のためのAIニュースをAIが選んでお届け</span> <span class="top-intro-links"><a href="#top-morning-edition">今日の朝刊 ↓</a><a href="/news">最新ニュース →</a><a href="/about">このサイトについて</a></span></p>
+    </section>
+
+    <!-- 記事（/articles/）の欄。検索の入口なので案内のすぐ下・朝刊の上に置く（2026-12-05）。
+         一覧は build_articles.py が articles/index.html に埋める
+         #article-index-data を app.js が読んで描く。記事が無い・読めない時は欄ごと隠す -->
+    <section id="top-articles" class="top-section top-articles-section" aria-labelledby="top-articles-title" hidden>
+      <div class="top-section-heading top-section-heading-row">
+        <div>
+          <p class="top-section-kicker">ARTICLES</p>
+          <h2 id="top-articles-title">AIと仕事の道具ガイド</h2>
+          <p class="top-articles-subtitle">実際に仕事で使って分かった、AIと仕事の道具の使い方・困った時の直し方</p>
+        </div>
+        <a class="top-text-link" href="/articles/">すべて見る →</a>
+      </div>
+      <div id="top-articles-list" class="top-articles-list"></div>
+      <!-- 記事を読み終えた人が一覧へ進めるように、最後の記事の下・朝刊の手前にも置く（2026-12-10 友也）。
+           見出し下の「すべて見る →」は残す。本数は app.js が描く時に入れる -->
+      <a id="top-articles-more" class="top-action top-action-subtle top-articles-more" href="/articles/">記事をすべて見る →</a>
+    </section>
+
+    <section id="top-morning-edition" class="top-morning-edition" aria-live="polite">
+      <div class="top-morning-fallback"><p>最新ニュース</p><h2 class="top-morning-title"><a href="/news">AIニュース一覧を見る</a></h2></div>
+    </section>
+
+    <section id="top-new-arrivals" class="top-section top-pick-section" aria-labelledby="new-arrivals-title" hidden>
+      <div class="top-section-heading top-section-heading-row">
+        <div>
+          <p class="top-section-kicker">NEW STORIES</p>
+          <h2 id="new-arrivals-title">新着</h2>
+          <p id="top-new-arrivals-meta" class="top-pick-summary"></p>
+        </div>
+        <a class="top-text-link" href="/news">すべて見る →</a>
+      </div>
+      <div id="top-new-arrivals-articles" class="top-pickup" aria-live="polite"></div>
+    </section>
+
+    <div class="top-editorial-layout">
+      <section class="top-section top-trending-section" aria-labelledby="top-trending-title">
+        <div class="top-section-heading">
+          <p class="top-section-kicker">GitHub Trending（daily + weekly）</p>
+          <h2 id="top-trending-title">今、世界で話題のAIツール</h2>
+          <p class="top-trending-subtitle">エンジニアの間で急上昇中の無料ツール</p>
+        </div>
+        <div id="top-github-trending" class="top-trending-list" aria-live="polite">
+          <p class="top-loading">GitHubの情報を読み込み中...</p>
+        </div>
+      </section>
+
+      <section class="top-section" aria-labelledby="category-explore-title">
+        <div class="top-section-heading">
+          <p class="top-section-kicker">EXPLORE BY TOPIC</p>
+          <h2 id="category-explore-title">カテゴリから探す</h2>
+        </div>
+        <div id="top-category-tiles" class="top-category-grid" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="top-stats-bar" aria-labelledby="top-stats-title">
+      <div class="top-section-heading top-stats-heading">
+        <p class="top-section-kicker">LIVE SNAPSHOT</p>
+        <h2 id="top-stats-title">AI Navigator の今</h2>
+      </div>
+      <div class="top-stats-row">
+<!-- TOP_STATS_BAR:start -->
+        <div class="top-stat"><strong>14,736<small>本</small></strong><span>累計記事数</span></div>
+        <div class="top-stat"><strong>315<small>日分</small></strong><span>カバー期間</span></div>
+        <div class="top-stat"><strong>1日2回</strong><span>更新頻度<br>JST 5:45 / 15:45</span></div>
+        <div class="top-stat"><strong>0<small>分/日</small></strong><span>人の運用作業</span></div>
+        <div class="top-stat"><strong>0<small>円/月</small></strong><span>運営コスト</span></div>
+        <div class="top-stat"><strong>ほぼ0<small>行</small></strong><span>手書きしたコード</span></div>
+<!-- TOP_STATS_BAR:end -->
+      </div>
+    </section>
+
+    <section class="top-section top-how-section" aria-labelledby="top-how-title">
+      <div class="top-section-heading top-centered-heading">
+        <p class="top-section-kicker">HOW IT WORKS</p>
+        <h2 id="top-how-title">ニュースが届くまで</h2>
+      </div>
+      <div class="top-step-list">
+        <div class="top-step"><span>1</span><div><h3>集める</h3><p>毎朝・毎夕、AI企業の公式発表やニュースサイトを自動で巡回します。</p></div></div>
+        <div class="top-step"><span>2</span><div><h3>AIが要約する</h3><p>集めた記事をAI（Gemini）が読んで、日本語でわかりやすく要約・分類します。</p></div></div>
+        <div class="top-step"><span>3</span><div><h3>勝手に公開される</h3><p>要約結果が自動でサイトに反映され、人が触らなくても公開されます。</p></div></div>
+      </div>
+      <p class="top-centered-action"><a class="top-action top-action-secondary" href="/about">このサイトの作り方を見る</a></p>
+    </section>
+
+    <section class="top-section top-note-section" aria-labelledby="top-note-title">
+      <div class="top-section-heading top-centered-heading">
+        <p class="top-section-kicker">MORE ON NOTE</p>
+        <h2 id="top-note-title">noteで詳しく</h2>
+      </div>
+      <div class="top-note-grid">
+        <a class="top-note-card" href="https://note.com/fresh_ixora3727/n/nfb9515e7ff0c?utm_source=ainavigator&amp;utm_medium=top&amp;utm_campaign=about" target="_blank" rel="noopener noreferrer"><span>note / STORY 01</span><h3>コードが1行も読めない私が、AIと言葉だけで155日動くサイトを育てた話</h3><b>読む →</b></a>
+        <a class="top-note-card" href="https://note.com/fresh_ixora3727/n/n1bf62249f3c2?utm_source=ainavigator&amp;utm_medium=top&amp;utm_campaign=about" target="_blank" rel="noopener noreferrer"><span>note / STORY 02</span><h3>毎日のAIニュース47日分を、ウェブサイトにしてみた</h3><b>読む →</b></a>
+      </div>
+    </section>
+
+    <section class="top-site-info" aria-label="AI Navigator サイト情報">
+      <div><strong>AI Navigator</strong><p>中小企業の経営者・現場担当者のためのAIビジネスニュース。</p></div>
+      <!-- 記事数は parse_news.py が TOP_STATS_COUNT マーカー間を自動更新する。手で編集しない -->
+      <dl><div><dt>運営</dt><dd>完全自動</dd></div><div><dt>記事数</dt>
+        <!-- TOP_STATS_COUNT:start -->
+        <dd>14,736本</dd>
+<!-- TOP_STATS_COUNT:end --></div><div><dt>運営開始</dt><dd>2026.01</dd></div></dl>
+    </section>
+  </main><!-- /#landing-main -->
+
+  <div id="article-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close-btn" aria-label="閉じる">✕</button>
+      <div class="modal-thumb-wrap" id="modal-thumb-wrap"></div>
+      <div class="modal-content">
+        <div class="modal-meta" id="modal-meta"></div>
+        <h2 class="modal-title" id="modal-title"></h2>
+        <p class="modal-summary" id="modal-summary"></p>
+        <a class="modal-read-btn" id="modal-read-btn" target="_blank" rel="noopener noreferrer">記事を読む →</a>
+      </div>
+    </div>
+  </div>
+
+  <footer id="site-footer" class="top-site-footer">
+    <div class="footer-column footer-brand-column">
+      <a href="/" class="footer-brand">AI Navigator</a>
+      <p>AIを仕事で使いこなすための情報マガジン</p>
+      <div class="footer-social"><a href="https://x.com/AINavigatorJP" target="_blank" rel="noopener noreferrer">X</a><a href="https://note.com/fresh_ixora3727" target="_blank" rel="noopener noreferrer">note</a></div>
+    </div>
+    <div class="footer-column"><h2>コンテンツ</h2><a href="/">TOP</a><a href="/news">AIニュース</a><a href="/articles/">記事</a><a href="/official">リリースノート</a><a href="/about">作り方</a><a href="https://note.com/fresh_ixora3727" target="_blank" rel="noopener noreferrer">note</a><a href="/privacy">プライバシーポリシー</a></div>
+    <div class="footer-column"><h2>カテゴリ</h2><div id="footer-categories" class="footer-category-links"></div></div>
+    <div class="footer-column"><h2>その他</h2><a href="/about">このサイトの作り方</a><a href="/about">このサイトについて</a><a href="/about#operator">運営者情報</a></div>
+  </footer>
+
+  <script src="app.js"></script>
+  <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "899bb0ef97f74baa90f5584bb37ff9c4"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

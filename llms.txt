@@ -1,0 +1,37 @@
+# AI Navigator
+
+> AIを仕事で使いこなすための情報マガジンです。生成AI・LLM・自動化のニュースとリリース情報を日本語で毎日まとめ、運営者が AI の道具を実際に試した記事も載せています。
+> 中小企業の経営者・現場担当者向けに、現場の言葉で紹介しています。
+
+## サイトの性質
+
+当サイトには2種類の中身があります。
+
+- ニュース・朝刊・公式リリース: 外部メディアの AI ニュースを集め、日本語の要約とカテゴリ分類を付けて毎日配信しています。ニュースの本文は各引用元サイトにあり、当サイトは要約・分類・選定を提供しています。要約・分類は生成 AI が自動で行っています。
+- 記事（/articles/）: 運営者が AI の道具を実際に使って確かめた結果をもとに書いた、当サイト独自の記事です。ツールの使い方・設定・困りごとの直し方を、実際の手順と数字で説明しています。
+
+## 主なページ
+
+- [トップ](https://ai-navigator.dev/): 本日の重要ニュースとピックアップ
+- [ニュース一覧](https://ai-navigator.dev/news): 全カテゴリのAIニュース
+- [公式リリース](https://ai-navigator.dev/official): AI開発ツール・SDKの公式リリースノート
+- [このサイトについて](https://ai-navigator.dev/about): 運営方針と作り方
+- [朝刊](https://ai-navigator.dev/daily/): 毎朝のニュースから仕事に役立つ話題を選んでまとめた号の一覧
+- [プライバシーポリシー](https://ai-navigator.dev/privacy): 計測・広告・アフィリエイトの扱い
+
+## 記事（実体験）
+
+運営者が実際に試した記事です。一覧は https://ai-navigator.dev/articles/ にあります。
+
+- [AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け](https://ai-navigator.dev/articles/ai-browser-tools): AIにブラウザ操作をさせる道具をego lite・agent-browser・cua-driver・Claude in Chromeの4つで比較。ログインを使うか、画面を取られてよいか、ブラウザの外も触るかで選ぶ目安と、止まった場面をまとめます。
+- [1Passwordの拡張機能が毎回パスワードを聞く時の直し方](https://ai-navigator.dev/articles/1password-browser-extension): 1Passwordの拡張機能が毎回パスワードを聞く時は、デスクトップアプリとの連携設定で直せます。ChromeやSafariでの確認手順、追加ブラウザの登録方法、注意点まで解説します。
+- [Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し](https://ai-navigator.dev/articles/mozkey-settings): ローカルAIで文脈補正できる日本語入力IME「Mozkey」のWindows向け設定と入れ方を解説。Win+Spaceで一覧に見当たらない時の確認、最初に見直すライブ変換・Zenz・句読点の単打確定・既定IMEの設定、辞書ツールと通信の確認、手動更新をまとめます。
+- [freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点](https://ai-navigator.dev/articles/freee-mcp-claude-code): freee MCP（freee-mcp）でAIエージェントのClaude Codeからfreee会計を操作する手順を解説。公開中のリモート版とOSS版の違い、2つのアカウントを行き来する実例と安全な使い方をまとめます。
+- [Looker StudioのPDFダウンロードで数字が空白になる時の直し方](https://ai-navigator.dev/articles/looker-studio-pdf-blank): Looker StudioのレポートをPDFでダウンロードすると、数字の枠が空白や「詳細を表示」のまま崩れることがあります。崩れたページだけを「ページを選択」で書き出して差し替える直し方を、公式ヘルプの記載と月次レポートでの実例つきで解説します。
+- [Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順](https://ai-navigator.dev/articles/claude-code-browser-ego-lite): Claude Codeのブラウザ操作で画面を奪われたりログインで止まったりする悩みを、無料のAIブラウザego liteで解決する手順を解説。Claude in Chrome等との違い、Windows導入の罠、実務での手応えと画面録画に向かない弱点をまとめます。
+- [Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点](https://ai-navigator.dev/articles/threads-scheduled-post): Threads（スレッズ）の予約投稿を、無料で使える外部ツールBufferでXと同時に行う方法を画面つきで解説。公式の予約機能との違い、無料プランでできること、チャンネルの接続・投稿枠の設定・日時指定の手順、予約した投稿の確認、文字数や投稿されない時の対処まで、運営者の実例でまとめます。
+- [Google Antigravityの使い方｜日本語化・料金・非エンジニアの実務例](https://ai-navigator.dev/articles/antigravity-usage): Google Antigravityの使い方を2026年11月時点の公式仕様と1年間の実務記録で解説。AppとIDEの選び方、日本語化、無料枠と最新モデル、CLIやMCPの活用、つまずきまで整理します。
+- [Bitwardenから1Passwordへ移行する手順｜パスキーはiPhone転送で移せる](https://ai-navigator.dev/articles/bitwarden-to-1password): Bitwardenから1Passwordへ移行した手順を、2026年10月の実体験で解説します。PCのファイル取り込みではパスキーが移らないため、iPhoneアプリから直接転送しました。二重になった項目の片付け方と、乗り換えた理由も書いています。
+## 更新頻度
+
+1日2回（朝・夕）更新しています。

@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">  <!-- 旧ドメイン(ai-news-eev.pages.dev)からの来訪を独自ドメインへ転送する。
+       note記事・過去のSNS投稿に旧URLが残っており、Cloudflare Pagesでは
+       pages.dev を301転送する手段が無いため（2026-08-16に_redirects・
+       Redirect Rulesの両方を実測して不可を確認）、クライアント側で転送する。
+       GA4より前に置き、旧ドメインでの計測発火とチラつきを防ぐ。 -->
+  <script>
+    (function () {
+      if (location.hostname === "ai-news-eev.pages.dev") {
+        location.replace("https://ai-navigator.dev" + location.pathname + location.search + location.hash);
+      }
+    })();
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NNQDZVDZ');</script>
+  <!-- End Google Tag Manager -->
+  <script>
+    // GTM移行後もJS側の gtag(...) 呼び出しを生かすためのスタブ。
+    // 実体は dataLayer.push なので、GTM がそのまま受け取る。
+    // ⚠️ これを消すと app.js の typeof ガードが false になり
+    //    select_content / select_item が静かに停止する（JSエラーは出ない）。
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+  </script>
+
+<title>Looker StudioのPDFダウンロードで数字が空白になる時の直し方 | AI Navigator</title><meta name="description" content="Looker StudioのレポートをPDFでダウンロードすると、数字の枠が空白や「詳細を表示」のまま崩れることがあります。崩れたページだけを「ページを選択」で書き出して差し替える直し方を、公式ヘルプの記載と月次レポートでの実例つきで解説します。"><meta property="og:title" content="Looker StudioのPDFダウンロードで数字が空白になる時の直し方"><meta property="og:description" content="Looker StudioのレポートをPDFでダウンロードすると、数字の枠が空白や「詳細を表示」のまま崩れることがあります。崩れたページだけを「ページを選択」で書き出して差し替える直し方を、公式ヘルプの記載と月次レポートでの実例つきで解説します。"><meta property="og:type" content="article"><meta property="og:url" content="https://ai-navigator.dev/articles/looker-studio-pdf-blank"><meta property="og:image" content="https://ai-navigator.dev/assets/looker-studio-pdf-blank-ogp.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Looker StudioのPDFダウンロードで数字が空白になる時の直し方"><meta name="twitter:description" content="Looker StudioのレポートをPDFでダウンロードすると、数字の枠が空白や「詳細を表示」のまま崩れることがあります。崩れたページだけを「ページを選択」で書き出して差し替える直し方を、公式ヘルプの記載と月次レポートでの実例つきで解説します。"><meta name="twitter:image" content="https://ai-navigator.dev/assets/looker-studio-pdf-blank-ogp.webp">  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"><link rel="canonical" href="https://ai-navigator.dev/articles/looker-studio-pdf-blank"><script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "Looker StudioのPDFダウンロードで数字が空白になる時の直し方", "description": "Looker StudioのレポートをPDFでダウンロードすると、数字の枠が空白や「詳細を表示」のまま崩れることがあります。崩れたページだけを「ページを選択」で書き出して差し替える直し方を、公式ヘルプの記載と月次レポートでの実例つきで解説します。", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "tomomo", "url": "https://ai-navigator.dev/about#operator", "worksFor": {"@id": "https://ai-navigator.dev/#organization"}}, "publisher": {"@type": "Organization", "@id": "https://ai-navigator.dev/#organization", "name": "AI Navigator", "url": "https://ai-navigator.dev/", "sameAs": ["https://x.com/AINavigatorJP", "https://www.threads.com/@nori12162"]}, "mainEntityOfPage": "https://ai-navigator.dev/articles/looker-studio-pdf-blank", "datePublished": "2026-12-07", "image": "https://ai-navigator.dev/assets/looker-studio-pdf-blank-ogp.webp"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "何度ダウンロードし直しても数字がそろいません", "acceptedAnswer": {"@type": "Answer", "text": "全ページを書き出し直すたびに落ちる枠が変わるので、全体の書き出しを繰り返してもそろわないことがあります。私も全体を3回書き出しましたが、全部はそろいませんでした。「ページを選択」で崩れたページだけを書き出し、全体のPDFと差し替えてください。"}}, {"@type": "Question", "name": "1ページずつ書き出しても崩れる時はどうしますか？", "acceptedAnswer": {"@type": "Answer", "text": "記録に残る範囲では、1ページだけ書き出したものはどれも数字がそろいました。それでも崩れる場合は、公式ヘルプの回避策にあるとおり、レポートを小さなレポートに分けて負荷を減らす方法があります。"}}, {"@type": "Question", "name": "無料版のLooker Studioでもページを選んでダウンロードできますか？", "acceptedAnswer": {"@type": "Answer", "text": "はい。公式ヘルプでは「ページを選択」はPro版の機能とされておらず、Pro版だけの機能は、表をすべての行まで広げる設定と、ページ番号の追加です。無料で公開されているサンプルレポートのダウンロード画面にも「ページを選択」があります（2026年12月7日時点）。"}}, {"@type": "Question", "name": "ブラウザの印刷（Ctrl+P）でPDFにしてもいいですか？", "acceptedAnswer": {"@type": "Answer", "text": "Googleの開発者向けフォーラム（英語）には、ダウンロードの代わりにブラウザの印刷でPDFにしているという投稿があります。私は試していないため、この記事では崩れたページだけを書き出す方法を勧めます。"}}]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TOP", "item": "https://ai-navigator.dev/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://ai-navigator.dev/articles/"}, {"@type": "ListItem", "position": 3, "name": "Looker StudioのPDFダウンロードで数字が空白になる時の直し方", "item": "https://ai-navigator.dev/articles/looker-studio-pdf-blank"}]}]</script><style>
+#article-main { max-width:760px; margin:var(--header-h) auto 0; padding:30px 22px 100px; line-height:1.8; overflow-wrap:anywhere; }
+#article-main h1 { font-family:"Noto Serif JP",serif; font-size:clamp(27px,5vw,40px); line-height:1.4; margin:12px 0; }
+#article-main h2 { font-size:23px; border-bottom:1px solid var(--rule-strong); margin:42px 0 14px; padding-bottom:8px; scroll-margin-top:calc(var(--header-h) + 16px); }
+#article-main h3 { font-size:18px; font-weight:700; margin:28px 0 8px; }
+#article-main p, #article-main ul, #article-main ol { margin:14px 0; line-height:1.8; }
+#article-main ul, #article-main ol { padding-left:1.5em; }
+.crumb,.article-meta { color:var(--ink-muted); font-size:12px; }
+.eyebrow { color:var(--brand-red); font-weight:700; font-size:12px; margin-top:20px; }
+.answer { border-left:3px solid var(--brand-red); background:rgba(255,51,95,.06); padding:16px; margin:24px 0; }
+.answer-label { display:block; color:var(--brand-red); font-size:12px; font-weight:700; }
+.draft-banner { padding:14px 16px; margin-bottom:24px; border:2px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); color:var(--brand-red); font-weight:700; overflow-wrap:anywhere; }
+.draft-badge { display:inline-block; color:var(--brand-red); border:1px solid var(--brand-red); border-radius:var(--radius-sm); padding:1px 7px; font-size:12px; font-weight:700; }
+.article-image { margin:22px 0; } .article-image img { display:block; max-width:100%; height:auto; }
+.article-body ul > li, .sources ul > li { list-style:disc; }
+.article-body ol > li { list-style:decimal; }
+.article-toc { border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); padding:14px 18px; }
+.article-toc summary { cursor:pointer; font-weight:700; }
+.article-toc summary::before { content:'＋'; margin-right:8px; }
+.article-toc[open] summary::before { content:'−'; }
+#article-main .article-toc ol { margin:12px 0 0; padding-left:1.6em; }
+.article-toc li { list-style:decimal; margin:6px 0; line-height:1.7; }
+.article-toc a { color:var(--ink); }
+.placeholder { border:1px dashed var(--rule-strong); aspect-ratio:16/9; display:grid; place-items:center; margin:22px 0; padding:16px; text-align:center; color:var(--ink-muted); }
+.sources { border-top:1px solid var(--rule); margin-top:40px; padding-top:16px; font-size:13px; }
+/* 記事の頭の「書いた人」の箱と、本文の後のフォローの箱（author_box・follow_box）。画像は使わない。 */
+.author-box { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:14px 0 0; padding:10px 14px; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); font-size:13px; line-height:1.6; }
+.author-text { min-width:0; flex:1 1 260px; }
+#article-main .author-box p { margin:0; line-height:1.6; }
+.author-label { color:var(--ink-muted); font-size:12px; font-weight:700; margin-right:8px; }
+.author-line a { color:var(--ink); font-weight:700; }
+.author-role { color:var(--ink-muted); }
+.author-bio { color:var(--ink-muted); font-size:12px; }
+.author-follow { display:flex; flex-wrap:wrap; gap:8px; }
+.follow-chip { display:inline-flex; align-items:center; min-height:32px; padding:2px 12px; border:1px solid var(--rule-strong); border-radius:999px; color:var(--ink); font-size:12px; font-weight:700; text-decoration:none; }
+.follow-chip:hover { border-color:var(--brand-red); color:var(--brand-red); }
+.follow-box { margin:44px 0 0; padding:18px 20px; border:1px solid var(--rule-strong); border-left:3px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); }
+#article-main .follow-box p { margin:0; }
+#article-main .follow-title { font-weight:700; font-size:16px; line-height:1.6; }
+#article-main .follow-text { margin-top:6px; color:var(--ink-muted); font-size:13px; line-height:1.7; }
+#article-main .follow-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.follow-btn { display:inline-flex; align-items:center; min-height:40px; padding:6px 18px; border-radius:999px; background:var(--ink); color:#fff; font-size:14px; font-weight:700; text-decoration:none; }
+.follow-btn:hover { background:var(--brand-red); color:#fff; }
+.follow-chip:focus-visible, .follow-btn:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+.table-wrap { overflow-x:auto; max-width:100%; } table { border-collapse:collapse; font-size:14px; } th,td { border:1px solid var(--rule); padding:8px; }
+#article-main code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; font-size:.88em; color:#a3123a; background:#ece4d1; border:1px solid var(--rule); border-radius:4px; padding:.05em .35em; white-space:nowrap; overflow-wrap:normal; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+#article-main code.long { white-space:normal; overflow-wrap:anywhere; }
+.code-block { margin:10px 0 22px; border-radius:var(--radius-sm); background:#25231f; color:#f7f3e8; overflow:hidden; max-width:100%; }
+.code-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px 6px 14px; border-bottom:1px solid rgba(247,243,232,.16); font-size:12px; }
+.code-lang { color:#cfc7b6; font-weight:700; letter-spacing:.02em; }
+.copy-btn { font:inherit; font-size:12px; font-weight:700; color:#f7f3e8; background:transparent; border:1px solid rgba(247,243,232,.4); border-radius:4px; padding:3px 10px; cursor:pointer; min-width:7.5em; }
+.copy-btn:hover, .copy-btn:focus-visible { background:rgba(247,243,232,.12); }
+.copy-btn.copied { color:#25231f; background:#8fd6a1; border-color:#8fd6a1; }
+#article-main .code-block pre { margin:0; padding:12px 14px; overflow-x:auto; white-space:pre; overflow-wrap:normal; line-height:1.6; }
+#article-main .code-block code { color:inherit; background:none; border:0; padding:0; font-size:14px; white-space:pre; overflow-wrap:normal; }
+.article-card { display:block; padding:22px 0; border-bottom:1px solid var(--rule); color:inherit; } .article-card h2 { margin:0 0 8px!important; border:0!important; } .article-card p { margin:4px 0!important; }
+/* 記事のサムネ（頭の設定に image がある記事だけ）。1200×630 の比率を保ち、幅は親に合わせる。 */
+.article-thumb { display:block; width:100%; height:auto; aspect-ratio:1200/630; object-fit:cover; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); }
+.article-hero { margin:20px 0 0; } .article-hero .article-thumb { max-width:100%; }
+.article-card.with-thumb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; align-items:start; }
+.article-card-body { display:block; min-width:0; }
+@media (max-width: 768px) { .article-card.with-thumb { grid-template-columns:minmax(0,1fr); gap:12px; } }
+/* 本文の画像を押すと大きく開く（ZOOM_SCRIPT が付ける。script が無ければ今までどおりの画像のまま）。 */
+.zoom-trigger { display:block; position:relative; max-width:100%; padding:0; margin:0; border:0; background:none; color:inherit; font:inherit; cursor:zoom-in; }
+.zoom-trigger img { display:block; max-width:100%; height:auto; transition:box-shadow .15s ease; }
+.zoom-trigger:focus-visible { outline:3px solid var(--brand-red); outline-offset:3px; }
+.zoom-hint { position:absolute; right:8px; bottom:8px; display:inline-flex; align-items:center; gap:4px; padding:3px 9px 3px 7px; border-radius:999px; background:rgba(37,35,31,.72); color:#fff; font-size:12px; font-weight:700; line-height:1.4; pointer-events:none; transition:background .15s ease; }
+.zoom-hint svg { width:14px; height:14px; flex:none; }
+@media (hover:hover) { .zoom-trigger:hover img { box-shadow:0 0 0 2px var(--brand-red), 0 6px 18px rgba(37,35,31,.22); } .zoom-trigger:hover .zoom-hint { background:var(--brand-red); } }
+.zoom-dialog { width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:hidden; }
+.zoom-dialog::backdrop { background:rgba(15,14,12,.92); }
+.zoom-dialog[open] { display:flex; }
+.zoom-stage { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; margin:0; padding:max(56px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); cursor:zoom-out; }
+.zoom-stage img { display:block; flex:0 1 auto; min-height:0; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
+.zoom-stage figcaption { flex:none; max-width:min(100%, 900px); max-height:22vh; overflow-y:auto; color:#eee8da; font-size:13px; line-height:1.6; text-align:left; }
+.zoom-close { position:fixed; top:max(8px, env(safe-area-inset-top)); right:max(8px, env(safe-area-inset-right)); width:44px; height:44px; display:grid; place-items:center; padding:0; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(37,35,31,.7); color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+.zoom-close:hover { background:var(--brand-red); border-color:var(--brand-red); }
+.zoom-close:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+/* サイトの外へのリンク（link() が付ける）。↗ は見た目だけ。読み上げは .vh の「新しいタブで開く」。 */
+.vh { position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.ext-link::after { content:"↗"; content:"↗" / ""; display:inline-block; margin-left:.12em; font-size:.82em; line-height:1; vertical-align:.12em; text-decoration:none; }
+/* PC の広い画面だけ、本文（760px・中央のまま）の左に追従する目次、右に関連記事を置く。狭い画面は今までどおり（目次は本文の上）。
+   レールは #article-main の外側に絶対配置し、中身を sticky にする。本文の幅・位置は変えない。 */
+.toc-rail, .related-rail { display:none; }
+@media (min-width: 1280px) {
+  #article-main { position:relative; }
+  #article-main.has-toc-rail .article-toc { display:none; }
+  #article-main.has-toc-rail .toc-rail, .related-rail { display:block; }
+  .toc-rail, .related-rail { position:absolute; top:30px; bottom:100px; width:212px; line-height:1.55; }
+  .toc-rail { right:calc(100% + 4px); }
+  .related-rail { left:calc(100% + 4px); }
+}
+@media (min-width: 1440px) {
+  .toc-rail, .related-rail { width:240px; }
+  .toc-rail { right:calc(100% + 16px); }
+  .related-rail { left:calc(100% + 16px); }
+}
+.rail-inner { position:sticky; top:calc(var(--header-h) + 20px); max-height:calc(100vh - var(--header-h) - 40px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:2px 4px 8px 0; }
+#article-main .rail-title { margin:0 0 10px; color:var(--ink-muted); font-size:12px; font-weight:700; letter-spacing:.08em; line-height:1.4; }
+#article-main .toc-rail ol, #article-main .related-rail ul { margin:0; padding:0; }
+#article-main .toc-rail ol { border-left:1px solid var(--rule); }
+#article-main .toc-rail li, #article-main .related-rail li { list-style:none; margin:0; }
+.toc-rail a { display:block; margin-left:-1px; padding:6px 8px 6px 12px; border-left:2px solid transparent; color:var(--ink-muted); font-size:13px; line-height:1.55; text-decoration:none; transition:color .15s ease, background .15s ease; }
+.toc-rail a:hover { color:var(--ink); background:rgba(37,35,31,.04); }
+.toc-rail a.active { color:var(--brand-red); border-left-color:var(--brand-red); background:rgba(255,51,95,.06); font-weight:700; }
+.toc-rail a:focus-visible, .related-item:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+#article-main .related-rail li + li { margin-top:16px; padding-top:16px; border-top:1px solid var(--rule); }
+.related-item { display:block; color:var(--ink); font-size:13px; font-weight:700; line-height:1.55; text-decoration:none; }
+.related-item .article-thumb { margin-bottom:8px; }
+.related-item:hover .related-title { color:var(--brand-red); }
+/* 縦の短い画面（ノートPC など）では、関連記事3本がサムネ付きだと入りきらないので、題だけにする。 */
+@media (max-height: 759px) { .related-item .article-thumb { display:none; } }
+</style></head><body>  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NNQDZVDZ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="header">
+    <a href="/" id="logo">
+      <span id="logo-icon">Ai</span>
+      <div id="logo-group">
+        <span id="logo-text">AI Navigator</span>
+        <span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>
+      </div>
+    </a>
+
+    <nav id="tabbar">
+      <a class="tab-btn" href="/">🏠 TOP</a>
+      <a class="tab-btn" href="/news">📰 AIニュース</a>
+      <a class="tab-btn" href="/daily/">🌅 朝刊</a>
+      <a class="tab-btn active" href="/articles/">📝 記事</a>
+      <a class="tab-btn" href="/about">🛠️ 作り方</a>
+    </nav>
+
+    <div style="flex-shrink:0; width:1px;"></div>
+  </header>
+
+  <!-- ボトムナビ -->
+  <nav id="bottom-nav">
+    <a class="bnav-item" href="/">
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label">TOP</span>
+    </a>
+    <a class="bnav-item" href="/news">
+      <span class="bnav-icon">📰</span>
+      <span class="bnav-label">ニュース</span>
+    </a>
+    <a class="bnav-item" href="/daily/">
+      <span class="bnav-icon">🌅</span>
+      <span class="bnav-label">朝刊</span>
+    </a>
+    <a class="bnav-item active" href="/articles/">
+      <span class="bnav-icon">📝</span>
+      <span class="bnav-label">記事</span>
+    </a>
+    <a class="bnav-item" href="/about">
+      <span class="bnav-icon">🛠️</span>
+      <span class="bnav-label">作り方</span>
+    </a>
+  </nav>
+
+<main id="article-main"><nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › Looker StudioのPDFダウンロードで数字が空白になる時の直し方</nav><div class="eyebrow">困った時の直し方</div><h1>Looker StudioのPDFダウンロードで数字が空白になる時の直し方</h1><div class="article-meta">確認日 2026-12-11 ・ 公開 2026-12-07 ・ AI Navigator</div><aside class="author-box" aria-label="この記事を書いた人"><div class="author-text"><p class="author-line"><span class="author-label">書いた人</span><a href="/about#operator">tomomo</a><span class="author-role">（AI Navigator 運営）</span></p><p class="author-bio">AIと仕事の道具を自分の仕事で試し、分かったことを書いています。</p></div><p class="author-follow"><a class="follow-chip" href="https://x.com/AINavigatorJP" target="_blank" rel="noopener">X<span class="vh">（新しいタブで開く）</span></a><a class="follow-chip" href="https://www.threads.com/@nori12162" target="_blank" rel="noopener">Threads<span class="vh">（新しいタブで開く）</span></a></p></aside><figure class="article-hero"><img class="article-thumb" src="/assets/looker-studio-pdf-blank-ogp.webp" alt="Looker StudioのPDFダウンロードで数字が空白になる時の直し方" width="1200" height="630" loading="eager" decoding="async"></figure><aside class="answer"><span class="answer-label">先に結論</span>Looker StudioのレポートをPDFでダウンロードして、数字の枠（スコアカード）が空白や「詳細を表示」のまま崩れたら、全ページを何度も書き出し直すより、ダウンロード画面の「ページを選択」で崩れたページだけを書き出し、全体のPDFのそのページと差し替える方が早くそろいました。公式ヘルプでも、複雑なレポートや複数ページのレポートはタイムアウトでPDFが不完全になることがあるとして、一部のページだけをダウンロードする方法が回避策に挙げられています（数字の枠だけが空く症状そのものは、公式ヘルプには書かれていません）。</aside><details class="article-toc" open><summary>目次</summary><ol><li><a href="#sec-1">Looker StudioのPDFで数字が空白になる症状</a></li><li><a href="#sec-2">直し方：崩れたページだけを書き出して差し替える</a></li><li><a href="#sec-3">月次レポートで起きた実例：8本中6本で数字が空いた</a></li><li><a href="#sec-4">なぜ空白になるのか：公式ヘルプに書かれていること</a></li><li><a href="#sec-5">Looker StudioでPDFをダウンロードする基本の手順と設定</a></li><li><a href="#sec-6">PDFを送る前に確かめる3つのポイント</a></li><li><a href="#sec-7">よくある質問</a></li><li><a href="#sec-8">まとめ</a></li><li><a href="#sec-9">次に読む</a></li></ol></details><script>(function(){const toc=document.currentScript.previousElementSibling;const mobile=window.matchMedia("(max-width: 768px)");function update(){toc.open=!mobile.matches;} update();if(mobile.addEventListener) mobile.addEventListener("change",update);else if(mobile.addListener) mobile.addListener(update);})();</script><nav class="toc-rail" aria-label="目次"><div class="rail-inner"><p class="rail-title">目次</p></div></nav><script>(function(){var nav=document.currentScript.previousElementSibling,src=document.querySelector(".article-toc ol");if(!src)return;nav.querySelector(".rail-inner").appendChild(src.cloneNode(true));nav.parentNode.classList.add("has-toc-rail");})();</script><article class="article-body"><p><a class="ext-link" href="https://lookerstudio.google.com/" target="_blank" rel="noopener">Looker Studio<span class="vh">（新しいタブで開く）</span></a>のレポートをPDFでダウンロードすると、画面では出ている数字が、PDF化すると空白になっていることがあります。</p>
+<p>私は仕事の月次レポート（GA4の数字をまとめた分析レポート）をPDFで書き出してメールで送る作業で、2026年12月1日・2日・5日にこの崩れに当たりました。この記事では、崩れたページの見つけ方と、崩れたページだけを書き出して差し替える直し方を、公式ヘルプで確かめられた情報と分けて解説します。</p>
+<h2 id="sec-1">Looker StudioのPDFで数字が空白になる症状</h2>
+<p>崩れ方は、スコアカード（指標の数字を1つ大きく出す枠）や表の数字が、書き出したPDFの中だけで欠けるものです。画面の表示とPDFを比較するまで気づきにくいのが厄介な点です。</p>
+<p>私の手元で見た崩れ方は次の3つです。</p>
+<ul><li>数字の枠に、灰色の小さなアイコンだけが出て数字が無い</li><li>点線の枠の中に「詳細を表示」という文字だけが出る</li><li>崩れたページは、上の端に青い読み込みバーが写っている</li></ul>
+<p>私の場合、落ちやすかったのは、直近3か月を並べて比べる表（数字の枠が24個）のページと、全体のサマリのページです。しかも、全ページを書き出し直すたびに、落ちる枠が変わります。同じレポートの前月分の同じページは正常だったので、レポートの設定の誤りではなく、書き出す時の読み込みの失敗だと判断しました。</p>
+<h2 id="sec-2">直し方：崩れたページだけを書き出して差し替える</h2>
+<p>全体を何度も書き出し直すより、崩れたページだけを別に書き出す方が早くそろいました。手順は3つです。</p>
+<h3>手順1：崩れたページを見つける</h3>
+<p>目で全ページを見る前に、機械で当たりを付けます。</p>
+<ol><li>PDFの中を「詳細を表示」で検索する。見つかれば、そのページは崩れています</li><li>ページごとの数字の数を、前月分など正常な版と比べる。灰色のアイコンは文字にならないので、検索では見つかりません。数字の数が減ったページが崩れの候補です</li><li>最後に全ページを縮小した一覧の画像で目視する。数だけで「崩れは無い」とは言い切れないためです</li></ol>
+<h3>手順2：「ページを選択」でそのページだけダウンロードする</h3>
+<p>レポートを表示して、右上の「共有」の横にある▼から「レポートをダウンロード」を選びます。開いた「レポート（PDF）のダウンロード」の画面で「ページを選択」を選び、崩れたページだけにチェックを付けて「ダウンロード」を押します。レポートの作成者でなく閲覧者でも、ダウンロードが許可されていれば同じ手順で書き出せます（2026年12月7日時点）。</p>
+<figure class="article-image"><img src="/assets/looker-studio-pdf-blank-select-pages.webp" alt="Looker Studio（データポータル）の「レポート（PDF）のダウンロード」の画面。「すべてのページ」ではなく「ページを選択」を選び、ページ一覧の「Summary &amp; Trends」だけにチェックを付けている。下に「その他のオプション」として「カスタムの背景色を無視する」「レポートに戻るリンクを追加する」「レポートをパスワードで保護する」が並ぶ（2026年12月7日、Googleが公開しているサンプルレポートで撮影）"></figure>
+<p>この画面では、選んだページの並び順もドラッグで変えられます。公式ヘルプによると、変わるのはPDFのページ順で、レポート自体の順番は変わりません。</p>
+<h3>手順3：全体のPDFのそのページを差し替える</h3>
+<p>1ページだけのPDFを用意できたら、全体のPDFの崩れたページと入れ替えます。差し替える前に、2つのPDFのページの大きさが同じかを確かめてください。大きさが違うと、そのページだけ見た目がずれるので注意が必要です。</p>
+<p>私はPythonのスクリプト（<a class="ext-link" href="https://pymupdf.readthedocs.io/ja/latest/" target="_blank" rel="noopener">PyMuPDF<span class="vh">（新しいタブで開く）</span></a>というライブラリ）を使用して、ページの大きさを確かめてから差し替えました。プログラムを使わない場合は、ページの置き換えができるPDF編集ツールでも同じことが可能です（これは一般的な方法の案内で、私は試していません）。差し替えた後は、もう一度「詳細を表示」で検索し、全ページの一覧も見て、空きが0になったことを確かめます。</p>
+<h2 id="sec-3">月次レポートで起きた実例：8本中6本で数字が空いた</h2>
+<p>調べた範囲では、ほかのサイトに見当たらなかった私の実例を書きます。以下は記録に残っている範囲だけです。</p>
+<div class="table-wrap"><table><thead><tr><th>日付</th><th>起きたこと</th><th>直し方と結果</th></tr></thead><tbody><tr><td>2026年12月1日</td><td>11月分の月次レポート8本を書き出したら、6本で数字の枠が空いた。全体を3回書き出しても、全部はそろわなかった</td><td>記録に残る2本は、「ページを選択」で崩れたページだけ書き出し、どちらも1回でそろった</td></tr><tr><td>2026年12月2日</td><td>26ページのレポートで、直近3か月の表のページ1枚だけ空いた</td><td>そのページだけ書き出して差し替えた</td></tr><tr><td>2026年12月5日</td><td>29ページと27ページの2本で再発。1本は全体サマリの1枠、もう1本は直近3か月の表の5枠が空いた</td><td>同じ直し方で差し替え、全ページの一覧画像で空きが0になったことを確かめた</td></tr></tbody></table></div>
+<p>12月5日に再発した時も、最初と同じ直し方で直りました。一方で、12月1日の8本のうち2本は空かず、前月分の同じページも正常でした。毎回起きるわけではないので、送る前に毎回確かめる手順にしておくのが安全です。</p>
+<h2 id="sec-4">なぜ空白になるのか：公式ヘルプに書かれていること</h2>
+<p>以下は、最新の公式ヘルプ（最終更新 2026年12月4日・2026年12月7日確認）の内容です。なお、<code>lookerstudio.google.com</code> にアクセスすると <code>datastudio.google.com</code> に転送され、画面とヘルプは「データポータル（Data Studio）」という名前で表示されます（2026年12月7日時点）。この記事では検索でよく使われる「Looker Studio」で呼びます。</p>
+<p>公式ヘルプには、PDFへの書き出し処理には、タイムアウトの制限を受ける共有のシステムリソースが必要だと書かれています。複雑なレポートや複数ページのレポートでは、次の問題が発生する場合があります。</p>
+<ul><li>PDFにすべてのページが含まれない</li><li>PDFをダウンロードできない</li><li>レポートでは正常に表示されるのに、PDFの個々のグラフに「システム エラー」と出る</li></ul>
+<p>回避策として挙げられているのは、重要なページだけを書き出して負荷を減らす方法と、大きなレポートを2つ以上に分ける方法（例：14ページを7ページずつ2つに分ける）です。</p>
+<p>ただし、<strong>「数字の枠だけが空く」「詳細を表示と出る」という症状は、公式ヘルプには明記されていません</strong>。はっきりした原因は公式に書かれていません。ここからは私の推測です。崩れたページに青い読み込みバーが写っていたことから、数字の読み込みが終わる前にそのページが書き出されたのだと考えています。1ページだけなら同時に処理する量が減るので、そろって出るのだと思います。</p>
+<p>Googleの開発者向けフォーラム（英語）にも、画面では表示されるのにPDFにすると空白になるという報告があります。ただし、こちらはアカウントを選ぶデータ管理を使ったレポートで、ページ全体が空になる症状です。数字の枠だけが空く私の症状とは、空く範囲に違いがあります。</p>
+<h2 id="sec-5">Looker StudioでPDFをダウンロードする基本の手順と設定</h2>
+<p>ここからは、PDFの出し方そのものを確認したい方向けです。公式ヘルプの手順を、2026年12月7日の画面に合わせて書きます。</p>
+<ol><li>ダウンロードしたいレポートを表示する（編集画面でも可）</li><li>フィルタや期間の設定を変更して、PDFに出したい対象のデータに絞る</li><li>右上の「共有」の横にある▼をクリックし、「レポートをダウンロード」を選ぶ</li><li>「すべてのページ」か「ページを選択」を選び、必要ならその他のオプションを設定する</li><li>「ダウンロード」をクリックする。PDFのファイルはブラウザのダウンロード先に保存される</li></ol>
+<figure class="article-image"><img src="/assets/looker-studio-pdf-blank-menu.webp" alt="Looker Studio（データポータル）のレポートの右上。「共有」の横の▼を押すと、「他のユーザーを招待」「レポートへのリンクを取得」「レポートをダウンロード」のメニューが開く（2026年12月7日、Googleが公開しているサンプルレポートで撮影）"></figure>
+<p>画面は、Googleが無料公開しているサンプルレポートのものです。</p>
+<p>ダウンロードの画面で選べる設定は次のとおりです。</p>
+<div class="table-wrap"><table><thead><tr><th>設定</th><th>できること</th></tr></thead><tbody><tr><td>ページを選択</td><td>書き出すページを選び、PDFでの順番を並べ替える</td></tr><tr><td>カスタムの背景色を無視する</td><td>PDFの背景色を無色にする</td></tr><tr><td>レポートに戻るリンクを追加する</td><td>PDFのブックマークに、元のレポートを開くリンクを付ける（ブックマークに対応したPDFビューアのみ）</td></tr><tr><td>レポートをパスワードで保護する</td><td>PDFを開く時にパスワードを求める</td></tr><tr><td>テーブルを展開してすべての行を表示する</td><td>表を最大2,000行まで広げて出す（Pro版の機能）</td></tr><tr><td>ページ番号を追加する</td><td>各ページの下にページ番号を付ける（Pro版の機能）</td></tr></tbody></table></div>
+<p>「レポートをダウンロード」が見当たらない場合は、レポートのオーナーが共有の設定で、ほかのユーザーのダウンロードを止めていることがあります（公式ヘルプに、この設定ができると書かれています）。必要な時は、共有の権限を管理しているレポートの担当者に確認してください。</p>
+<h2 id="sec-6">PDFを送る前に確かめる3つのポイント</h2>
+<p>数字の空白は、相手に送ってから気づくのがいちばん困ります。毎月同じPDFを作成してメールで送信するなら、次の3つを作業の手順に入れておくと安心です。</p>
+<ul><li>書き出したら、PDFを「詳細を表示」と「システム エラー」（空白なしの「システムエラー」も）で検索する</li><li>ページ数が、レポートのページ数と同じかを確かめる（公式ヘルプにも、ページが欠けることがあるので共有する前に確認するよう書かれています）</li><li>崩れたことのあるページ（私の場合は直近3か月の表や全体サマリ）は、最初から1ページずつ書き出すか、レポートを分けておく</li></ul>
+<h2 id="sec-7">よくある質問</h2>
+<h3>何度ダウンロードし直しても数字がそろいません</h3>
+<p>全ページを書き出し直すたびに落ちる枠が変わるので、全体の書き出しを繰り返してもそろわないことがあります。私も全体を3回書き出しましたが、全部はそろいませんでした。「ページを選択」で崩れたページだけを書き出し、全体のPDFと差し替えてください。</p>
+<h3>1ページずつ書き出しても崩れる時はどうしますか？</h3>
+<p>記録に残る範囲では、1ページだけ書き出したものはどれも数字がそろいました。それでも崩れる場合は、公式ヘルプの回避策にあるとおり、レポートを小さなレポートに分けて負荷を減らす方法があります。</p>
+<h3>無料版のLooker Studioでもページを選んでダウンロードできますか？</h3>
+<p>はい。公式ヘルプでは「ページを選択」はPro版の機能とされておらず、Pro版だけの機能は、表をすべての行まで広げる設定と、ページ番号の追加です。無料で公開されているサンプルレポートのダウンロード画面にも「ページを選択」があります（2026年12月7日時点）。</p>
+<h3>ブラウザの印刷（Ctrl+P）でPDFにしてもいいですか？</h3>
+<p>Googleの開発者向けフォーラム（英語）には、ダウンロードの代わりにブラウザの印刷でPDFにしているという投稿があります。私は試していないため、この記事では崩れたページだけを書き出す方法を勧めます。</p>
+<h2 id="sec-8">まとめ</h2>
+<ul><li><strong>症状</strong>: PDFの中だけで、数字の枠が灰色のアイコンや「詳細を表示」のまま空く。私の場合は直近3か月の表や全体サマリで起きやすく、書き出すたびに落ちる枠が変わる</li><li><strong>直し方</strong>: 「共有」横の▼→「レポートをダウンロード」→「ページを選択」で崩れたページだけを書き出し、全体のPDFのそのページと差し替える</li><li><strong>公式の記載</strong>: 複雑・複数ページのレポートはタイムアウトで不完全になることがあり、一部のページだけのダウンロードやレポートの分割が回避策。数字の枠だけが空く原因は公式に書かれていない</li><li><strong>予防</strong>: 送る前に「詳細を表示」で検索し、ページ数と全ページの一覧を確かめる</li></ul>
+<p>まずは次に作るPDFで、書き出した直後に「詳細を表示」を検索するところから試してみてください。</p>
+<h2 id="sec-9">次に読む</h2>
+<p>Looker Studioのレポートの手直しそのものをAIに任せたい方は、<a href="https://ai-navigator.dev/articles/claude-code-browser-ego-lite">Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</a>も関連する記事として読んでみてください。仕事のLooker Studioレポートの文字の書き換えやグラフの追加を、AIに裏側で任せた記録があります。上の実例のPDFの書き出しも、私はAIにブラウザ操作を任せて進めました（差し替えはPythonのスクリプトです）。</p>
+<p>GA4やLooker StudioをAIと一緒に使う進め方は、今後まとめるAI独学ロードマップの記事でも整理していきます。</p></article><aside class="follow-box" aria-label="フォローのご案内"><p class="follow-title">朝刊や新しい記事は、XとThreadsでお知らせしています</p><p class="follow-text">この記事は、AI Navigator 運営のtomomoが書きました。フォローすると、次の記事を見逃しません。</p><p class="follow-buttons"><a class="follow-btn" href="https://x.com/AINavigatorJP" target="_blank" rel="noopener">Xでフォロー<span class="vh">（新しいタブで開く）</span></a><a class="follow-btn" href="https://www.threads.com/@nori12162" target="_blank" rel="noopener">Threadsでフォロー<span class="vh">（新しいタブで開く）</span></a></p></aside><section class="sources"><h2>出典</h2><ul><li><a target="_blank" rel="noopener noreferrer" href="https://docs.cloud.google.com/data-studio/download-a-report-as-pdf?hl=ja">データポータルのレポートを PDF 形式でダウンロードする | Data Studio | Google Cloud Documentation（最終更新 2026-12-04 UTC）</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://discuss.google.dev/t/looker-studio-report-blank-when-downloading-pdf/185644">Looker Studio Report Blank When Downloading PDF | Google Developer forums（Data Studio Q&amp;A・2025-04-02 投稿）</a></li></ul></section><aside class="related-rail" aria-label="関連記事"><div class="rail-inner"><p class="rail-title">関連記事</p><ul><li><a class="related-item" href="/articles/claude-code-browser-ego-lite"><img class="article-thumb" src="/assets/claude-code-browser-ego-lite-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</span></a></li><li><a class="related-item" href="/articles/mozkey-settings"><img class="article-thumb" src="/assets/mozkey-settings-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し</span></a></li><li><a class="related-item" href="/articles/ai-browser-tools"><img class="article-thumb" src="/assets/ai-browser-tools-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け</span></a></li></ul></div></aside><script>(function(){
+var nav=document.querySelector(".toc-rail");if(!nav)return;
+var box=nav.querySelector(".rail-inner"),links=[].slice.call(nav.querySelectorAll('a[href^="#"]'));if(!links.length)return;
+var heads=links.map(function(a){return document.getElementById(a.getAttribute("href").slice(1));});
+var cur=-2,pinned=-1,queued=false;
+function line(){var h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h"))||58;return h+Math.min(140,window.innerHeight*0.3);}
+function mark(i){if(i===cur)return;cur=i;
+links.forEach(function(a,j){if(j===i){a.classList.add("active");a.setAttribute("aria-current","location");}else{a.classList.remove("active");a.removeAttribute("aria-current");}});
+if(box.scrollHeight<=box.clientHeight)return;if(i<0){box.scrollTop=0;return;}
+var a=links[i],t=a.offsetTop,b=t+a.offsetHeight;
+if(t<box.scrollTop+40)box.scrollTop=t-40;else if(b>box.scrollTop+box.clientHeight-16)box.scrollTop=b-box.clientHeight+16;}
+function update(){queued=false;if(!nav.offsetWidth)return;
+if(pinned>=0){var r=heads[pinned]?heads[pinned].getBoundingClientRect():null;if(r&&r.top>=0&&r.top<window.innerHeight){mark(pinned);return;}pinned=-1;}
+var y=line(),i=-1,k;for(k=0;k<heads.length;k++){if(heads[k]&&heads[k].getBoundingClientRect().top<=y)i=k;else break;}
+var doc=document.documentElement;
+if(i<heads.length-1&&window.innerHeight+window.pageYOffset>=doc.scrollHeight-4){for(k=heads.length-1;k>i;k--){if(heads[k]&&heads[k].getBoundingClientRect().top<window.innerHeight){i=k;break;}}}
+mark(i);}
+function queue(){if(!queued){queued=true;requestAnimationFrame(update);}}
+links.forEach(function(a,i){a.addEventListener("click",function(){pinned=i;cur=-2;mark(i);});});
+["wheel","touchstart","keydown"].forEach(function(t){window.addEventListener(t,function(){pinned=-1;},{passive:true});});
+window.addEventListener("scroll",queue,{passive:true});window.addEventListener("resize",queue);queue();
+})();</script><script>(function(){
+var imgs=document.querySelectorAll(".article-body figure.article-image > img");
+if(!imgs.length||typeof HTMLDialogElement!=="function")return;
+var icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
+var dlg=document.createElement("dialog");dlg.className="zoom-dialog";dlg.setAttribute("aria-label","画像の拡大表示");
+dlg.innerHTML='<button type="button" class="zoom-close" aria-label="閉じる">×</button><figure class="zoom-stage"><img alt=""><figcaption></figcaption></figure>';
+document.body.appendChild(dlg);
+var big=dlg.querySelector("img"),cap=dlg.querySelector("figcaption"),closeBtn=dlg.querySelector(".zoom-close"),opener=null,saved=null;
+function lock(){if(saved)return;var w=window.innerWidth-document.documentElement.clientWidth;saved=[document.documentElement.style.overflow,document.body.style.overflow,document.body.style.paddingRight];document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";if(w>0)document.body.style.paddingRight=w+"px";}
+function unlock(){if(!saved)return;document.documentElement.style.overflow=saved[0];document.body.style.overflow=saved[1];document.body.style.paddingRight=saved[2];saved=null;}
+function open(img,btn){opener=btn;big.src=img.currentSrc||img.src;big.alt=img.alt;cap.textContent=img.alt;cap.hidden=!img.alt;lock();dlg.showModal();closeBtn.focus();}
+dlg.addEventListener("click",function(){dlg.close();});
+dlg.addEventListener("close",function(){if(dlg.open)return;unlock();big.removeAttribute("src");if(opener)opener.focus();opener=null;});
+imgs.forEach(function(img){
+var btn=document.createElement("button");btn.type="button";btn.className="zoom-trigger";btn.setAttribute("aria-haspopup","dialog");
+btn.setAttribute("aria-label","画像を拡大して見る"+(img.alt?"："+img.alt:""));
+img.parentNode.insertBefore(btn,img);btn.appendChild(img);
+var hint=document.createElement("span");hint.className="zoom-hint";hint.setAttribute("aria-hidden","true");hint.innerHTML=icon+"拡大";btn.appendChild(hint);
+btn.addEventListener("click",function(){open(img,btn);});});
+})();</script></main>
+  <footer id="site-footer">
+    <p class="footer-title">AI Navigator</p>
+    <p class="footer-desc">AIを仕事で使いこなすための情報マガジン。記事は、運営者が自分の仕事で実際に試した結果をもとに書いています。</p>
+    <p class="footer-meta">運営: tomomo / <a href="/">TOP</a> / <a href="/news">AIニュース</a> / <a href="/articles/">記事</a> / <a href="/official">リリースノート</a> / <a href="/about">作り方</a> / <a href="/privacy">プライバシーポリシー</a> / <a href="/about#operator">運営者情報</a></p>
+  </footer>
+</body></html>

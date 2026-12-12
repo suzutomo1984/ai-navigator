@@ -1,0 +1,325 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">  <!-- 旧ドメイン(ai-news-eev.pages.dev)からの来訪を独自ドメインへ転送する。
+       note記事・過去のSNS投稿に旧URLが残っており、Cloudflare Pagesでは
+       pages.dev を301転送する手段が無いため（2026-08-16に_redirects・
+       Redirect Rulesの両方を実測して不可を確認）、クライアント側で転送する。
+       GA4より前に置き、旧ドメインでの計測発火とチラつきを防ぐ。 -->
+  <script>
+    (function () {
+      if (location.hostname === "ai-news-eev.pages.dev") {
+        location.replace("https://ai-navigator.dev" + location.pathname + location.search + location.hash);
+      }
+    })();
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NNQDZVDZ');</script>
+  <!-- End Google Tag Manager -->
+  <script>
+    // GTM移行後もJS側の gtag(...) 呼び出しを生かすためのスタブ。
+    // 実体は dataLayer.push なので、GTM がそのまま受け取る。
+    // ⚠️ これを消すと app.js の typeof ガードが false になり
+    //    select_content / select_item が静かに停止する（JSエラーは出ない）。
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+  </script>
+
+<title>Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し | AI Navigator</title><meta name="description" content="ローカルAIで文脈補正できる日本語入力IME「Mozkey」のWindows向け設定と入れ方を解説。Win+Spaceで一覧に見当たらない時の確認、最初に見直すライブ変換・Zenz・句読点の単打確定・既定IMEの設定、辞書ツールと通信の確認、手動更新をまとめます。"><meta property="og:title" content="Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し"><meta property="og:description" content="ローカルAIで文脈補正できる日本語入力IME「Mozkey」のWindows向け設定と入れ方を解説。Win+Spaceで一覧に見当たらない時の確認、最初に見直すライブ変換・Zenz・句読点の単打確定・既定IMEの設定、辞書ツールと通信の確認、手動更新をまとめます。"><meta property="og:type" content="article"><meta property="og:url" content="https://ai-navigator.dev/articles/mozkey-settings"><meta property="og:image" content="https://ai-navigator.dev/assets/mozkey-settings-ogp.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し"><meta name="twitter:description" content="ローカルAIで文脈補正できる日本語入力IME「Mozkey」のWindows向け設定と入れ方を解説。Win+Spaceで一覧に見当たらない時の確認、最初に見直すライブ変換・Zenz・句読点の単打確定・既定IMEの設定、辞書ツールと通信の確認、手動更新をまとめます。"><meta name="twitter:image" content="https://ai-navigator.dev/assets/mozkey-settings-ogp.webp">  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"><link rel="canonical" href="https://ai-navigator.dev/articles/mozkey-settings"><script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し", "description": "ローカルAIで文脈補正できる日本語入力IME「Mozkey」のWindows向け設定と入れ方を解説。Win+Spaceで一覧に見当たらない時の確認、最初に見直すライブ変換・Zenz・句読点の単打確定・既定IMEの設定、辞書ツールと通信の確認、手動更新をまとめます。", "dateModified": "2026-12-11", "author": {"@type": "Person", "name": "tomomo", "url": "https://ai-navigator.dev/about#operator", "worksFor": {"@id": "https://ai-navigator.dev/#organization"}}, "publisher": {"@type": "Organization", "@id": "https://ai-navigator.dev/#organization", "name": "AI Navigator", "url": "https://ai-navigator.dev/", "sameAs": ["https://x.com/AINavigatorJP", "https://www.threads.com/@nori12162"]}, "mainEntityOfPage": "https://ai-navigator.dev/articles/mozkey-settings", "datePublished": "2026-12-10", "image": "https://ai-navigator.dev/assets/mozkey-settings-ogp.webp"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Mozkeyを入れたのにWindowsの入力切替（Win + Space）に出てきません", "acceptedAnswer": {"@type": "Answer", "text": "公式READMEどおり、筆者のv1.2.0環境でもWin + Spaceの一覧には「Mozkey」と表示されます。ただ、v1.0.0を入れた時は「Mozc」と表示されたことがあったため、「Mozkey」が無ければ「Mozc」も探し、どちらも無ければ再サインインか再起動を試してください。"}}, {"@type": "Question", "name": "Mozkeyは入力内容を外部のサーバーやAIに送信しますか？", "acceptedAnswer": {"@type": "Answer", "text": "通常の日本語入力とローカルZenz補正はPC内で完結します（Secure Offline Guarantee）。統計送信は無効で、Windows版は7つの実行ファイルに送信ブロックを入れます。ローカル辞書の保護にはBitLocker等が推奨されています。"}}, {"@type": "Question", "name": "ライブ変換やZenzのAI補正をオフにしたり、反応を早くしたりできますか？", "acceptedAnswer": {"@type": "Answer", "text": "設定画面（mozc_tool.exe --mode=config_dialog）の「入力補助」タブで遅延やON/OFFを変えられます。「こまんど」変換での切り替えも可能です。"}}, {"@type": "Question", "name": "句読点（、や。）を打つと勝手に確定されてしまいます", "acceptedAnswer": {"@type": "Answer", "text": "「入力補助」タブの「句読点・記号の単打確定を有効にする」がONだと句読点で確定されます。v1.2.0以降は初期値OFFですが、旧版から上げた時にONのままならOFFにしてください。"}}, {"@type": "Question", "name": "アップデートは自動ですか？ユーザー辞書や学習データは残りますか？", "acceptedAnswer": {"@type": "Answer", "text": "自動更新はありません。GitHub Releasesから新しいMSIを上書き実行します。v1.1.0→v1.2.0では6ファイルと既定IMEがそのまま残りました（事前のフォルダ退避推奨）。"}}]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TOP", "item": "https://ai-navigator.dev/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://ai-navigator.dev/articles/"}, {"@type": "ListItem", "position": 3, "name": "Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し", "item": "https://ai-navigator.dev/articles/mozkey-settings"}]}]</script><style>
+#article-main { max-width:760px; margin:var(--header-h) auto 0; padding:30px 22px 100px; line-height:1.8; overflow-wrap:anywhere; }
+#article-main h1 { font-family:"Noto Serif JP",serif; font-size:clamp(27px,5vw,40px); line-height:1.4; margin:12px 0; }
+#article-main h2 { font-size:23px; border-bottom:1px solid var(--rule-strong); margin:42px 0 14px; padding-bottom:8px; scroll-margin-top:calc(var(--header-h) + 16px); }
+#article-main h3 { font-size:18px; font-weight:700; margin:28px 0 8px; }
+#article-main p, #article-main ul, #article-main ol { margin:14px 0; line-height:1.8; }
+#article-main ul, #article-main ol { padding-left:1.5em; }
+.crumb,.article-meta { color:var(--ink-muted); font-size:12px; }
+.eyebrow { color:var(--brand-red); font-weight:700; font-size:12px; margin-top:20px; }
+.answer { border-left:3px solid var(--brand-red); background:rgba(255,51,95,.06); padding:16px; margin:24px 0; }
+.answer-label { display:block; color:var(--brand-red); font-size:12px; font-weight:700; }
+.draft-banner { padding:14px 16px; margin-bottom:24px; border:2px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); color:var(--brand-red); font-weight:700; overflow-wrap:anywhere; }
+.draft-badge { display:inline-block; color:var(--brand-red); border:1px solid var(--brand-red); border-radius:var(--radius-sm); padding:1px 7px; font-size:12px; font-weight:700; }
+.article-image { margin:22px 0; } .article-image img { display:block; max-width:100%; height:auto; }
+.article-body ul > li, .sources ul > li { list-style:disc; }
+.article-body ol > li { list-style:decimal; }
+.article-toc { border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); padding:14px 18px; }
+.article-toc summary { cursor:pointer; font-weight:700; }
+.article-toc summary::before { content:'＋'; margin-right:8px; }
+.article-toc[open] summary::before { content:'−'; }
+#article-main .article-toc ol { margin:12px 0 0; padding-left:1.6em; }
+.article-toc li { list-style:decimal; margin:6px 0; line-height:1.7; }
+.article-toc a { color:var(--ink); }
+.placeholder { border:1px dashed var(--rule-strong); aspect-ratio:16/9; display:grid; place-items:center; margin:22px 0; padding:16px; text-align:center; color:var(--ink-muted); }
+.sources { border-top:1px solid var(--rule); margin-top:40px; padding-top:16px; font-size:13px; }
+/* 記事の頭の「書いた人」の箱と、本文の後のフォローの箱（author_box・follow_box）。画像は使わない。 */
+.author-box { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:14px 0 0; padding:10px 14px; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); font-size:13px; line-height:1.6; }
+.author-text { min-width:0; flex:1 1 260px; }
+#article-main .author-box p { margin:0; line-height:1.6; }
+.author-label { color:var(--ink-muted); font-size:12px; font-weight:700; margin-right:8px; }
+.author-line a { color:var(--ink); font-weight:700; }
+.author-role { color:var(--ink-muted); }
+.author-bio { color:var(--ink-muted); font-size:12px; }
+.author-follow { display:flex; flex-wrap:wrap; gap:8px; }
+.follow-chip { display:inline-flex; align-items:center; min-height:32px; padding:2px 12px; border:1px solid var(--rule-strong); border-radius:999px; color:var(--ink); font-size:12px; font-weight:700; text-decoration:none; }
+.follow-chip:hover { border-color:var(--brand-red); color:var(--brand-red); }
+.follow-box { margin:44px 0 0; padding:18px 20px; border:1px solid var(--rule-strong); border-left:3px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); }
+#article-main .follow-box p { margin:0; }
+#article-main .follow-title { font-weight:700; font-size:16px; line-height:1.6; }
+#article-main .follow-text { margin-top:6px; color:var(--ink-muted); font-size:13px; line-height:1.7; }
+#article-main .follow-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.follow-btn { display:inline-flex; align-items:center; min-height:40px; padding:6px 18px; border-radius:999px; background:var(--ink); color:#fff; font-size:14px; font-weight:700; text-decoration:none; }
+.follow-btn:hover { background:var(--brand-red); color:#fff; }
+.follow-chip:focus-visible, .follow-btn:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+.table-wrap { overflow-x:auto; max-width:100%; } table { border-collapse:collapse; font-size:14px; } th,td { border:1px solid var(--rule); padding:8px; }
+#article-main code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; font-size:.88em; color:#a3123a; background:#ece4d1; border:1px solid var(--rule); border-radius:4px; padding:.05em .35em; white-space:nowrap; overflow-wrap:normal; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+#article-main code.long { white-space:normal; overflow-wrap:anywhere; }
+.code-block { margin:10px 0 22px; border-radius:var(--radius-sm); background:#25231f; color:#f7f3e8; overflow:hidden; max-width:100%; }
+.code-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px 6px 14px; border-bottom:1px solid rgba(247,243,232,.16); font-size:12px; }
+.code-lang { color:#cfc7b6; font-weight:700; letter-spacing:.02em; }
+.copy-btn { font:inherit; font-size:12px; font-weight:700; color:#f7f3e8; background:transparent; border:1px solid rgba(247,243,232,.4); border-radius:4px; padding:3px 10px; cursor:pointer; min-width:7.5em; }
+.copy-btn:hover, .copy-btn:focus-visible { background:rgba(247,243,232,.12); }
+.copy-btn.copied { color:#25231f; background:#8fd6a1; border-color:#8fd6a1; }
+#article-main .code-block pre { margin:0; padding:12px 14px; overflow-x:auto; white-space:pre; overflow-wrap:normal; line-height:1.6; }
+#article-main .code-block code { color:inherit; background:none; border:0; padding:0; font-size:14px; white-space:pre; overflow-wrap:normal; }
+.article-card { display:block; padding:22px 0; border-bottom:1px solid var(--rule); color:inherit; } .article-card h2 { margin:0 0 8px!important; border:0!important; } .article-card p { margin:4px 0!important; }
+/* 記事のサムネ（頭の設定に image がある記事だけ）。1200×630 の比率を保ち、幅は親に合わせる。 */
+.article-thumb { display:block; width:100%; height:auto; aspect-ratio:1200/630; object-fit:cover; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); }
+.article-hero { margin:20px 0 0; } .article-hero .article-thumb { max-width:100%; }
+.article-card.with-thumb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; align-items:start; }
+.article-card-body { display:block; min-width:0; }
+@media (max-width: 768px) { .article-card.with-thumb { grid-template-columns:minmax(0,1fr); gap:12px; } }
+/* 本文の画像を押すと大きく開く（ZOOM_SCRIPT が付ける。script が無ければ今までどおりの画像のまま）。 */
+.zoom-trigger { display:block; position:relative; max-width:100%; padding:0; margin:0; border:0; background:none; color:inherit; font:inherit; cursor:zoom-in; }
+.zoom-trigger img { display:block; max-width:100%; height:auto; transition:box-shadow .15s ease; }
+.zoom-trigger:focus-visible { outline:3px solid var(--brand-red); outline-offset:3px; }
+.zoom-hint { position:absolute; right:8px; bottom:8px; display:inline-flex; align-items:center; gap:4px; padding:3px 9px 3px 7px; border-radius:999px; background:rgba(37,35,31,.72); color:#fff; font-size:12px; font-weight:700; line-height:1.4; pointer-events:none; transition:background .15s ease; }
+.zoom-hint svg { width:14px; height:14px; flex:none; }
+@media (hover:hover) { .zoom-trigger:hover img { box-shadow:0 0 0 2px var(--brand-red), 0 6px 18px rgba(37,35,31,.22); } .zoom-trigger:hover .zoom-hint { background:var(--brand-red); } }
+.zoom-dialog { width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:hidden; }
+.zoom-dialog::backdrop { background:rgba(15,14,12,.92); }
+.zoom-dialog[open] { display:flex; }
+.zoom-stage { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; margin:0; padding:max(56px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); cursor:zoom-out; }
+.zoom-stage img { display:block; flex:0 1 auto; min-height:0; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
+.zoom-stage figcaption { flex:none; max-width:min(100%, 900px); max-height:22vh; overflow-y:auto; color:#eee8da; font-size:13px; line-height:1.6; text-align:left; }
+.zoom-close { position:fixed; top:max(8px, env(safe-area-inset-top)); right:max(8px, env(safe-area-inset-right)); width:44px; height:44px; display:grid; place-items:center; padding:0; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(37,35,31,.7); color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+.zoom-close:hover { background:var(--brand-red); border-color:var(--brand-red); }
+.zoom-close:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+/* サイトの外へのリンク（link() が付ける）。↗ は見た目だけ。読み上げは .vh の「新しいタブで開く」。 */
+.vh { position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.ext-link::after { content:"↗"; content:"↗" / ""; display:inline-block; margin-left:.12em; font-size:.82em; line-height:1; vertical-align:.12em; text-decoration:none; }
+/* PC の広い画面だけ、本文（760px・中央のまま）の左に追従する目次、右に関連記事を置く。狭い画面は今までどおり（目次は本文の上）。
+   レールは #article-main の外側に絶対配置し、中身を sticky にする。本文の幅・位置は変えない。 */
+.toc-rail, .related-rail { display:none; }
+@media (min-width: 1280px) {
+  #article-main { position:relative; }
+  #article-main.has-toc-rail .article-toc { display:none; }
+  #article-main.has-toc-rail .toc-rail, .related-rail { display:block; }
+  .toc-rail, .related-rail { position:absolute; top:30px; bottom:100px; width:212px; line-height:1.55; }
+  .toc-rail { right:calc(100% + 4px); }
+  .related-rail { left:calc(100% + 4px); }
+}
+@media (min-width: 1440px) {
+  .toc-rail, .related-rail { width:240px; }
+  .toc-rail { right:calc(100% + 16px); }
+  .related-rail { left:calc(100% + 16px); }
+}
+.rail-inner { position:sticky; top:calc(var(--header-h) + 20px); max-height:calc(100vh - var(--header-h) - 40px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:2px 4px 8px 0; }
+#article-main .rail-title { margin:0 0 10px; color:var(--ink-muted); font-size:12px; font-weight:700; letter-spacing:.08em; line-height:1.4; }
+#article-main .toc-rail ol, #article-main .related-rail ul { margin:0; padding:0; }
+#article-main .toc-rail ol { border-left:1px solid var(--rule); }
+#article-main .toc-rail li, #article-main .related-rail li { list-style:none; margin:0; }
+.toc-rail a { display:block; margin-left:-1px; padding:6px 8px 6px 12px; border-left:2px solid transparent; color:var(--ink-muted); font-size:13px; line-height:1.55; text-decoration:none; transition:color .15s ease, background .15s ease; }
+.toc-rail a:hover { color:var(--ink); background:rgba(37,35,31,.04); }
+.toc-rail a.active { color:var(--brand-red); border-left-color:var(--brand-red); background:rgba(255,51,95,.06); font-weight:700; }
+.toc-rail a:focus-visible, .related-item:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+#article-main .related-rail li + li { margin-top:16px; padding-top:16px; border-top:1px solid var(--rule); }
+.related-item { display:block; color:var(--ink); font-size:13px; font-weight:700; line-height:1.55; text-decoration:none; }
+.related-item .article-thumb { margin-bottom:8px; }
+.related-item:hover .related-title { color:var(--brand-red); }
+/* 縦の短い画面（ノートPC など）では、関連記事3本がサムネ付きだと入りきらないので、題だけにする。 */
+@media (max-height: 759px) { .related-item .article-thumb { display:none; } }
+</style></head><body>  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NNQDZVDZ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="header">
+    <a href="/" id="logo">
+      <span id="logo-icon">Ai</span>
+      <div id="logo-group">
+        <span id="logo-text">AI Navigator</span>
+        <span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>
+      </div>
+    </a>
+
+    <nav id="tabbar">
+      <a class="tab-btn" href="/">🏠 TOP</a>
+      <a class="tab-btn" href="/news">📰 AIニュース</a>
+      <a class="tab-btn" href="/daily/">🌅 朝刊</a>
+      <a class="tab-btn active" href="/articles/">📝 記事</a>
+      <a class="tab-btn" href="/about">🛠️ 作り方</a>
+    </nav>
+
+    <div style="flex-shrink:0; width:1px;"></div>
+  </header>
+
+  <!-- ボトムナビ -->
+  <nav id="bottom-nav">
+    <a class="bnav-item" href="/">
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label">TOP</span>
+    </a>
+    <a class="bnav-item" href="/news">
+      <span class="bnav-icon">📰</span>
+      <span class="bnav-label">ニュース</span>
+    </a>
+    <a class="bnav-item" href="/daily/">
+      <span class="bnav-icon">🌅</span>
+      <span class="bnav-label">朝刊</span>
+    </a>
+    <a class="bnav-item active" href="/articles/">
+      <span class="bnav-icon">📝</span>
+      <span class="bnav-label">記事</span>
+    </a>
+    <a class="bnav-item" href="/about">
+      <span class="bnav-icon">🛠️</span>
+      <span class="bnav-label">作り方</span>
+    </a>
+  </nav>
+
+<main id="article-main"><nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し</nav><div class="eyebrow">AI実録</div><h1>Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し</h1><div class="article-meta">確認日 2026-12-11 ・ 公開 2026-12-10 ・ AI Navigator</div><aside class="author-box" aria-label="この記事を書いた人"><div class="author-text"><p class="author-line"><span class="author-label">書いた人</span><a href="/about#operator">tomomo</a><span class="author-role">（AI Navigator 運営）</span></p><p class="author-bio">AIと仕事の道具を自分の仕事で試し、分かったことを書いています。</p></div><p class="author-follow"><a class="follow-chip" href="https://x.com/AINavigatorJP" target="_blank" rel="noopener">X<span class="vh">（新しいタブで開く）</span></a><a class="follow-chip" href="https://www.threads.com/@nori12162" target="_blank" rel="noopener">Threads<span class="vh">（新しいタブで開く）</span></a></p></aside><figure class="article-hero"><img class="article-thumb" src="/assets/mozkey-settings-ogp.webp" alt="Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し" width="1200" height="630" loading="eager" decoding="async"></figure><aside class="answer"><span class="answer-label">先に結論</span>MozkeyをWindowsに入れたら、公式案内どおりWin+Spaceから「Mozkey」を選びます（筆者のv1.2.0環境も「Mozkey」表示。v1.0.0導入時は「Mozc」と出たため、無ければMozcも探します）。見直す設定は「入力補助」タブのライブ変換（初期値228ms）・Zenz補正（700ms）・ルビ・単打確定（v1.2.0以降はOFF）と「その他」タブの既定IMEです。推論はPC内で完結し、更新はGitHubから手動で行います。</aside><details class="article-toc" open><summary>目次</summary><ol><li><a href="#sec-1">Mozkeyとは？設定の前に知っておきたい特徴と違い</a></li><li><a href="#sec-2">Windowsに入れる手順と「一覧に見当たらない」時の確認</a></li><li><a href="#sec-3">最初に見直すMozkeyの設定（プロパティ・ライブ変換・句読点・既定のIME）</a></li><li><a href="#sec-4">単語登録とユーザー辞書の設定手順</a></li><li><a href="#sec-5">つまずいた所と直し方（更新・通信・学習とバックアップ）</a></li><li><a href="#sec-6">よくある質問</a></li><li><a href="#sec-7">まとめ</a></li><li><a href="#sec-8">次に読む</a></li></ol></details><script>(function(){const toc=document.currentScript.previousElementSibling;const mobile=window.matchMedia("(max-width: 768px)");function update(){toc.open=!mobile.matches;} update();if(mobile.addEventListener) mobile.addEventListener("change",update);else if(mobile.addListener) mobile.addListener(update);})();</script><nav class="toc-rail" aria-label="目次"><div class="rail-inner"><p class="rail-title">目次</p></div></nav><script>(function(){var nav=document.currentScript.previousElementSibling,src=document.querySelector(".article-toc ol");if(!src)return;nav.querySelector(".rail-inner").appendChild(src.cloneNode(true));nav.parentNode.classList.add("has-toc-rail");})();</script><article class="article-body"><p>日本語入力IME「<strong><a class="ext-link" href="https://koyasi777.com/mozkey/" target="_blank" rel="noopener">Mozkey（もずきー）<span class="vh">（新しいタブで開く）</span></a></strong>」をWindowsに入れたのに一覧に見当たらない、設定画面や辞書の開き方が分からない、入力がPCの外に送られないか不安——そんな疑問に答える導入・設定ガイドです。</p>
+<p>私は2026年11月18日に仕事用のWindows PCへ導入し、12月7日にv1.2.0へ手動更新して使っています（12月10日に最新<strong>v1.3.0</strong>が公開）。公式情報（2026年12月10日確認）と実体験でまとめます。</p>
+<h2 id="sec-1">Mozkeyとは？設定の前に知っておきたい特徴と違い</h2>
+<figure class="article-image"><img src="/assets/mozkey-settings-official-top.webp" alt="Mozkey公式サイトのトップ画面。v1.3.0のWindows x64版ダウンロードボタンと、ライブ変換・AI文脈補正・自分好みに調整できる3つの特徴が並ぶ（2026年12月10日撮影）"></figure>
+<h3>Mozcがもと・ZenzによるAI文脈補正とライブ変換</h3>
+<p><strong>Mozkey</strong>は、koyasi777氏が公開しているオープンソースの日本語入力ソフトです。Google日本語入力のOSS版<strong>Mozc</strong>をベースに、Spaceキーを押さずに変換する<strong>ライブ変換</strong>と、ローカルAIの<strong>Zenz</strong>による文脈補正の機能を備えています。句読点・記号の単打確定や外観調整、打鍵音、論理配列にも対応し、推論はPC内だけで完結します（配布環境はWindows x64 / ARM64とmacOS Universal）。</p>
+<h3>Google日本語入力・Mozcとの違い</h3>
+<p>READMEのとおり、Google日本語入力やgoogle/mozcの公式配布物ではありません。About BrandingとREADMEに記載がある項目を比べると次のとおりです。</p>
+<div class="table-wrap"><table><thead><tr><th>比べる点</th><th>Google日本語入力</th><th>Mozc（OSS版）</th><th>Mozkey（非公式フォーク）</th></tr></thead><tbody><tr><td>配布形態</td><td>バイナリ</td><td>ソースコード</td><td>インストーラー（GitHub）</td></tr><tr><td>対象環境</td><td>Win / macOS / Android / ChromeOS</td><td>Linux / Win / macOS / Android</td><td>Win（x64・ARM64）/ macOS</td></tr><tr><td>統計・クラッシュ報告</td><td>オプトイン（dev版有効）</td><td>なし</td><td>なし（無効化）</td></tr><tr><td>自動更新</td><td>あり（Google Update）</td><td>なし</td><td>なし（オフライン重視）</td></tr></tbody></table></div>
+<p>なおREADMEでは、Mozcとの互換性のため一部の内部ファイル名・パス・識別子に<code>mozc</code> / <code>Mozc</code>名が残ると説明しています。</p>
+<h2 id="sec-2">Windowsに入れる手順と「一覧に見当たらない」時の確認</h2>
+<h3>インストーラーの入手先（公式サイトとGitHub Releases）</h3>
+<p><a class="ext-link" href="https://koyasi777.com/mozkey/" target="_blank" rel="noopener">Mozkey公式サイト<span class="vh">（新しいタブで開く）</span></a>か<a class="ext-link" href="https://github.com/koyasi777/mozkey/releases" target="_blank" rel="noopener">GitHub Releases<span class="vh">（新しいタブで開く）</span></a>のAssetsから、Windows 64bitなら<code class="long">Mozkey_vX.Y.Z_windows_x64.msi</code>（ARM64なら<code>arm64</code>）を選びます。</p>
+<figure class="article-image"><img src="/assets/mozkey-settings-download.webp" alt="Mozkey公式サイトのOS別ダウンロード欄。お使いの環境向けとしてWindows x64のv1.3.0が表示され、各カード下にSHA-256の表示欄がある（2026年12月10日撮影）"></figure>
+<p>公式サイトをJavaScriptなしで開くと、埋め込まれた古い版の案内が出ることがあります。私は11月18日にその表示で<code>v1.0.0</code>（約109MB）を入れ、11月11日公開の<code>v1.1.0</code>へ入れ直しました。ブラウザで公式サイト下部を見るか、GitHub Releasesを開いて<code>SHA256SUMS.txt</code>と照合すると確実です。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">PowerShell</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>Get-FileHash &quot;C:\Users\&lt;ユーザー名&gt;\Downloads\Mozkey_v1.3.0_windows_x64.msi&quot; -Algorithm SHA256</code></pre></div>
+<figure class="article-image"><img src="/assets/mozkey-settings-github-release.webp" alt="GitHub ReleasesのMozkey v1.3.0ページ（Latest表示とリリースノートの冒頭。2026年12月10日撮影）"></figure>
+<h3>SmartScreenの警告が出た時の進み方</h3>
+<p>Windows向けMSIは未署名のため、実行時に「Windows によって PC が保護されました」と表示されることがあります（Code Signing PolicyによるとSignPath Foundationへ申請準備中）。v1.3.0のMSIを開いた時も、次のSmartScreen画面が出ました。</p>
+<figure class="article-image"><img src="/assets/mozkey-settings-smartscreen.webp" alt="Microsoft Defender SmartScreenの警告で「詳細情報」を開いた画面。アプリにMozkey_v1.3.0_windows_x64.msi、発行元に不明な発行元と「実行」「実行しない」ボタンが出ている（2026年12月10日撮影）"></figure>
+<p>READMEの注意どおり、SmartScreenやDefender全体は無効化しないでください。正規の配布元から落としてSHA-256を確認できた場合だけ、<strong>「詳細情報」→アプリ名確認→「実行」</strong>で進みます。</p>
+<h3>導入後に一覧で見当たらない時の確認（「Mozkey」と「Mozc」）</h3>
+<p>公式READMEでは、<code>Win + Space</code>やタスクバーの入力切り替えから<strong>「Mozkey」</strong>を選び、出なければ再サインインまたは再起動後に確認するよう案内されています。</p>
+<p>私のv1.2.0環境で2026年12月10日に<code>Win + Space</code>（「キーボード レイアウト」）を開いた時も、公式どおり「<strong>日本語 / Mozkey</strong>」と表示されました（ほかに「日本語 / Copilot Keyboard」「日本語 / Microsoft IME」）。</p>
+<figure class="article-image"><img src="/assets/mozkey-settings-winspace.webp" alt="Windowsの「キーボード レイアウト」（Win + Space）一覧の上の部分。「日本語 / Mozkey」と「日本語 / Copilot Keyboard」が並んでいる（2026年12月10日撮影）"></figure>
+<p>一方、11月18日にv1.0.0を入れた時の記録では、一覧に「Mozkey」ではなく「<strong>Mozc</strong>」と出ていました（インストール先も<code class="long">C:\Program Files (x86)\Mozc</code>）。版や環境で違う可能性もあるため、まず「Mozkey」を探し、無ければ「Mozc」も確認し、どちらも無ければ再サインインか再起動を試します。</p>
+<h2 id="sec-3">最初に見直すMozkeyの設定（プロパティ・ライブ変換・句読点・既定のIME）</h2>
+<h3>プロパティ（設定画面）の開き方</h3>
+<p>設定画面「<strong>Mozkey プロパティ</strong>」は、次のコマンドで開けます（2026年11月20日確認）。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">PowerShell</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>&amp; &quot;C:\Program Files (x86)\Mozc\mozc_tool.exe&quot; --mode=config_dialog</code></pre></div>
+<p>タスクバーのIMEアイコン右クリックはMozc標準の開き方です（コマンド起動のみ確認。v1.2.0ではIME無効時の右クリックも改善）。画面は「一般」「辞書」「入力補助」「入力外観」「サジェスト」「プライバシー」「その他」の7タブです。</p>
+<figure class="article-image"><img src="/assets/mozkey-settings-config-input-support.webp" alt="「Mozkey プロパティ」の「入力補助」タブ。単打確定はOFF、ライブ変換はON（228 ms・2文字）、Zenzライブ補正はON（700 ms）で、ルビ表示は筆者の環境ではOFFになっている（2026年12月10日撮影）"></figure>
+<p>上の画面では「ライブ変換中にルビ表示を出す」が筆者の環境ではOFFになっていますが、v1.2.0以降の初期値はONです。</p>
+<h3>入力補助タブ：ライブ変換とZenzライブ補正の遅延・ルビ表示</h3>
+<p>変換のタイミングは「<strong>入力補助</strong>」タブで調整します。公式のREADMEとソース（<code>config.proto</code>等）で確認した初期値（v1.2.0〜v1.3.0）は次のとおりです。</p>
+<div class="table-wrap"><table><thead><tr><th>設定項目</th><th>初期値（v1.2.0以降）</th><th>見直しの目安</th></tr></thead><tbody><tr><td>ライブ変換を有効にする</td><td>ON</td><td>自動変換を止めたい時はOFF</td></tr><tr><td>ライブ変換の遅延</td><td>228 ms（0〜1000 ms）</td><td>ちらつく時は長めに（0 msで即時）</td></tr><tr><td>ライブ変換開始の最小文字数</td><td>2 文字</td><td>初期値の2文字は、1文字の助詞の誤変換を避けるため（README）</td></tr><tr><td>ライブ変換中にルビ表示を出す</td><td>ON（v1.1.0はOFF）</td><td>読みの重なりが邪魔ならOFF</td></tr><tr><td>Zenz ライブ補正を有効にする</td><td>ON</td><td>ローカルAI補正（OFFでも手動実行は可）</td></tr><tr><td>Zenz 補正開始の遅延</td><td>700 ms（0〜5000 ms）</td><td>待ち時間を縮めたい時に短く調整</td></tr><tr><td>Zenz 補正開始の最小文字数</td><td>2 文字（2〜20 文字）</td><td>短文に補正をかけないなら増やす</td></tr><tr><td>Zenz 補正結果が返るまでライブ変換結果（Mozc）を表示しない</td><td>OFF（上限 250 ms）</td><td>結果が書き換わるちらつきを減らしたい時の任意設定</td></tr></tbody></table></div>
+<p>入力中にすぐ切り替えたい時は「<code>こまんど</code>」の変換候補から個別にON/OFFできます。「厳密な読み保持（実験的）」（初期値OFF）と「Zenz による絵文字変換を抑制する」（初期値ON）も同タブにあります。</p>
+<figure class="article-image"><img src="/assets/mozkey-settings-live-conversion.webp" alt="メモ帳でローマ字を打つと、変換キーを押さなくても「今日は会議の資料を作ります」まで漢字まじりに変わっていく様子（Mozkey 1.2.0・2026年12月10日記録）"></figure>
+<p>変換キーを押さずにローマ字を打ち続けるだけで、確定前の文字が「今日は会議の資料を作ります」まで漢字まじりに変わっていき、最後にEnterで確定します。途中で一時的に別の漢字（「海」「開銀」など）になることがあり、打ち進めると直っていきます。Mozkey 1.2.0のメモ帳での表示例です（下の「打ったキー：」の帯は後から追記）。</p>
+<h3>入力補助タブ：句読点・記号の単打確定と句読点変換</h3>
+<p>「<code>、</code>や<code>。</code>を打った瞬間に確定される」動きは「<strong>句読点・記号の単打確定を有効にする</strong>」で決まります。v1.1.0までは初期値ONでしたが、意図しない確定や誤送信を防ぐため、<strong>v1.2.0からは初期値OFF</strong>になりました（旧版からの引き継ぎ環境は元の設定が残る場合あり）。対象は初期状態で「<code>、。？！「」</code>」の6つです。ほかに「<code>・</code>」や丸括弧も選べ、数字直後の<code>.</code>や<code>,</code>は対象外です。「句読点変換を有効にする」はv1.2.0からライブ変換と排他になりました。</p>
+<h3>その他タブ・一般・入力補助（打鍵音）・辞書：既定のIMEなどの調整</h3>
+<p>「<strong>その他</strong>」タブの「既定の IME」で「<strong>Windows の既定 IME に設定</strong>」を押すと、再起動後もMozkeyが標準で使われます（「以前の設定に戻す」で復元可。私は11月18日にPowerShellの<code class="long">Set-WinDefaultInputMethodOverride</code>で設定しました）。</p>
+<ul><li><strong>一般タブ</strong>: キー設定（MS-IME風 / ATOK風 / カスタム）、ローマ字テーブルプリセット、v1.3.0の「論理配列（ローマ字）」（大西配列・Colemakなど）</li><li><strong>入力補助タブ</strong>: v1.3.0の打鍵音（初期値ON・Silent・音量25%。無音にするにはOFFか音量0%）</li><li><strong>入力外観タブ</strong>: 候補・サジェスト・ルビの配色（自動／ライト／ダーク／カスタム）、フォント、サイズ</li><li><strong>辞書タブ</strong>: 「変換確定直後の取り消しによる学習削除」（ON）、「英字表記辞書」（ON）、「外部辞書」（TSV・OFF）</li></ul>
+<h2 id="sec-4">単語登録とユーザー辞書の設定手順</h2>
+<h3>辞書ツールと単語登録画面の開き方</h3>
+<p>Mozc標準の辞書ツールが入っています。私の環境では「<strong>Mozkey 辞書ツール</strong>」（<code>--mode=dictionary_tool</code>、11月18日確認）と1語登録の「<strong>Mozkey 単語登録</strong>」（<code class="long">--mode=word_register_dialog</code>、12月10日確認）が開きました。v1.2.0からは辞書ツール内でライブ変換が自動で無効になります。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">PowerShell</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>&amp; &quot;C:\Program Files (x86)\Mozc\mozc_tool.exe&quot; --mode=dictionary_tool</code></pre></div>
+<figure class="article-image"><img src="/assets/mozkey-settings-word-register.webp" alt="「Mozkey 単語登録」画面。単語・よみ・品詞・登録先辞書の欄と「ユーザ辞書の編集...」「OK」「Cancel」ボタンが表示されている（2026年12月10日撮影）"></figure>
+<h3>単語の登録・Microsoft IMEからの取り込みとAI補正からの保護</h3>
+<p>「Mozkey 単語登録」は開いた時にクリップボードの文字が「単語」欄へ入ることがあり、登録先の「ユーザ辞書の編集...」からも一覧を開けます。11月18日に辞書ツールで登録した時は、「よみ」と「単語」を入れて閉じるだけで保存できました。「<strong>管理</strong>」メニューの「<strong>Microsoft IME のユーザ辞書をインポート</strong>」からMS-IMEの単語も取り込めます（昇格プロセスからは不可）。</p>
+<p>ユーザー辞書の語はZenzの補正で書き換えられにくいよう保護されます。型番や定型文を一覧から引きたい時は、「辞書」タブの「外部辞書の設定…」でUTF-8のTSVを登録すると、通常は約3秒以内に変更が検出されて候補へ反映されます。</p>
+<h2 id="sec-5">つまずいた所と直し方（更新・通信・学習とバックアップ）</h2>
+<h3>自動更新は無い：手動アップデートとデータのバックアップ手順</h3>
+<figure class="article-image"><img src="/assets/mozkey-settings-offline.webp" alt="Mozkey公式サイトの「あなたの入力は、あなたのもの。」の案内。オフライン動作重視のため、テレメトリ送信を無効化し自動更新機能も搭載していないと説明されている（2026年12月10日撮影）"></figure>
+<p>Mozkeyには<strong>自動更新機能がありません</strong>。12月7日に私がv1.1.0からv1.2.0へ上げた時は次の順で進めました。</p>
+<ol><li><code class="long">C:\Users\&lt;ユーザー名&gt;\AppData\LocalLow\Mozc</code>のユーザーデータ6ファイル（<code>user_dictionary.db</code>・<code>config1.db</code>・<code>segment.db</code>・<code>zenz_feedback.tsv</code>など）を別フォルダへ控える（リリースノートでも事前バックアップを推奨）</li><li>GitHub Releasesで<code>SHA256SUMS.txt</code>等とMSIのSHA-256を照合する</li><li>古い版を消さずMSIを上書き実行する（私の時は終了コード<code>3010</code>で再起動後に完全反映。6ファイルと既定のIME設定はそのまま残りました）</li></ol>
+<p>導入済みの版は、アプリのアンインストール一覧では内部番号（v1.0.0は<code>101.0.0</code>）が出るため、<code class="long">C:\Program Files (x86)\Mozc\mozc_tip64.dll</code>の製品バージョンで見ます。v1.3.0からは「<code>ばーじょん</code>」の変換候補でも公開版を確認できるようになりました。私は更新を見落とさないよう、週1回GitHub Releasesの最新を確認する仕組みをPCに入れています。</p>
+<h3>PCの外に通信しない？オフライン設計と確認方法</h3>
+<p>公式設計書（Secure Offline Guarantee）によると、クラウド変換や統計送信は無効化され、Zenzの推論も<code>127.0.0.1</code>のローカル通信で完結します。Windows版インストーラーは、<code>mozc_server.exe</code>や<code>llama-server.exe</code>など7つの実行ファイルにWindowsファイアウォールの<strong>送信ブロック</strong>を追加します。</p>
+<p>私もv1.0.0直後とv1.1.0再起動後に各1回確認し、待ち受け無し（v1.0.0）または<code>127.0.0.1</code>のみ・外部接続ゼロ（v1.1.0）でした。シークレットモードやパスワード欄では学習も止まります（ローカル保護にはBitLocker等が推奨）。</p>
+<h3>誤った補正・学習の戻し方と設定のバックアップ</h3>
+<ul><li><strong>Space（Zenz補正中）</strong>: 確定せず元のMozc変換へ戻す</li><li><strong>確定直後のBackspace / Ctrl+Z</strong>: 直前の学習を削除（初期値ON）</li><li><strong>Ctrl+Delete（Zenz補正中）</strong>: その補正を手動ブロックしてMozc結果へ戻す</li><li><strong>Ctrl+Delete（通常候補）</strong>: 1回目で履歴削除、2回目で「非表示候補」へ登録</li></ul>
+<p>7文字未満の読みではZenzフィードバックを自動適用しない制限（初期値ON）も働きます。「Zenz 学習」は書き出し可能ですが、Mozcの変換履歴を別PCへ移せるかは未確認です。</p>
+<h2 id="sec-6">よくある質問</h2>
+<h3>Mozkeyを入れたのにWindowsの入力切替（Win + Space）に出てきません</h3>
+<p>公式READMEどおり、筆者のv1.2.0環境でも<code>Win + Space</code>の一覧には「<strong>Mozkey</strong>」と表示されます。ただ、v1.0.0を入れた時は「<strong>Mozc</strong>」と表示されたことがあったため、「Mozkey」が無ければ「Mozc」も探し、どちらも無ければ再サインインか再起動を試してください。</p>
+<h3>Mozkeyは入力内容を外部のサーバーやAIに送信しますか？</h3>
+<p>通常の日本語入力とローカルZenz補正はPC内で完結します（Secure Offline Guarantee）。統計送信は無効で、Windows版は7つの実行ファイルに送信ブロックを入れます。ローカル辞書の保護にはBitLocker等が推奨されています。</p>
+<h3>ライブ変換やZenzのAI補正をオフにしたり、反応を早くしたりできますか？</h3>
+<p>設定画面（<code class="long">mozc_tool.exe --mode=config_dialog</code>）の「入力補助」タブで遅延やON/OFFを変えられます。「<code>こまんど</code>」変換での切り替えも可能です。</p>
+<h3>句読点（、や。）を打つと勝手に確定されてしまいます</h3>
+<p>「入力補助」タブの「句読点・記号の単打確定を有効にする」がONだと句読点で確定されます。v1.2.0以降は初期値OFFですが、旧版から上げた時にONのままならOFFにしてください。</p>
+<h3>アップデートは自動ですか？ユーザー辞書や学習データは残りますか？</h3>
+<p>自動更新はありません。GitHub Releasesから新しいMSIを上書き実行します。v1.1.0→v1.2.0では6ファイルと既定IMEがそのまま残りました（事前のフォルダ退避推奨）。</p>
+<h2 id="sec-7">まとめ</h2>
+<ul><li><strong>入れ方と切り替え</strong>: 公式サイト（JS表示）かGitHub Releasesで最新版とSHA-256を確認し、<code>Win + Space</code>で「Mozkey」（無ければ「Mozc」も確認し、再サインイン・再起動）を選ぶ</li><li><strong>最初に見直す設定</strong>: 「入力補助」タブのライブ変換・Zenz遅延・ルビ・単打確定（v1.2.0以降はOFF）と、「その他」タブの既定IMEを整える</li><li><strong>辞書と更新</strong>: <code class="long">mozc_tool.exe --mode=dictionary_tool</code>で登録でき、更新時は設定フォルダを控えて手動で上書きする</li></ul>
+<p>まずは「入力補助」タブで反応を試してみてください。仕事やAIツールの整理は今後まとめるAI独学ロードマップの記事でも扱います。</p>
+<h2 id="sec-8">次に読む</h2>
+<ul><li><a href="https://ai-navigator.dev/articles/bitwarden-to-1password">Bitwardenから1Passwordへ移行する手順｜パスキーはiPhone転送で移せる</a></li><li><a href="https://ai-navigator.dev/articles/looker-studio-pdf-blank">Looker StudioのPDFダウンロードで数字が空白になる時の直し方</a></li></ul></article><aside class="follow-box" aria-label="フォローのご案内"><p class="follow-title">朝刊や新しい記事は、XとThreadsでお知らせしています</p><p class="follow-text">この記事は、AI Navigator 運営のtomomoが書きました。フォローすると、次の記事を見逃しません。</p><p class="follow-buttons"><a class="follow-btn" href="https://x.com/AINavigatorJP" target="_blank" rel="noopener">Xでフォロー<span class="vh">（新しいタブで開く）</span></a><a class="follow-btn" href="https://www.threads.com/@nori12162" target="_blank" rel="noopener">Threadsでフォロー<span class="vh">（新しいタブで開く）</span></a></p></aside><section class="sources"><h2>出典</h2><ul><li><a target="_blank" rel="noopener noreferrer" href="https://koyasi777.com/mozkey/">Mozkey（もずきー）公式サイト | koyasi777</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/koyasi777/mozkey">koyasi777/mozkey（README） | GitHub</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/koyasi777/mozkey/releases">Mozkey Releases（v1.0.0〜v1.3.0 リリースノート） | GitHub</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/koyasi777/mozkey/blob/main/docs/security/offline_guarantee.md">Secure Offline Guarantee（オフライン動作の設計と制限） | koyasi777/mozkey</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/koyasi777/mozkey/blob/main/docs/about_branding.md">About Branding（Google 日本語入力と Mozc の違い） | koyasi777/mozkey</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/koyasi777/mozkey/blob/main/SECURITY.md">Security Policy | koyasi777/mozkey</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/koyasi777/mozkey/blob/main/CODE_SIGNING_POLICY.md">Code Signing Policy | koyasi777/mozkey</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/koyasi777/mozkey/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices | koyasi777/mozkey</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/koyasi777/mozkey/blob/v1.3.0/src/protocol/config.proto">config.proto（v1.3.0 タグ） | koyasi777/mozkey</a></li></ul></section><aside class="related-rail" aria-label="関連記事"><div class="rail-inner"><p class="rail-title">関連記事</p><ul><li><a class="related-item" href="/articles/bitwarden-to-1password"><img class="article-thumb" src="/assets/bitwarden-to-1password-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">Bitwardenから1Passwordへ移行する手順｜パスキーはiPhone転送で移せる</span></a></li><li><a class="related-item" href="/articles/looker-studio-pdf-blank"><img class="article-thumb" src="/assets/looker-studio-pdf-blank-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">Looker StudioのPDFダウンロードで数字が空白になる時の直し方</span></a></li><li><a class="related-item" href="/articles/ai-browser-tools"><img class="article-thumb" src="/assets/ai-browser-tools-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け</span></a></li></ul></div></aside><script>(function(){
+var nav=document.querySelector(".toc-rail");if(!nav)return;
+var box=nav.querySelector(".rail-inner"),links=[].slice.call(nav.querySelectorAll('a[href^="#"]'));if(!links.length)return;
+var heads=links.map(function(a){return document.getElementById(a.getAttribute("href").slice(1));});
+var cur=-2,pinned=-1,queued=false;
+function line(){var h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h"))||58;return h+Math.min(140,window.innerHeight*0.3);}
+function mark(i){if(i===cur)return;cur=i;
+links.forEach(function(a,j){if(j===i){a.classList.add("active");a.setAttribute("aria-current","location");}else{a.classList.remove("active");a.removeAttribute("aria-current");}});
+if(box.scrollHeight<=box.clientHeight)return;if(i<0){box.scrollTop=0;return;}
+var a=links[i],t=a.offsetTop,b=t+a.offsetHeight;
+if(t<box.scrollTop+40)box.scrollTop=t-40;else if(b>box.scrollTop+box.clientHeight-16)box.scrollTop=b-box.clientHeight+16;}
+function update(){queued=false;if(!nav.offsetWidth)return;
+if(pinned>=0){var r=heads[pinned]?heads[pinned].getBoundingClientRect():null;if(r&&r.top>=0&&r.top<window.innerHeight){mark(pinned);return;}pinned=-1;}
+var y=line(),i=-1,k;for(k=0;k<heads.length;k++){if(heads[k]&&heads[k].getBoundingClientRect().top<=y)i=k;else break;}
+var doc=document.documentElement;
+if(i<heads.length-1&&window.innerHeight+window.pageYOffset>=doc.scrollHeight-4){for(k=heads.length-1;k>i;k--){if(heads[k]&&heads[k].getBoundingClientRect().top<window.innerHeight){i=k;break;}}}
+mark(i);}
+function queue(){if(!queued){queued=true;requestAnimationFrame(update);}}
+links.forEach(function(a,i){a.addEventListener("click",function(){pinned=i;cur=-2;mark(i);});});
+["wheel","touchstart","keydown"].forEach(function(t){window.addEventListener(t,function(){pinned=-1;},{passive:true});});
+window.addEventListener("scroll",queue,{passive:true});window.addEventListener("resize",queue);queue();
+})();</script><script>(function(){
+function fallback(text){var t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(t);return ok?Promise.resolve():Promise.reject();}
+function show(btn,msg,ok){clearTimeout(btn._t);btn.textContent=msg;btn.classList.toggle("copied",ok);btn._t=setTimeout(function(){btn.textContent="コピー";btn.classList.remove("copied");},1600);}
+document.querySelectorAll(".code-block .copy-btn").forEach(function(btn){btn.setAttribute("aria-live","polite");btn.addEventListener("click",function(){
+var text=btn.closest(".code-block").querySelector("code").textContent.replace(/\n+$/,"");
+var p=(navigator.clipboard&&window.isSecureContext)?navigator.clipboard.writeText(text).catch(function(){return fallback(text);}):fallback(text);
+p.then(function(){show(btn,"コピーしました",true);},function(){show(btn,"コピーできません",false);});});});
+})();</script><script>(function(){
+var imgs=document.querySelectorAll(".article-body figure.article-image > img");
+if(!imgs.length||typeof HTMLDialogElement!=="function")return;
+var icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
+var dlg=document.createElement("dialog");dlg.className="zoom-dialog";dlg.setAttribute("aria-label","画像の拡大表示");
+dlg.innerHTML='<button type="button" class="zoom-close" aria-label="閉じる">×</button><figure class="zoom-stage"><img alt=""><figcaption></figcaption></figure>';
+document.body.appendChild(dlg);
+var big=dlg.querySelector("img"),cap=dlg.querySelector("figcaption"),closeBtn=dlg.querySelector(".zoom-close"),opener=null,saved=null;
+function lock(){if(saved)return;var w=window.innerWidth-document.documentElement.clientWidth;saved=[document.documentElement.style.overflow,document.body.style.overflow,document.body.style.paddingRight];document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";if(w>0)document.body.style.paddingRight=w+"px";}
+function unlock(){if(!saved)return;document.documentElement.style.overflow=saved[0];document.body.style.overflow=saved[1];document.body.style.paddingRight=saved[2];saved=null;}
+function open(img,btn){opener=btn;big.src=img.currentSrc||img.src;big.alt=img.alt;cap.textContent=img.alt;cap.hidden=!img.alt;lock();dlg.showModal();closeBtn.focus();}
+dlg.addEventListener("click",function(){dlg.close();});
+dlg.addEventListener("close",function(){if(dlg.open)return;unlock();big.removeAttribute("src");if(opener)opener.focus();opener=null;});
+imgs.forEach(function(img){
+var btn=document.createElement("button");btn.type="button";btn.className="zoom-trigger";btn.setAttribute("aria-haspopup","dialog");
+btn.setAttribute("aria-label","画像を拡大して見る"+(img.alt?"："+img.alt:""));
+img.parentNode.insertBefore(btn,img);btn.appendChild(img);
+var hint=document.createElement("span");hint.className="zoom-hint";hint.setAttribute("aria-hidden","true");hint.innerHTML=icon+"拡大";btn.appendChild(hint);
+btn.addEventListener("click",function(){open(img,btn);});});
+})();</script></main>
+  <footer id="site-footer">
+    <p class="footer-title">AI Navigator</p>
+    <p class="footer-desc">AIを仕事で使いこなすための情報マガジン。記事は、運営者が自分の仕事で実際に試した結果をもとに書いています。</p>
+    <p class="footer-meta">運営: tomomo / <a href="/">TOP</a> / <a href="/news">AIニュース</a> / <a href="/articles/">記事</a> / <a href="/official">リリースノート</a> / <a href="/about">作り方</a> / <a href="/privacy">プライバシーポリシー</a> / <a href="/about#operator">運営者情報</a></p>
+  </footer>
+</body></html>

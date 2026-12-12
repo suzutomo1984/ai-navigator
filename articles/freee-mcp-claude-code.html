@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">  <!-- 旧ドメイン(ai-news-eev.pages.dev)からの来訪を独自ドメインへ転送する。
+       note記事・過去のSNS投稿に旧URLが残っており、Cloudflare Pagesでは
+       pages.dev を301転送する手段が無いため（2026-08-16に_redirects・
+       Redirect Rulesの両方を実測して不可を確認）、クライアント側で転送する。
+       GA4より前に置き、旧ドメインでの計測発火とチラつきを防ぐ。 -->
+  <script>
+    (function () {
+      if (location.hostname === "ai-news-eev.pages.dev") {
+        location.replace("https://ai-navigator.dev" + location.pathname + location.search + location.hash);
+      }
+    })();
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NNQDZVDZ');</script>
+  <!-- End Google Tag Manager -->
+  <script>
+    // GTM移行後もJS側の gtag(...) 呼び出しを生かすためのスタブ。
+    // 実体は dataLayer.push なので、GTM がそのまま受け取る。
+    // ⚠️ これを消すと app.js の typeof ガードが false になり
+    //    select_content / select_item が静かに停止する（JSエラーは出ない）。
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+  </script>
+
+<title>freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点 | AI Navigator</title><meta name="description" content="freee MCP（freee-mcp）でAIエージェントのClaude Codeからfreee会計を操作する手順を解説。公開中のリモート版とOSS版の違い、2つのアカウントを行き来する実例と安全な使い方をまとめます。"><meta property="og:title" content="freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点"><meta property="og:description" content="freee MCP（freee-mcp）でAIエージェントのClaude Codeからfreee会計を操作する手順を解説。公開中のリモート版とOSS版の違い、2つのアカウントを行き来する実例と安全な使い方をまとめます。"><meta property="og:type" content="article"><meta property="og:url" content="https://ai-navigator.dev/articles/freee-mcp-claude-code"><meta property="og:image" content="https://ai-navigator.dev/assets/freee-mcp-claude-code-ogp.webp"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点"><meta name="twitter:description" content="freee MCP（freee-mcp）でAIエージェントのClaude Codeからfreee会計を操作する手順を解説。公開中のリモート版とOSS版の違い、2つのアカウントを行き来する実例と安全な使い方をまとめます。"><meta name="twitter:image" content="https://ai-navigator.dev/assets/freee-mcp-claude-code-ogp.webp">  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"><link rel="canonical" href="https://ai-navigator.dev/articles/freee-mcp-claude-code"><script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点", "description": "freee MCP（freee-mcp）でAIエージェントのClaude Codeからfreee会計を操作する手順を解説。公開中のリモート版とOSS版の違い、2つのアカウントを行き来する実例と安全な使い方をまとめます。", "dateModified": "2026-12-12", "author": {"@type": "Person", "name": "tomomo", "url": "https://ai-navigator.dev/about#operator", "worksFor": {"@id": "https://ai-navigator.dev/#organization"}}, "publisher": {"@type": "Organization", "@id": "https://ai-navigator.dev/#organization", "name": "AI Navigator", "url": "https://ai-navigator.dev/", "sameAs": ["https://x.com/AINavigatorJP", "https://www.threads.com/@nori12162"]}, "mainEntityOfPage": "https://ai-navigator.dev/articles/freee-mcp-claude-code", "datePublished": "2026-12-07", "image": "https://ai-navigator.dev/assets/freee-mcp-claude-code-ogp.webp"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "freee MCPは無料で使えますか？", "acceptedAnswer": {"@type": "Answer", "text": "freee-mcp自体はOSSとして公開されており、2026年12月7日時点で公式ページに利用料金の案内は見当たりません。freee会計のPublic APIは全プランで使えますが、プランが未契約になると連携は止まります。Claude CodeなどAIツール側の契約は別に必要です。\n\nfreee会計をまだ使っていない場合は、個人事業主向けのプランが年払いで月あたり980円（スターター・税抜）からで、30日間のお試しもあります（2026年12月12日確認）。詳しくは「まだfreeeを使っていない場合」の節にまとめています。"}}, {"@type": "Question", "name": "Claude Codeではプラグインとclaude mcp addのどちらで入れればいいですか？", "acceptedAnswer": {"@type": "Answer", "text": "1つのアカウントなら、MCPサーバーとAgent Skillsがまとめて入る公式プラグインが手軽です。複数のアカウントを使い分けるなら、claude mcp addで同じURLを別名で登録すると、接続ごとにログインを分けられます。"}}, {"@type": "Question", "name": "複数のfreeeアカウントや事業所を切り替えられますか？", "acceptedAnswer": {"@type": "Answer", "text": "アカウントは接続を別名で登録して分け、2つ目のログインはシークレットウィンドウで開きます。1つのアカウントの中の事業所はfreee_set_current_companyで切り替えます。"}}, {"@type": "Question", "name": "freeeをまだ使っていなくても、この記事の手順を試せますか？", "acceptedAnswer": {"@type": "Answer", "text": "freeeのアカウントとfreee会計のプラン、Claude Codeの有料プランかConsoleのアカウントがあれば試せます。freee会計は30日間のお試しから始められますが、お試しの間は直近1か月に登録した取引しか閲覧・編集できません。お試しの間にfreee MCPを使えるかは、freeeのヘルプには書かれていません（2026年12月12日確認）。"}}, {"@type": "Question", "name": "AIが勝手に仕訳を登録しませんか？", "acceptedAnswer": {"@type": "Answer", "text": "登録・更新・削除のツールがあるので、頼めば書き込みます。仕訳案を人が確認してから登録させ、書く前にアカウントを確かめる手順を決めておきます。"}}, {"@type": "Question", "name": "リモート版とOSS版はどちらを選べばいいですか？", "acceptedAnswer": {"@type": "Answer", "text": "公式がすすめるのは、環境の準備が要らないリモート版です。証憑ファイルのアップロードを使う場合や、自分で作ったアプリで権限を絞りたい場合はOSS版を選びます。freeeサインは、どちらとも別の専用コマンド（freee-sign-mcp）をローカルで設定します。"}}]}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "TOP", "item": "https://ai-navigator.dev/"}, {"@type": "ListItem", "position": 2, "name": "記事", "item": "https://ai-navigator.dev/articles/"}, {"@type": "ListItem", "position": 3, "name": "freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点", "item": "https://ai-navigator.dev/articles/freee-mcp-claude-code"}]}]</script><style>
+#article-main { max-width:760px; margin:var(--header-h) auto 0; padding:30px 22px 100px; line-height:1.8; overflow-wrap:anywhere; }
+#article-main h1 { font-family:"Noto Serif JP",serif; font-size:clamp(27px,5vw,40px); line-height:1.4; margin:12px 0; }
+#article-main h2 { font-size:23px; border-bottom:1px solid var(--rule-strong); margin:42px 0 14px; padding-bottom:8px; scroll-margin-top:calc(var(--header-h) + 16px); }
+#article-main h3 { font-size:18px; font-weight:700; margin:28px 0 8px; }
+#article-main p, #article-main ul, #article-main ol { margin:14px 0; line-height:1.8; }
+#article-main ul, #article-main ol { padding-left:1.5em; }
+.crumb,.article-meta { color:var(--ink-muted); font-size:12px; }
+.eyebrow { color:var(--brand-red); font-weight:700; font-size:12px; margin-top:20px; }
+.answer { border-left:3px solid var(--brand-red); background:rgba(255,51,95,.06); padding:16px; margin:24px 0; }
+.answer-label { display:block; color:var(--brand-red); font-size:12px; font-weight:700; }
+.draft-banner { padding:14px 16px; margin-bottom:24px; border:2px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); color:var(--brand-red); font-weight:700; overflow-wrap:anywhere; }
+.draft-badge { display:inline-block; color:var(--brand-red); border:1px solid var(--brand-red); border-radius:var(--radius-sm); padding:1px 7px; font-size:12px; font-weight:700; }
+.article-image { margin:22px 0; } .article-image img { display:block; max-width:100%; height:auto; }
+.article-body ul > li, .sources ul > li { list-style:disc; }
+.article-body ol > li { list-style:decimal; }
+.article-toc { border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); padding:14px 18px; }
+.article-toc summary { cursor:pointer; font-weight:700; }
+.article-toc summary::before { content:'＋'; margin-right:8px; }
+.article-toc[open] summary::before { content:'−'; }
+#article-main .article-toc ol { margin:12px 0 0; padding-left:1.6em; }
+.article-toc li { list-style:decimal; margin:6px 0; line-height:1.7; }
+.article-toc a { color:var(--ink); }
+.placeholder { border:1px dashed var(--rule-strong); aspect-ratio:16/9; display:grid; place-items:center; margin:22px 0; padding:16px; text-align:center; color:var(--ink-muted); }
+.sources { border-top:1px solid var(--rule); margin-top:40px; padding-top:16px; font-size:13px; }
+/* 記事の頭の「書いた人」の箱と、本文の後のフォローの箱（author_box・follow_box）。画像は使わない。 */
+.author-box { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:14px 0 0; padding:10px 14px; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); font-size:13px; line-height:1.6; }
+.author-text { min-width:0; flex:1 1 260px; }
+#article-main .author-box p { margin:0; line-height:1.6; }
+.author-label { color:var(--ink-muted); font-size:12px; font-weight:700; margin-right:8px; }
+.author-line a { color:var(--ink); font-weight:700; }
+.author-role { color:var(--ink-muted); }
+.author-bio { color:var(--ink-muted); font-size:12px; }
+.author-follow { display:flex; flex-wrap:wrap; gap:8px; }
+.follow-chip { display:inline-flex; align-items:center; min-height:32px; padding:2px 12px; border:1px solid var(--rule-strong); border-radius:999px; color:var(--ink); font-size:12px; font-weight:700; text-decoration:none; }
+.follow-chip:hover { border-color:var(--brand-red); color:var(--brand-red); }
+.follow-box { margin:44px 0 0; padding:18px 20px; border:1px solid var(--rule-strong); border-left:3px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); }
+#article-main .follow-box p { margin:0; }
+#article-main .follow-title { font-weight:700; font-size:16px; line-height:1.6; }
+#article-main .follow-text { margin-top:6px; color:var(--ink-muted); font-size:13px; line-height:1.7; }
+#article-main .follow-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.follow-btn { display:inline-flex; align-items:center; min-height:40px; padding:6px 18px; border-radius:999px; background:var(--ink); color:#fff; font-size:14px; font-weight:700; text-decoration:none; }
+.follow-btn:hover { background:var(--brand-red); color:#fff; }
+.follow-chip:focus-visible, .follow-btn:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+.table-wrap { overflow-x:auto; max-width:100%; } table { border-collapse:collapse; font-size:14px; } th,td { border:1px solid var(--rule); padding:8px; }
+#article-main code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; font-size:.88em; color:#a3123a; background:#ece4d1; border:1px solid var(--rule); border-radius:4px; padding:.05em .35em; white-space:nowrap; overflow-wrap:normal; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+#article-main code.long { white-space:normal; overflow-wrap:anywhere; }
+.code-block { margin:10px 0 22px; border-radius:var(--radius-sm); background:#25231f; color:#f7f3e8; overflow:hidden; max-width:100%; }
+.code-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px 6px 14px; border-bottom:1px solid rgba(247,243,232,.16); font-size:12px; }
+.code-lang { color:#cfc7b6; font-weight:700; letter-spacing:.02em; }
+.copy-btn { font:inherit; font-size:12px; font-weight:700; color:#f7f3e8; background:transparent; border:1px solid rgba(247,243,232,.4); border-radius:4px; padding:3px 10px; cursor:pointer; min-width:7.5em; }
+.copy-btn:hover, .copy-btn:focus-visible { background:rgba(247,243,232,.12); }
+.copy-btn.copied { color:#25231f; background:#8fd6a1; border-color:#8fd6a1; }
+#article-main .code-block pre { margin:0; padding:12px 14px; overflow-x:auto; white-space:pre; overflow-wrap:normal; line-height:1.6; }
+#article-main .code-block code { color:inherit; background:none; border:0; padding:0; font-size:14px; white-space:pre; overflow-wrap:normal; }
+.article-card { display:block; padding:22px 0; border-bottom:1px solid var(--rule); color:inherit; } .article-card h2 { margin:0 0 8px!important; border:0!important; } .article-card p { margin:4px 0!important; }
+/* 記事のサムネ（頭の設定に image がある記事だけ）。1200×630 の比率を保ち、幅は親に合わせる。 */
+.article-thumb { display:block; width:100%; height:auto; aspect-ratio:1200/630; object-fit:cover; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); }
+.article-hero { margin:20px 0 0; } .article-hero .article-thumb { max-width:100%; }
+.article-card.with-thumb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; align-items:start; }
+.article-card-body { display:block; min-width:0; }
+@media (max-width: 768px) { .article-card.with-thumb { grid-template-columns:minmax(0,1fr); gap:12px; } }
+/* 本文の画像を押すと大きく開く（ZOOM_SCRIPT が付ける。script が無ければ今までどおりの画像のまま）。 */
+.zoom-trigger { display:block; position:relative; max-width:100%; padding:0; margin:0; border:0; background:none; color:inherit; font:inherit; cursor:zoom-in; }
+.zoom-trigger img { display:block; max-width:100%; height:auto; transition:box-shadow .15s ease; }
+.zoom-trigger:focus-visible { outline:3px solid var(--brand-red); outline-offset:3px; }
+.zoom-hint { position:absolute; right:8px; bottom:8px; display:inline-flex; align-items:center; gap:4px; padding:3px 9px 3px 7px; border-radius:999px; background:rgba(37,35,31,.72); color:#fff; font-size:12px; font-weight:700; line-height:1.4; pointer-events:none; transition:background .15s ease; }
+.zoom-hint svg { width:14px; height:14px; flex:none; }
+@media (hover:hover) { .zoom-trigger:hover img { box-shadow:0 0 0 2px var(--brand-red), 0 6px 18px rgba(37,35,31,.22); } .zoom-trigger:hover .zoom-hint { background:var(--brand-red); } }
+.zoom-dialog { width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:hidden; }
+.zoom-dialog::backdrop { background:rgba(15,14,12,.92); }
+.zoom-dialog[open] { display:flex; }
+.zoom-stage { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; margin:0; padding:max(56px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); cursor:zoom-out; }
+.zoom-stage img { display:block; flex:0 1 auto; min-height:0; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
+.zoom-stage figcaption { flex:none; max-width:min(100%, 900px); max-height:22vh; overflow-y:auto; color:#eee8da; font-size:13px; line-height:1.6; text-align:left; }
+.zoom-close { position:fixed; top:max(8px, env(safe-area-inset-top)); right:max(8px, env(safe-area-inset-right)); width:44px; height:44px; display:grid; place-items:center; padding:0; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(37,35,31,.7); color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+.zoom-close:hover { background:var(--brand-red); border-color:var(--brand-red); }
+.zoom-close:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+/* サイトの外へのリンク（link() が付ける）。↗ は見た目だけ。読み上げは .vh の「新しいタブで開く」。 */
+.vh { position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.ext-link::after { content:"↗"; content:"↗" / ""; display:inline-block; margin-left:.12em; font-size:.82em; line-height:1; vertical-align:.12em; text-decoration:none; }
+/* PC の広い画面だけ、本文（760px・中央のまま）の左に追従する目次、右に関連記事を置く。狭い画面は今までどおり（目次は本文の上）。
+   レールは #article-main の外側に絶対配置し、中身を sticky にする。本文の幅・位置は変えない。 */
+.toc-rail, .related-rail { display:none; }
+@media (min-width: 1280px) {
+  #article-main { position:relative; }
+  #article-main.has-toc-rail .article-toc { display:none; }
+  #article-main.has-toc-rail .toc-rail, .related-rail { display:block; }
+  .toc-rail, .related-rail { position:absolute; top:30px; bottom:100px; width:212px; line-height:1.55; }
+  .toc-rail { right:calc(100% + 4px); }
+  .related-rail { left:calc(100% + 4px); }
+}
+@media (min-width: 1440px) {
+  .toc-rail, .related-rail { width:240px; }
+  .toc-rail { right:calc(100% + 16px); }
+  .related-rail { left:calc(100% + 16px); }
+}
+.rail-inner { position:sticky; top:calc(var(--header-h) + 20px); max-height:calc(100vh - var(--header-h) - 40px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:2px 4px 8px 0; }
+#article-main .rail-title { margin:0 0 10px; color:var(--ink-muted); font-size:12px; font-weight:700; letter-spacing:.08em; line-height:1.4; }
+#article-main .toc-rail ol, #article-main .related-rail ul { margin:0; padding:0; }
+#article-main .toc-rail ol { border-left:1px solid var(--rule); }
+#article-main .toc-rail li, #article-main .related-rail li { list-style:none; margin:0; }
+.toc-rail a { display:block; margin-left:-1px; padding:6px 8px 6px 12px; border-left:2px solid transparent; color:var(--ink-muted); font-size:13px; line-height:1.55; text-decoration:none; transition:color .15s ease, background .15s ease; }
+.toc-rail a:hover { color:var(--ink); background:rgba(37,35,31,.04); }
+.toc-rail a.active { color:var(--brand-red); border-left-color:var(--brand-red); background:rgba(255,51,95,.06); font-weight:700; }
+.toc-rail a:focus-visible, .related-item:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+#article-main .related-rail li + li { margin-top:16px; padding-top:16px; border-top:1px solid var(--rule); }
+.related-item { display:block; color:var(--ink); font-size:13px; font-weight:700; line-height:1.55; text-decoration:none; }
+.related-item .article-thumb { margin-bottom:8px; }
+.related-item:hover .related-title { color:var(--brand-red); }
+/* 縦の短い画面（ノートPC など）では、関連記事3本がサムネ付きだと入りきらないので、題だけにする。 */
+@media (max-height: 759px) { .related-item .article-thumb { display:none; } }
+</style></head><body>  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NNQDZVDZ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="header">
+    <a href="/" id="logo">
+      <span id="logo-icon">Ai</span>
+      <div id="logo-group">
+        <span id="logo-text">AI Navigator</span>
+        <span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>
+      </div>
+    </a>
+
+    <nav id="tabbar">
+      <a class="tab-btn" href="/">🏠 TOP</a>
+      <a class="tab-btn" href="/news">📰 AIニュース</a>
+      <a class="tab-btn" href="/daily/">🌅 朝刊</a>
+      <a class="tab-btn active" href="/articles/">📝 記事</a>
+      <a class="tab-btn" href="/about">🛠️ 作り方</a>
+    </nav>
+
+    <div style="flex-shrink:0; width:1px;"></div>
+  </header>
+
+  <!-- ボトムナビ -->
+  <nav id="bottom-nav">
+    <a class="bnav-item" href="/">
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label">TOP</span>
+    </a>
+    <a class="bnav-item" href="/news">
+      <span class="bnav-icon">📰</span>
+      <span class="bnav-label">ニュース</span>
+    </a>
+    <a class="bnav-item" href="/daily/">
+      <span class="bnav-icon">🌅</span>
+      <span class="bnav-label">朝刊</span>
+    </a>
+    <a class="bnav-item active" href="/articles/">
+      <span class="bnav-icon">📝</span>
+      <span class="bnav-label">記事</span>
+    </a>
+    <a class="bnav-item" href="/about">
+      <span class="bnav-icon">🛠️</span>
+      <span class="bnav-label">作り方</span>
+    </a>
+  </nav>
+
+<main id="article-main"><nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点</nav><div class="eyebrow">【PR】 AI実録</div><h1>freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点</h1><div class="article-meta">確認日 2026-12-12 ・ 公開 2026-12-07 ・ AI Navigator</div><aside class="author-box" aria-label="この記事を書いた人"><div class="author-text"><p class="author-line"><span class="author-label">書いた人</span><a href="/about#operator">tomomo</a><span class="author-role">（AI Navigator 運営）</span></p><p class="author-bio">AIと仕事の道具を自分の仕事で試し、分かったことを書いています。</p></div><p class="author-follow"><a class="follow-chip" href="https://x.com/AINavigatorJP" target="_blank" rel="noopener">X<span class="vh">（新しいタブで開く）</span></a><a class="follow-chip" href="https://www.threads.com/@nori12162" target="_blank" rel="noopener">Threads<span class="vh">（新しいタブで開く）</span></a></p></aside><figure class="article-hero"><img class="article-thumb" src="/assets/freee-mcp-claude-code-ogp.webp" alt="freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点" width="1200" height="630" loading="eager" decoding="async"></figure><aside class="answer"><span class="answer-label">先に結論</span>freee MCPは、freeeが公式に公開しているMCPサーバーです。Claude CodeなどのAIエージェントから、freee会計の取引の取得や仕訳の登録を頼めます。Claude Codeでは公式プラグインを入れるか、リモート版のURLをMCPサーバーとして追加し、/mcp からfreeeにログインすれば使えます。複数のアカウントは別名で登録して行き来でき、書き込む前にどちらのアカウントかを確かめるのが安全です。</aside><details class="article-toc" open><summary>目次</summary><ol><li><a href="#sec-1">freee MCPとは？Claude Codeからfreeeを動かす仕組み</a></li><li><a href="#sec-2">freee MCPでできること</a></li><li><a href="#sec-3">まだfreeeを使っていない場合：この記事の手順を試すのに必要なもの</a></li><li><a href="#sec-4">freee MCPの導入手順（Claude Code）</a></li><li><a href="#sec-5">実例：仕事用と個人用、2つのfreeeアカウントを行き来する</a></li><li><a href="#sec-6">freee MCPの活用事例：毎月の経理で使っている2つの作業</a></li><li><a href="#sec-7">安全に使うための確認（書き込み前・任せる範囲・アカウント）</a></li><li><a href="#sec-8">よくあるトラブルとその解決策</a></li><li><a href="#sec-9">freee MCPの最新情報（2026年12月時点）</a></li><li><a href="#sec-10">よくある質問</a></li><li><a href="#sec-11">まとめ</a></li><li><a href="#sec-12">次に読む</a></li></ol></details><script>(function(){const toc=document.currentScript.previousElementSibling;const mobile=window.matchMedia("(max-width: 768px)");function update(){toc.open=!mobile.matches;} update();if(mobile.addEventListener) mobile.addEventListener("change",update);else if(mobile.addListener) mobile.addListener(update);})();</script><nav class="toc-rail" aria-label="目次"><div class="rail-inner"><p class="rail-title">目次</p></div></nav><script>(function(){var nav=document.currentScript.previousElementSibling,src=document.querySelector(".article-toc ol");if(!src)return;nav.querySelector(".rail-inner").appendChild(src.cloneNode(true));nav.parentNode.classList.add("has-toc-rail");})();</script><article class="article-body"><p>freeeを使っていても、毎月の仕訳の入力や銀行明細との突き合わせに時間を取られていませんか。<strong><a class="ext-link" href="https://github.com/freee/freee-mcp" target="_blank" rel="noopener">freee MCP<span class="vh">（新しいタブで開く）</span></a></strong>を使うと、<a class="ext-link" href="https://code.claude.com/docs/ja/overview" target="_blank" rel="noopener">Claude Code<span class="vh">（新しいタブで開く）</span></a>などのAIエージェントにチャットで頼むだけで、<a class="ext-link" href="https://www.freee.co.jp/accounting/" target="_blank" rel="noopener">freee会計<span class="vh">（新しいタブで開く）</span></a>の取引の取得や登録を任せられます。</p>
+<p>私は2026年10月23日から、Claude Codeに同じfreee MCPを別名で2つ登録し、仕事用と個人用のfreeeを行き来しながら、毎月の仕訳チェックや請求書の登録に使っています。2026年12月7日時点の公式情報で確かめたつなぎ方と、実際の経理で使って分かった注意点をまとめます。</p>
+<h2 id="sec-1">freee MCPとは？Claude Codeからfreeeを動かす仕組み</h2>
+<h3>freee MCPとは何か</h3>
+<p>freee MCP（正式名は<strong>freee-mcp</strong>）は、フリー株式会社が公式に提供するMCPサーバーと<strong>Agent Skills</strong>のセットです。もとはfreeeのエンジニアが個人で開発・公開したもので、2026年3月にfreeeが公式OSSとして引き継ぐと発表しました。同じ3月から、インストール不要のリモート版も提供されています。</p>
+<figure class="article-image"><img src="/assets/freee-mcp-claude-code-kb-top.webp" alt="freee公式サイト「freee-mcpとは？できることや導入手順、トラブル時の解決策なども紹介」の冒頭。最終更新日は2026年10月28日（2026年12月7日撮影）"></figure>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>公式の情報（2026年12月7日確認）</th></tr></thead><tbody><tr><td>提供元</td><td>フリー株式会社（GitHubで公開・Apache-2.0ライセンス）</td></tr><tr><td>対応するfreee</td><td>会計・人事労務・請求書・工数管理・販売・IT管理・固定資産・債権管理・業務委託管理・サーベイ・開業・人事評価・申告の13のAPIと、freeeサイン（READMEでは636操作。サインは専用コマンド freee-sign-mcp をローカルで起動する場合のみ）</td></tr><tr><td>形</td><td>リモート版（freeeのサーバーにURLで接続）と、OSS版（自分のPCでサーバーを起動）</td></tr><tr><td>対応AIツール</td><td>Claude（ブラウザ版）・Claude Desktop・Claude Code・Cursor・Codexなど。ブラウザ版のClaudeはリモート版のみ</td></tr><tr><td>料金</td><td>freee-mcp自体の利用料金の案内は公式ページに見当たらない。freee会計のPublic APIは全プランで利用でき、プラン未契約になると連携は止まる。AIツール側の契約は別に必要</td></tr><tr><td>位置づけ</td><td>ヘルプセンターでは「β版」として提供。無保証で、サポートの対象外</td></tr></tbody></table></div>
+<h3>MCPの役割：AIとfreeeをつなぐ共通の差込口</h3>
+<p><strong>MCP（Model Context Protocol）</strong>は、Anthropicが公開したオープンなプロトコルで、AIが外部のサービスやデータに接続するための決まりです。freee MCPでは、AIがまずAgent Skills（APIの説明書と操作の手順書）を読み、MCPサーバーが認証とリクエストの検証をしてからfreee APIを呼びます。</p>
+<p>そのため、freeeの画面をクリックしなくても、「先月の取引を一覧にして」と頼めばAIが取引データを取得して表にします。AIが操作できるのは、freeeにログインしているユーザーの権限と同じ範囲だけで、閲覧できないデータを取ることはありません（ヘルプセンターのよくあるお問い合わせ）。</p>
+<h2 id="sec-2">freee MCPでできること</h2>
+<h3>AIに任せられる主な操作</h3>
+<p>freee公式の解説では、freee会計の仕訳の作成・取引データの取得・勘定科目の管理、freee人事労務の従業員情報や勤怠データの確認、freee請求書の作成と送付、freee販売の見積書の作成などが挙げられています。</p>
+<p>Claude Codeから見た道具（ツール）は、READMEの一覧によると次の2種類です。</p>
+<div class="table-wrap"><table><thead><tr><th>種類</th><th>主なツール</th><th>役割</th></tr></thead><tbody><tr><td>管理ツール</td><td><code>freee_auth_status</code>・<code>freee_current_user</code>・<code>freee_list_companies</code>・<code class="long">freee_set_current_company</code></td><td>認証の状態、ログイン中のユーザー、事業所の一覧と切り替え</td></tr><tr><td>APIツール</td><td><code>freee_api_get</code>・<code>freee_api_post</code>・<code>freee_api_put</code>・<code>freee_api_delete</code>・<code>freee_api_bulk_write</code>など</td><td>データの取得・作成・更新・削除。パスはOpenAPIの仕様で自動で検証される</td></tr></tbody></table></div>
+<p><code>freee_api_get</code>と<code>bulk_get</code>が読むだけ、<code>post</code>・<code>put</code>・<code>patch</code>・<code>delete</code>・<code>bulk_write</code>が書き込みです。この区別が安全な使い方の土台になります。</p>
+<h3>Agent Skillsも一緒に入れる</h3>
+<p>ヘルプセンターは<strong>Agent Skillsを必ずインストールする</strong>よう案内しています。無いとトークンを多く消費する可能性があるためです。Claude Codeでは公式プラグインに含まれ、単体なら<code class="long">npx skills add freee/freee-mcp</code>で入れられます（Claude Desktopでは<code>freee-api-skill.zip</code>をダウンロードしてアップロード）。</p>
+<h2 id="sec-3">まだfreeeを使っていない場合：この記事の手順を試すのに必要なもの</h2>
+<p>この記事の手順は、freee会計をすでに使っている人向けです。まだfreeeを使っていない場合は、次の3つを先にそろえます（2026年12月12日に公式ページで確認）。</p>
+<div class="table-wrap"><table><thead><tr><th>必要なもの</th><th>内容</th></tr></thead><tbody><tr><td>freeeのアカウント</td><td>メールアドレスか、Google・Microsoft・Office365・Apple IDのアカウントで無料で作れます。登録の途中で選ぶ「事業形態」（個人事業主・法人）は後から変えられません</td></tr><tr><td>freee会計のプラン</td><td>freee会計のPublic API（freee MCPが使う仕組み）は全プランで使えます。プランが未契約になると、APIを使った連携は止まります</td></tr><tr><td>Claude Code</td><td>Pro・Max・Ultra・Team・Enterprise、またはConsoleのアカウントが必要です。無料のclaude.aiのプランではClaude Codeは使えません</td></tr></tbody></table></div>
+<h3>freee会計の料金（個人事業主向け）</h3>
+<div class="table-wrap"><table><thead><tr><th>プラン</th><th>料金（税抜）</th><th>主な違い</th></tr></thead><tbody><tr><td>スターター</td><td>月払い 1,780円/月、年払い 11,760円/年（月あたり980円）</td><td>確定申告書類の作成、銀行・クレジットカードの明細の取得、見積書・請求書の作成。レシートの取り込みは月5枚まで</td></tr><tr><td>スタンダード</td><td>月払い 2,980円/月、年払い 23,760円/年（月あたり1,980円）</td><td>スターターの全機能に加えて、消費税の申告（インボイス制度対応）、レシートの取り込みは月10GBまで</td></tr><tr><td>プレミアム</td><td>年払いのみ 39,800円/年</td><td>スタンダードの全機能に加えて、電話サポート、税務調査のサポート</td></tr><tr><td>入力おまかせ</td><td>年払いのみ 49,800円/年</td><td>プレミアムの全機能に加えて、入力・仕訳作業の代行</td></tr></tbody></table></div>
+<p>表示はすべて税抜きです（freee公式の料金ページ）。法人の料金は「【法人】freee会計のプランについて」にあります。</p>
+<h3>30日間のお試しと、その間の制限</h3>
+<p>freeeのヘルプでは、登録の最後に選んだプランを30日間無料で試せると案内されています（入力おまかせにはお試しがありません）。お試しが終わると、自動でプラン未契約に切り替わります。</p>
+<p>お試しの間は、次の制限があります（【個人】freee会計のプランについて）。</p>
+<ul><li>取引データの閲覧・編集は、直近1か月に登録したデータだけ</li><li>確定申告書類は、申告内容の入力まで（出力は有料プラン）</li><li>取引データのCSV出力・チャットサポートは使えない</li></ul>
+<p>お試しの間にfreee MCPを使えるかは、freeeのヘルプ（プランの説明・freee-mcpの設定の説明）には書かれていません（2026年12月12日確認）。</p>
+<h3>新しく始める時の入口</h3>
+<p>始め方は2つあります。</p>
+<p><strong>自分で登録して始める（30日間のお試しから）</strong></p>
+<ol><li><a class="ext-link" href="https://www.freee.co.jp/personal-business/accounting/pricing/" target="_blank" rel="noopener">freee会計の料金ページ<span class="vh">（新しいタブで開く）</span></a>から登録し、事業形態（個人事業主か法人か）を選ぶ</li><li>「あなたの事業について」を入力し、有料プランを始めるか、30日間のお試しを始める</li><li>銀行口座やクレジットカードをfreeeにつなぎ、明細を取り込む（この記事の「明細との突き合わせ」は、ここで取り込んだ明細を使います）</li><li>このあとの「freee MCPの導入手順（Claude Code）」へ進む</li></ol>
+<p><strong>販売代理店に相談して導入する</strong></p>
+<p>freee会計は、販売代理店の株式会社Wizの窓口からも申し込めます。フォームに名前・電話番号・メールアドレスと相談したい内容を入れると、代理店から連絡が来る形です。どのプランが合うかを人に相談してから決めたい場合は、こちらが向いています。</p>
+<p>PR｜下のリンクから代理店に申し込むと、運営者に紹介料が入ります。</p>
+<ul><li><a class="ext-link" href="https://px.a8.net/svt/ejp?a8mat=4BIL0B+5R6W2I+3SPO+9FDI8Y" target="_blank" rel="sponsored nofollow noopener">freee会計の導入相談・申し込み（販売代理店 株式会社Wizの窓口）<span class="vh">（新しいタブで開く）</span></a></li></ul>
+<h2 id="sec-4">freee MCPの導入手順（Claude Code）</h2>
+<figure class="article-image"><img src="/assets/freee-mcp-claude-code-oss-remote.webp" alt="freee公式サイトの「freee-mcpはOSS版とリモート版｜比較表」。リモート版は設定の難易度が低くサーバー管理が不要、OSS版はカスタマイズ性が高い（2026年12月7日撮影）"></figure>
+<h3>リモート版の設定方法</h3>
+<p>リモート版はfreeeのサーバーにURLで接続するので、自分でサーバーを用意する必要がありません。Claude Codeでは2つの方法があります。</p>
+<p><strong>方法1：公式プラグインで入れる（READMEで案内されている方法）</strong></p>
+<p><a class="ext-link" href="https://github.com/freee/freee-mcp" target="_blank" rel="noopener">GitHubのREADME<span class="vh">（新しいタブで開く）</span></a>では、Claude Codeのプラグインとして入れる方法が案内されています。リモート版のMCPサーバーとAgent Skillsがまとめて入ります。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>claude plugin marketplace add freee/freee-mcp
+claude plugin install freee-mcp@freee-mcp-marketplace</code></pre></div>
+<figure class="article-image"><img src="/assets/freee-mcp-claude-code-github-plugin.webp" alt="GitHub freee/freee-mcp のREADME「Claude Code Plugin として使う」。2つのコマンドを順に実行し、/mcp で freee サーバーを選んでブラウザでログインするよう書かれている（2026年12月7日撮影）"></figure>
+<p>インストール後、Claude Codeで<code>/mcp</code>を開いて<code>freee</code>のサーバーを選び、ブラウザでfreeeにログインして「許可する」を押せば完了です。</p>
+<p><strong>方法2：MCPサーバーだけを追加する（私の登録方法）</strong></p>
+<p>私はURLを直接MCPサーバーとして登録しています。<code>--scope user</code>（短く書くと<code>-s user</code>）を付けると、すべてのプロジェクトで使えます。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>claude mcp add --transport http --scope user freee-mcp https://mcp.freee.co.jp/mcp</code></pre></div>
+<p>このあと<code>/mcp</code>からログインする流れは方法1と同じです。ただし、この方法ではAgent Skillsは入らないので、上の<code>npx skills add</code>を別に実行します。なお、プラグインで入れた接続と、<code>claude mcp add</code>で足した接続を併用する形は、私は試していません。</p>
+<h3>OSS版のインストール手順</h3>
+<p>OSS版（ローカル版）は、自分で作ったfreeeのアプリでMCPサーバーをPC上に起動する方法です。基本的な手順は以下のとおりです（公式解説とREADME）。</p>
+<ol><li><a class="ext-link" href="https://nodejs.org/ja" target="_blank" rel="noopener">Node.js<span class="vh">（新しいタブで開く）</span></a>（公式解説ではv18以上推奨）を入れる</li><li><a class="ext-link" href="https://app.secure.freee.co.jp/developers" target="_blank" rel="noopener">freeeアプリストアの開発者向けページ<span class="vh">（新しいタブで開く）</span></a>でプライベートアプリを作り、コールバックURLに<code class="long">http://127.0.0.1:54321/callback</code>を入れ、Client IDとClient Secretを控える</li><li>同じ画面で、AIに許す権限（参照・作成・更新）を業務に必要な項目だけにチェックする</li><li><code>npx freee-mcp configure</code>を実行し、対話式の案内で認証と事業所の選択を済ませる</li><li>Claude Codeには、同じコマンド（<code>npx freee-mcp</code>）を起動するMCPサーバーとして追加する（READMEは「その他のMCPクライアントでは同じcommandとargsを追加」と案内）</li></ol>
+<p>OSS版ではサーベイ・開業・人事評価が使えず（リモート版限定）、逆に証憑ファイルのアップロード（<code>freee_file_upload</code>）はOSS版でしか使えません。</p>
+<h2 id="sec-5">実例：仕事用と個人用、2つのfreeeアカウントを行き来する</h2>
+<p>ここからは公式ページに無い、私の使い方です。2026年10月23日に、仕事用と個人用の2つのfreeeアカウントを両方ともClaude Codeから使えるようにしました。</p>
+<h3>同じURLを別名で2つ登録する</h3>
+<p>リモート版のURLは1つですが、接続名を変えれば同じURLを複数登録できます（私は2つ）。1つ目を<code>freee-mcp</code>、2つ目を<code>freee-personal</code>という名前にしました。</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button type="button" class="copy-btn" aria-label="コードをコピー">コピー</button></div><pre><code>claude mcp add --transport http -s user freee-personal https://mcp.freee.co.jp/mcp</code></pre></div>
+<p>ログイン情報（トークン）は接続名ごとに別々に保存されるので、2つ目を登録しても1つ目のログインは上書きされません。Claude Codeのツール名も<code>mcp__freee-mcp__…</code>と<code>mcp__freee-personal__…</code>に分かれるため、AIにどちらを使うかを指定できます。</p>
+<h3>2つ目のログインはシークレットウィンドウで開く</h3>
+<p>ここが落とし穴です。2つ目の接続のログインを<code>/mcp</code>から始めると、Claude Codeが認証用のURLを出します。これを<strong>普段のブラウザで開くと、すでにログインしている仕事用のfreeeアカウントで「許可」まで進んでしまいます</strong>。名前は「個人用」なのに、中身は仕事用のアカウントにつながる状態です。</p>
+<p>2つ目のアカウントでログインする時は、認証用のURLを<strong>シークレットウィンドウ</strong>に貼って開き、そこで個人用のアカウントでログインします。</p>
+<h3>書く前に「どちらのアカウントか」を確かめる</h3>
+<p>仕訳の登録など書き込みを頼む前には、<code>freee_current_user</code>でログイン中のユーザーを確かめるようにしています。1つのアカウントの中に複数の事業所がある場合は、<code class="long">freee_get_current_company</code>で今の事業所を確かめ、違えば<code class="long">freee_set_current_company</code>で切り替えます。READMEでも、リクエストに入れる<code>company_id</code>が今の事業所と一致しないとエラーになると書かれています。</p>
+<h2 id="sec-6">freee MCPの活用事例：毎月の経理で使っている2つの作業</h2>
+<p>私は、よく使う手順をClaude Codeのスキル（手順書）にまとめて、毎月同じ流れで動かしています。</p>
+<h3>会計業務の自動化：銀行明細と仕訳の突き合わせ（個人用のfreee）</h3>
+<p>1つ目は、個人用のfreeeの月次チェックです。</p>
+<ol><li>対象月の取引（<code>/api/1/deals</code>）と銀行明細（<code>/api/1/wallet_txns</code>）をAIに取得させる</li><li>2つを突き合わせ、「仕訳漏れ」「勘定科目の誤り」「摘要が空」「未処理の明細」を表にさせる</li><li>私が表を見て承認した分だけ、登録・修正させる</li></ol>
+<p>使って分かった注意点が3つあります。</p>
+<ul><li><strong>明細から取引を作る</strong>: <code>POST /api/1/deals</code>で作った取引は銀行明細と紐付かず、明細が未処理のまま残りました。明細から取引を作るAPI（<code class="long">/api/1/wallet_txns/{id}/create_deal</code>）を使うと紐付いて処理済みになります。2026年11月9日にこの方法で77件を登録しました</li><li><strong>更新では明細行のIDを必ず入れる</strong>: 取引を<code>PUT</code>で直す時、明細行の<code>id</code>を省くと既存の行が消えます</li><li><strong>200が返っても変わっていないことがある</strong>: 既存の支払いの口座を<code>PUT</code>で変えると、成功の<code>200</code>が返っても変わっていませんでした。支払いを削除してから付け直します</li></ul>
+<h3>請求書管理の効率化：請求書PDFから仕訳を登録（仕事用のfreee）</h3>
+<p>2つ目は、仕事用のfreeeで受け取った請求書の登録です。請求書のPDFをClaude Codeに読ませ、次の順で進めます。</p>
+<ol><li>請求元・金額・インボイスの登録番号の有無などを読み取って表にする</li><li>同じ取引先の過去の取引を取得し、勘定科目や税区分をまねて仕訳案を作る</li><li>私が案を確認してから登録し、証憑のPDFを取引に紐付ける</li></ol>
+<p>過去のデータを参考にするやり方は、READMEの「データ作成のベストプラクティス」でもすすめられています。注意点は、<strong>リモート版のMCPでは証憑ファイルをアップロードできない</strong>ことです（<code>freee_file_upload</code>はOSS版のみ）。私は別のスクリプトでPDFを上げてから、取引に紐付けています。</p>
+<h2 id="sec-7">安全に使うための確認（書き込み前・任せる範囲・アカウント）</h2>
+<p>freee MCPは登録・更新・削除までできるので、次の3点を先に決めておきます。</p>
+<ol><li><strong>書き込み前に人が確認する</strong>: AIには仕訳案を表で出させ、人が見てから登録させます。私のスキルは、登録の前に必ず確認を挟む作りにしています</li><li><strong>AIに任せる範囲を決める</strong>: 取得・突き合わせ・案作りはAIに任せ、登録・修正・削除は承認した分だけにします。初めての取引先などAIが判断できない取引は、推測で勘定科目を決めさせず、人に聞かせます</li><li><strong>どのアカウントに書くかを確かめる</strong>: 上の実例のとおり、書く前に<code>freee_current_user</code>と今の事業所を確かめます</li></ol>
+<figure class="article-image"><img src="/assets/freee-mcp-claude-code-support-faq.webp" alt="freeeヘルプセンターのよくあるお問い合わせ。AIから操作できる権限はログインユーザーと同じ範囲で、Agent Skillsは必ずインストールするよう書かれている（2026年12月7日撮影）"></figure>
+<p>あわせて、ヘルプセンターの免責事項にある次の点も押さえておきます。</p>
+<ul><li>freee APIの通信には財務データなどの機密情報が含まれる。入力した情報がAIの学習に使われないよう、AIツールの設定（オプトアウト）を自分で確かめる</li><li>接続先のURLを取り違えない。READMEも「freee公式以外のURLを入力しない」よう注意している</li></ul>
+<h2 id="sec-8">よくあるトラブルとその解決策</h2>
+<h3>認証エラー・再ログインの対処法</h3>
+<p>Claude Codeは、保存したログイン情報を自動で更新します。<code>freee_auth_status</code>で認証の状態を確かめると、期限が切れていても「次回API使用時に自動更新されます」と表示されました（2026年12月7日確認）。私の記録では、ログインし直しが要るのは次の場合です。</p>
+<ul><li>ログイン情報の期限が切れて、自動で更新できなかった</li><li>保存していたログイン情報が消えた</li><li>freee側でアプリ連携を解除した</li></ul>
+<p>ログインし直す時は、<code>/mcp</code>で該当のサーバーを選んでサインインします。freeeで「許可する」を押したあと、ブラウザに「接続が拒否されました」と出ることがあります。その時はアドレスバーのURLを丸ごとコピーし、Claude Codeが表示する入力欄に貼り付けます（Claude Code公式ドキュメントの手順）。私の記録では、時間がたつとURLの中の確認用の値が無効になったので、表示されたらすぐに貼るようにしています。</p>
+<p>OSS版で<code>401 Unauthorized</code>が出る時は、アプリのコールバックURLが<code>localhost</code>ではなく<code class="long">http://127.0.0.1:54321/callback</code>になっているかを見ます。</p>
+<h3>接続できない・操作が実行されない時</h3>
+<ul><li><strong>接続の状態を見る</strong>: <code>claude mcp list</code>を実行すると、登録したサーバーごとに接続済みかが出ます（私の環境では2026年12月7日に2つとも<code>Connected</code>）</li><li><strong>リモート版がつながらない</strong>: ファイアウォールやプロキシが接続を止めていないかを確かめる</li><li><strong>操作が実行されない</strong>: freeeのプランが未契約になっていないか、短い時間にAPIを呼びすぎて上限に達していないかを見る</li></ul>
+<p>私の個人用のfreeeでは、勘定科目の一覧を取るAPIが<code>403</code>で使えませんでした。勘定科目のIDは、試算表（<code>/api/1/reports/trial_pl</code>）の結果から引いています。</p>
+<h2 id="sec-9">freee MCPの最新情報（2026年12月時点）</h2>
+<h3>アップデート情報</h3>
+<p>freee-mcpは更新がとても速いツールです。GitHubのReleasesでは、2026年12月1日のv0.39.0から12月4日のv0.39.4まで、4日間で5回の更新が出ています（日本時間）。2026年12月7日に<code>freee_server_info</code>で確かめると、私がつないでいるリモート版も<code>0.39.4</code>でした。</p>
+<h3>ほかの導入方法と、不具合・要望の伝え方</h3>
+<ul><li>Codexのプラグインや、GitHub CLI（v2.90.0以降）の<code>gh skill install</code>でもAgent Skillsを入れられる</li><li>freee-mcpの不具合・改善要望はGitHubのIssues、freee APIの機能の要望はfreeeのご要望フォームへ送る（ヘルプセンター）</li></ul>
+<h2 id="sec-10">よくある質問</h2>
+<h3>freee MCPは無料で使えますか？</h3>
+<p>freee-mcp自体はOSSとして公開されており、2026年12月7日時点で公式ページに利用料金の案内は見当たりません。freee会計のPublic APIは全プランで使えますが、プランが未契約になると連携は止まります。Claude CodeなどAIツール側の契約は別に必要です。</p>
+<p>freee会計をまだ使っていない場合は、個人事業主向けのプランが年払いで月あたり980円（スターター・税抜）からで、30日間のお試しもあります（2026年12月12日確認）。詳しくは「まだfreeeを使っていない場合」の節にまとめています。</p>
+<h3>Claude Codeではプラグインとclaude mcp addのどちらで入れればいいですか？</h3>
+<p>1つのアカウントなら、MCPサーバーとAgent Skillsがまとめて入る公式プラグインが手軽です。複数のアカウントを使い分けるなら、<code>claude mcp add</code>で同じURLを別名で登録すると、接続ごとにログインを分けられます。</p>
+<h3>複数のfreeeアカウントや事業所を切り替えられますか？</h3>
+<p>アカウントは接続を別名で登録して分け、2つ目のログインはシークレットウィンドウで開きます。1つのアカウントの中の事業所は<code class="long">freee_set_current_company</code>で切り替えます。</p>
+<h3>freeeをまだ使っていなくても、この記事の手順を試せますか？</h3>
+<p>freeeのアカウントとfreee会計のプラン、Claude Codeの有料プランかConsoleのアカウントがあれば試せます。freee会計は30日間のお試しから始められますが、お試しの間は直近1か月に登録した取引しか閲覧・編集できません。お試しの間にfreee MCPを使えるかは、freeeのヘルプには書かれていません（2026年12月12日確認）。</p>
+<h3>AIが勝手に仕訳を登録しませんか？</h3>
+<p>登録・更新・削除のツールがあるので、頼めば書き込みます。仕訳案を人が確認してから登録させ、書く前にアカウントを確かめる手順を決めておきます。</p>
+<h3>リモート版とOSS版はどちらを選べばいいですか？</h3>
+<p>公式がすすめるのは、環境の準備が要らないリモート版です。証憑ファイルのアップロードを使う場合や、自分で作ったアプリで権限を絞りたい場合はOSS版を選びます。freeeサインは、どちらとも別の専用コマンド（freee-sign-mcp）をローカルで設定します。</p>
+<h2 id="sec-11">まとめ</h2>
+<ul><li><strong>freee MCPは公式のMCPサーバー</strong>: AIエージェントからfreee会計・人事労務・請求書などを操作できる（β版の扱い）</li><li><strong>Claude Codeは公式プラグインが手軽</strong>: 複数アカウントなら同じURLを別名で登録し、2つ目のログインはシークレットウィンドウで開く</li><li><strong>書く前に確かめる</strong>: アカウントを確かめ、仕訳案は人が承認してから登録する</li><li><strong>毎月の経理に組み込む</strong>: 明細との突き合わせや請求書の登録を手順書にまとめ、毎月同じ流れで任せる</li></ul>
+<p>まずは読むだけの操作から、「先月の取引を一覧にして」と頼んで、自分のfreeeのデータが返ってくるかを確かめてみてください。Claude CodeなどのAIエージェントを業務へ取り入れる手順は、今後まとめるAI独学ロードマップの記事でも整理していきます。</p>
+<h2 id="sec-12">次に読む</h2>
+<ul><li><a href="https://ai-navigator.dev/articles/claude-code-browser-ego-lite">Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</a></li><li><a href="https://ai-navigator.dev/articles/antigravity-usage">Google Antigravityの使い方｜日本語化・料金・非エンジニアの実務例</a></li></ul>
+<p>PR｜下のリンクから代理店に申し込むと、運営者に紹介料が入ります。</p>
+<ul><li><a class="ext-link" href="https://px.a8.net/svt/ejp?a8mat=4BIL0B+5R6W2I+3SPO+9FDI8Y" target="_blank" rel="sponsored nofollow noopener">freee会計の導入相談・申し込み（販売代理店 株式会社Wizの窓口）<span class="vh">（新しいタブで開く）</span></a></li></ul></article><aside class="follow-box" aria-label="フォローのご案内"><p class="follow-title">朝刊や新しい記事は、XとThreadsでお知らせしています</p><p class="follow-text">この記事は、AI Navigator 運営のtomomoが書きました。フォローすると、次の記事を見逃しません。</p><p class="follow-buttons"><a class="follow-btn" href="https://x.com/AINavigatorJP" target="_blank" rel="noopener">Xでフォロー<span class="vh">（新しいタブで開く）</span></a><a class="follow-btn" href="https://www.threads.com/@nori12162" target="_blank" rel="noopener">Threadsでフォロー<span class="vh">（新しいタブで開く）</span></a></p></aside><section class="sources"><h2>出典</h2><ul><li><a target="_blank" rel="noopener noreferrer" href="https://www.freee.co.jp/kb/kb-ai/freee-mcp/">freee-mcpとは？できることや導入手順、トラブル時の解決策なども紹介 | freee 公式</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/freee/freee-mcp">freee/freee-mcp（README） | GitHub</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://github.com/freee/freee-mcp/releases">freee-mcp Releases | GitHub</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.freee.co.jp/hc/ja/articles/56390747520537">freee-mcp（リモート版）を設定して利用する | freee ヘルプセンター</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.freee.co.jp/hc/ja/articles/115000143186">freeeの提供するPublic API | freee ヘルプセンター</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.freee.co.jp/hc/ja/articles/213726523">【個人】freee会計のプランについて | freee ヘルプセンター</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.freee.co.jp/hc/ja/articles/27975180546713">【法人】freee会計のプランについて（2024年7月以降） | freee ヘルプセンター</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://corp.freee.co.jp/news/20260302freee_mcp.html">AIエージェントからfreeeの基幹業務を操作可能にするMCPサーバー「freee-mcp」をOSSとして公開 | フリー株式会社</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/ja/mcp">MCP を使用して Claude Code をツールに接続する | Claude Code 公式ドキュメント</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://www.freee.co.jp/personal-business/accounting/pricing/">個人事業主向け料金プラン｜freee</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://support.freee.co.jp/hc/ja/articles/202847230">freeeのアカウントを登録する | freee ヘルプセンター</a></li><li><a target="_blank" rel="noopener noreferrer" href="https://code.claude.com/docs/ja/setup">Claude Code をセットアップする | Claude Code 公式ドキュメント</a></li></ul></section><aside class="related-rail" aria-label="関連記事"><div class="rail-inner"><p class="rail-title">関連記事</p><ul><li><a class="related-item" href="/articles/claude-code-browser-ego-lite"><img class="article-thumb" src="/assets/claude-code-browser-ego-lite-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</span></a></li><li><a class="related-item" href="/articles/antigravity-usage"><img class="article-thumb" src="/assets/antigravity-usage-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">Google Antigravityの使い方｜日本語化・料金・非エンジニアの実務例</span></a></li><li><a class="related-item" href="/articles/ai-browser-tools"><img class="article-thumb" src="/assets/ai-browser-tools-ogp.webp" alt="" width="1200" height="630" loading="lazy" decoding="async"><span class="related-title">AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け</span></a></li></ul></div></aside><script>(function(){
+var nav=document.querySelector(".toc-rail");if(!nav)return;
+var box=nav.querySelector(".rail-inner"),links=[].slice.call(nav.querySelectorAll('a[href^="#"]'));if(!links.length)return;
+var heads=links.map(function(a){return document.getElementById(a.getAttribute("href").slice(1));});
+var cur=-2,pinned=-1,queued=false;
+function line(){var h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-h"))||58;return h+Math.min(140,window.innerHeight*0.3);}
+function mark(i){if(i===cur)return;cur=i;
+links.forEach(function(a,j){if(j===i){a.classList.add("active");a.setAttribute("aria-current","location");}else{a.classList.remove("active");a.removeAttribute("aria-current");}});
+if(box.scrollHeight<=box.clientHeight)return;if(i<0){box.scrollTop=0;return;}
+var a=links[i],t=a.offsetTop,b=t+a.offsetHeight;
+if(t<box.scrollTop+40)box.scrollTop=t-40;else if(b>box.scrollTop+box.clientHeight-16)box.scrollTop=b-box.clientHeight+16;}
+function update(){queued=false;if(!nav.offsetWidth)return;
+if(pinned>=0){var r=heads[pinned]?heads[pinned].getBoundingClientRect():null;if(r&&r.top>=0&&r.top<window.innerHeight){mark(pinned);return;}pinned=-1;}
+var y=line(),i=-1,k;for(k=0;k<heads.length;k++){if(heads[k]&&heads[k].getBoundingClientRect().top<=y)i=k;else break;}
+var doc=document.documentElement;
+if(i<heads.length-1&&window.innerHeight+window.pageYOffset>=doc.scrollHeight-4){for(k=heads.length-1;k>i;k--){if(heads[k]&&heads[k].getBoundingClientRect().top<window.innerHeight){i=k;break;}}}
+mark(i);}
+function queue(){if(!queued){queued=true;requestAnimationFrame(update);}}
+links.forEach(function(a,i){a.addEventListener("click",function(){pinned=i;cur=-2;mark(i);});});
+["wheel","touchstart","keydown"].forEach(function(t){window.addEventListener(t,function(){pinned=-1;},{passive:true});});
+window.addEventListener("scroll",queue,{passive:true});window.addEventListener("resize",queue);queue();
+})();</script><script>(function(){
+function fallback(text){var t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.position="fixed";t.style.opacity="0";document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}document.body.removeChild(t);return ok?Promise.resolve():Promise.reject();}
+function show(btn,msg,ok){clearTimeout(btn._t);btn.textContent=msg;btn.classList.toggle("copied",ok);btn._t=setTimeout(function(){btn.textContent="コピー";btn.classList.remove("copied");},1600);}
+document.querySelectorAll(".code-block .copy-btn").forEach(function(btn){btn.setAttribute("aria-live","polite");btn.addEventListener("click",function(){
+var text=btn.closest(".code-block").querySelector("code").textContent.replace(/\n+$/,"");
+var p=(navigator.clipboard&&window.isSecureContext)?navigator.clipboard.writeText(text).catch(function(){return fallback(text);}):fallback(text);
+p.then(function(){show(btn,"コピーしました",true);},function(){show(btn,"コピーできません",false);});});});
+})();</script><script>(function(){
+var imgs=document.querySelectorAll(".article-body figure.article-image > img");
+if(!imgs.length||typeof HTMLDialogElement!=="function")return;
+var icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
+var dlg=document.createElement("dialog");dlg.className="zoom-dialog";dlg.setAttribute("aria-label","画像の拡大表示");
+dlg.innerHTML='<button type="button" class="zoom-close" aria-label="閉じる">×</button><figure class="zoom-stage"><img alt=""><figcaption></figcaption></figure>';
+document.body.appendChild(dlg);
+var big=dlg.querySelector("img"),cap=dlg.querySelector("figcaption"),closeBtn=dlg.querySelector(".zoom-close"),opener=null,saved=null;
+function lock(){if(saved)return;var w=window.innerWidth-document.documentElement.clientWidth;saved=[document.documentElement.style.overflow,document.body.style.overflow,document.body.style.paddingRight];document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";if(w>0)document.body.style.paddingRight=w+"px";}
+function unlock(){if(!saved)return;document.documentElement.style.overflow=saved[0];document.body.style.overflow=saved[1];document.body.style.paddingRight=saved[2];saved=null;}
+function open(img,btn){opener=btn;big.src=img.currentSrc||img.src;big.alt=img.alt;cap.textContent=img.alt;cap.hidden=!img.alt;lock();dlg.showModal();closeBtn.focus();}
+dlg.addEventListener("click",function(){dlg.close();});
+dlg.addEventListener("close",function(){if(dlg.open)return;unlock();big.removeAttribute("src");if(opener)opener.focus();opener=null;});
+imgs.forEach(function(img){
+var btn=document.createElement("button");btn.type="button";btn.className="zoom-trigger";btn.setAttribute("aria-haspopup","dialog");
+btn.setAttribute("aria-label","画像を拡大して見る"+(img.alt?"："+img.alt:""));
+img.parentNode.insertBefore(btn,img);btn.appendChild(img);
+var hint=document.createElement("span");hint.className="zoom-hint";hint.setAttribute("aria-hidden","true");hint.innerHTML=icon+"拡大";btn.appendChild(hint);
+btn.addEventListener("click",function(){open(img,btn);});});
+})();</script></main>
+  <footer id="site-footer">
+    <p class="footer-title">AI Navigator</p>
+    <p class="footer-desc">AIを仕事で使いこなすための情報マガジン。記事は、運営者が自分の仕事で実際に試した結果をもとに書いています。</p>
+    <p class="footer-meta">運営: tomomo / <a href="/">TOP</a> / <a href="/news">AIニュース</a> / <a href="/articles/">記事</a> / <a href="/official">リリースノート</a> / <a href="/about">作り方</a> / <a href="/privacy">プライバシーポリシー</a> / <a href="/about#operator">運営者情報</a></p>
+  </footer>
+</body></html>

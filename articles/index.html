@@ -1,0 +1,199 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">  <!-- 旧ドメイン(ai-news-eev.pages.dev)からの来訪を独自ドメインへ転送する。
+       note記事・過去のSNS投稿に旧URLが残っており、Cloudflare Pagesでは
+       pages.dev を301転送する手段が無いため（2026-08-16に_redirects・
+       Redirect Rulesの両方を実測して不可を確認）、クライアント側で転送する。
+       GA4より前に置き、旧ドメインでの計測発火とチラつきを防ぐ。 -->
+  <script>
+    (function () {
+      if (location.hostname === "ai-news-eev.pages.dev") {
+        location.replace("https://ai-navigator.dev" + location.pathname + location.search + location.hash);
+      }
+    })();
+  </script>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-NNQDZVDZ');</script>
+  <!-- End Google Tag Manager -->
+  <script>
+    // GTM移行後もJS側の gtag(...) 呼び出しを生かすためのスタブ。
+    // 実体は dataLayer.push なので、GTM がそのまま受け取る。
+    // ⚠️ これを消すと app.js の typeof ガードが false になり
+    //    select_content / select_item が静かに停止する（JSエラーは出ない）。
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+  </script>
+
+<title>AIと仕事の道具ガイド | AI Navigator</title><meta name="description" content="実際に仕事で使って分かった、AIと仕事の道具の使い方・困った時の直し方"><meta property="og:title" content="AIと仕事の道具ガイド"><meta property="og:description" content="実際に仕事で使って分かった、AIと仕事の道具の使い方・困った時の直し方"><meta property="og:type" content="website"><meta property="og:url" content="https://ai-navigator.dev/articles/"><meta property="og:image" content="https://ai-navigator.dev/ogp.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="AIと仕事の道具ガイド"><meta name="twitter:description" content="実際に仕事で使って分かった、AIと仕事の道具の使い方・困った時の直し方">  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css"><link rel="canonical" href="https://ai-navigator.dev/articles/"><style>
+#article-main { max-width:760px; margin:var(--header-h) auto 0; padding:30px 22px 100px; line-height:1.8; overflow-wrap:anywhere; }
+#article-main h1 { font-family:"Noto Serif JP",serif; font-size:clamp(27px,5vw,40px); line-height:1.4; margin:12px 0; }
+#article-main h2 { font-size:23px; border-bottom:1px solid var(--rule-strong); margin:42px 0 14px; padding-bottom:8px; scroll-margin-top:calc(var(--header-h) + 16px); }
+#article-main h3 { font-size:18px; font-weight:700; margin:28px 0 8px; }
+#article-main p, #article-main ul, #article-main ol { margin:14px 0; line-height:1.8; }
+#article-main ul, #article-main ol { padding-left:1.5em; }
+.crumb,.article-meta { color:var(--ink-muted); font-size:12px; }
+.eyebrow { color:var(--brand-red); font-weight:700; font-size:12px; margin-top:20px; }
+.answer { border-left:3px solid var(--brand-red); background:rgba(255,51,95,.06); padding:16px; margin:24px 0; }
+.answer-label { display:block; color:var(--brand-red); font-size:12px; font-weight:700; }
+.draft-banner { padding:14px 16px; margin-bottom:24px; border:2px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); color:var(--brand-red); font-weight:700; overflow-wrap:anywhere; }
+.draft-badge { display:inline-block; color:var(--brand-red); border:1px solid var(--brand-red); border-radius:var(--radius-sm); padding:1px 7px; font-size:12px; font-weight:700; }
+.article-image { margin:22px 0; } .article-image img { display:block; max-width:100%; height:auto; }
+.article-body ul > li, .sources ul > li { list-style:disc; }
+.article-body ol > li { list-style:decimal; }
+.article-toc { border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); padding:14px 18px; }
+.article-toc summary { cursor:pointer; font-weight:700; }
+.article-toc summary::before { content:'＋'; margin-right:8px; }
+.article-toc[open] summary::before { content:'−'; }
+#article-main .article-toc ol { margin:12px 0 0; padding-left:1.6em; }
+.article-toc li { list-style:decimal; margin:6px 0; line-height:1.7; }
+.article-toc a { color:var(--ink); }
+.placeholder { border:1px dashed var(--rule-strong); aspect-ratio:16/9; display:grid; place-items:center; margin:22px 0; padding:16px; text-align:center; color:var(--ink-muted); }
+.sources { border-top:1px solid var(--rule); margin-top:40px; padding-top:16px; font-size:13px; }
+/* 記事の頭の「書いた人」の箱と、本文の後のフォローの箱（author_box・follow_box）。画像は使わない。 */
+.author-box { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:14px 0 0; padding:10px 14px; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); font-size:13px; line-height:1.6; }
+.author-text { min-width:0; flex:1 1 260px; }
+#article-main .author-box p { margin:0; line-height:1.6; }
+.author-label { color:var(--ink-muted); font-size:12px; font-weight:700; margin-right:8px; }
+.author-line a { color:var(--ink); font-weight:700; }
+.author-role { color:var(--ink-muted); }
+.author-bio { color:var(--ink-muted); font-size:12px; }
+.author-follow { display:flex; flex-wrap:wrap; gap:8px; }
+.follow-chip { display:inline-flex; align-items:center; min-height:32px; padding:2px 12px; border:1px solid var(--rule-strong); border-radius:999px; color:var(--ink); font-size:12px; font-weight:700; text-decoration:none; }
+.follow-chip:hover { border-color:var(--brand-red); color:var(--brand-red); }
+.follow-box { margin:44px 0 0; padding:18px 20px; border:1px solid var(--rule-strong); border-left:3px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); }
+#article-main .follow-box p { margin:0; }
+#article-main .follow-title { font-weight:700; font-size:16px; line-height:1.6; }
+#article-main .follow-text { margin-top:6px; color:var(--ink-muted); font-size:13px; line-height:1.7; }
+#article-main .follow-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.follow-btn { display:inline-flex; align-items:center; min-height:40px; padding:6px 18px; border-radius:999px; background:var(--ink); color:#fff; font-size:14px; font-weight:700; text-decoration:none; }
+.follow-btn:hover { background:var(--brand-red); color:#fff; }
+.follow-chip:focus-visible, .follow-btn:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+.table-wrap { overflow-x:auto; max-width:100%; } table { border-collapse:collapse; font-size:14px; } th,td { border:1px solid var(--rule); padding:8px; }
+#article-main code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; font-size:.88em; color:#a3123a; background:#ece4d1; border:1px solid var(--rule); border-radius:4px; padding:.05em .35em; white-space:nowrap; overflow-wrap:normal; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+#article-main code.long { white-space:normal; overflow-wrap:anywhere; }
+.code-block { margin:10px 0 22px; border-radius:var(--radius-sm); background:#25231f; color:#f7f3e8; overflow:hidden; max-width:100%; }
+.code-head { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px 6px 14px; border-bottom:1px solid rgba(247,243,232,.16); font-size:12px; }
+.code-lang { color:#cfc7b6; font-weight:700; letter-spacing:.02em; }
+.copy-btn { font:inherit; font-size:12px; font-weight:700; color:#f7f3e8; background:transparent; border:1px solid rgba(247,243,232,.4); border-radius:4px; padding:3px 10px; cursor:pointer; min-width:7.5em; }
+.copy-btn:hover, .copy-btn:focus-visible { background:rgba(247,243,232,.12); }
+.copy-btn.copied { color:#25231f; background:#8fd6a1; border-color:#8fd6a1; }
+#article-main .code-block pre { margin:0; padding:12px 14px; overflow-x:auto; white-space:pre; overflow-wrap:normal; line-height:1.6; }
+#article-main .code-block code { color:inherit; background:none; border:0; padding:0; font-size:14px; white-space:pre; overflow-wrap:normal; }
+.article-card { display:block; padding:22px 0; border-bottom:1px solid var(--rule); color:inherit; } .article-card h2 { margin:0 0 8px!important; border:0!important; } .article-card p { margin:4px 0!important; }
+/* 記事のサムネ（頭の設定に image がある記事だけ）。1200×630 の比率を保ち、幅は親に合わせる。 */
+.article-thumb { display:block; width:100%; height:auto; aspect-ratio:1200/630; object-fit:cover; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); }
+.article-hero { margin:20px 0 0; } .article-hero .article-thumb { max-width:100%; }
+.article-card.with-thumb { display:grid; grid-template-columns:240px minmax(0,1fr); gap:20px; align-items:start; }
+.article-card-body { display:block; min-width:0; }
+@media (max-width: 768px) { .article-card.with-thumb { grid-template-columns:minmax(0,1fr); gap:12px; } }
+/* 本文の画像を押すと大きく開く（ZOOM_SCRIPT が付ける。script が無ければ今までどおりの画像のまま）。 */
+.zoom-trigger { display:block; position:relative; max-width:100%; padding:0; margin:0; border:0; background:none; color:inherit; font:inherit; cursor:zoom-in; }
+.zoom-trigger img { display:block; max-width:100%; height:auto; transition:box-shadow .15s ease; }
+.zoom-trigger:focus-visible { outline:3px solid var(--brand-red); outline-offset:3px; }
+.zoom-hint { position:absolute; right:8px; bottom:8px; display:inline-flex; align-items:center; gap:4px; padding:3px 9px 3px 7px; border-radius:999px; background:rgba(37,35,31,.72); color:#fff; font-size:12px; font-weight:700; line-height:1.4; pointer-events:none; transition:background .15s ease; }
+.zoom-hint svg { width:14px; height:14px; flex:none; }
+@media (hover:hover) { .zoom-trigger:hover img { box-shadow:0 0 0 2px var(--brand-red), 0 6px 18px rgba(37,35,31,.22); } .zoom-trigger:hover .zoom-hint { background:var(--brand-red); } }
+.zoom-dialog { width:100vw; height:100vh; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; overflow:hidden; }
+.zoom-dialog::backdrop { background:rgba(15,14,12,.92); }
+.zoom-dialog[open] { display:flex; }
+.zoom-stage { box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; height:100%; margin:0; padding:max(56px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); cursor:zoom-out; }
+.zoom-stage img { display:block; flex:0 1 auto; min-height:0; max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; }
+.zoom-stage figcaption { flex:none; max-width:min(100%, 900px); max-height:22vh; overflow-y:auto; color:#eee8da; font-size:13px; line-height:1.6; text-align:left; }
+.zoom-close { position:fixed; top:max(8px, env(safe-area-inset-top)); right:max(8px, env(safe-area-inset-right)); width:44px; height:44px; display:grid; place-items:center; padding:0; border:1px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(37,35,31,.7); color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+.zoom-close:hover { background:var(--brand-red); border-color:var(--brand-red); }
+.zoom-close:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+/* サイトの外へのリンク（link() が付ける）。↗ は見た目だけ。読み上げは .vh の「新しいタブで開く」。 */
+.vh { position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.ext-link::after { content:"↗"; content:"↗" / ""; display:inline-block; margin-left:.12em; font-size:.82em; line-height:1; vertical-align:.12em; text-decoration:none; }
+/* PC の広い画面だけ、本文（760px・中央のまま）の左に追従する目次、右に関連記事を置く。狭い画面は今までどおり（目次は本文の上）。
+   レールは #article-main の外側に絶対配置し、中身を sticky にする。本文の幅・位置は変えない。 */
+.toc-rail, .related-rail { display:none; }
+@media (min-width: 1280px) {
+  #article-main { position:relative; }
+  #article-main.has-toc-rail .article-toc { display:none; }
+  #article-main.has-toc-rail .toc-rail, .related-rail { display:block; }
+  .toc-rail, .related-rail { position:absolute; top:30px; bottom:100px; width:212px; line-height:1.55; }
+  .toc-rail { right:calc(100% + 4px); }
+  .related-rail { left:calc(100% + 4px); }
+}
+@media (min-width: 1440px) {
+  .toc-rail, .related-rail { width:240px; }
+  .toc-rail { right:calc(100% + 16px); }
+  .related-rail { left:calc(100% + 16px); }
+}
+.rail-inner { position:sticky; top:calc(var(--header-h) + 20px); max-height:calc(100vh - var(--header-h) - 40px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:2px 4px 8px 0; }
+#article-main .rail-title { margin:0 0 10px; color:var(--ink-muted); font-size:12px; font-weight:700; letter-spacing:.08em; line-height:1.4; }
+#article-main .toc-rail ol, #article-main .related-rail ul { margin:0; padding:0; }
+#article-main .toc-rail ol { border-left:1px solid var(--rule); }
+#article-main .toc-rail li, #article-main .related-rail li { list-style:none; margin:0; }
+.toc-rail a { display:block; margin-left:-1px; padding:6px 8px 6px 12px; border-left:2px solid transparent; color:var(--ink-muted); font-size:13px; line-height:1.55; text-decoration:none; transition:color .15s ease, background .15s ease; }
+.toc-rail a:hover { color:var(--ink); background:rgba(37,35,31,.04); }
+.toc-rail a.active { color:var(--brand-red); border-left-color:var(--brand-red); background:rgba(255,51,95,.06); font-weight:700; }
+.toc-rail a:focus-visible, .related-item:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
+#article-main .related-rail li + li { margin-top:16px; padding-top:16px; border-top:1px solid var(--rule); }
+.related-item { display:block; color:var(--ink); font-size:13px; font-weight:700; line-height:1.55; text-decoration:none; }
+.related-item .article-thumb { margin-bottom:8px; }
+.related-item:hover .related-title { color:var(--brand-red); }
+/* 縦の短い画面（ノートPC など）では、関連記事3本がサムネ付きだと入りきらないので、題だけにする。 */
+@media (max-height: 759px) { .related-item .article-thumb { display:none; } }
+</style></head><body>  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NNQDZVDZ"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <header id="header">
+    <a href="/" id="logo">
+      <span id="logo-icon">Ai</span>
+      <div id="logo-group">
+        <span id="logo-text">AI Navigator</span>
+        <span id="logo-tagline">AIを仕事で使いこなすための情報マガジン</span>
+      </div>
+    </a>
+
+    <nav id="tabbar">
+      <a class="tab-btn" href="/">🏠 TOP</a>
+      <a class="tab-btn" href="/news">📰 AIニュース</a>
+      <a class="tab-btn" href="/daily/">🌅 朝刊</a>
+      <a class="tab-btn active" href="/articles/">📝 記事</a>
+      <a class="tab-btn" href="/about">🛠️ 作り方</a>
+    </nav>
+
+    <div style="flex-shrink:0; width:1px;"></div>
+  </header>
+
+  <!-- ボトムナビ -->
+  <nav id="bottom-nav">
+    <a class="bnav-item" href="/">
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label">TOP</span>
+    </a>
+    <a class="bnav-item" href="/news">
+      <span class="bnav-icon">📰</span>
+      <span class="bnav-label">ニュース</span>
+    </a>
+    <a class="bnav-item" href="/daily/">
+      <span class="bnav-icon">🌅</span>
+      <span class="bnav-label">朝刊</span>
+    </a>
+    <a class="bnav-item active" href="/articles/">
+      <span class="bnav-icon">📝</span>
+      <span class="bnav-label">記事</span>
+    </a>
+    <a class="bnav-item" href="/about">
+      <span class="bnav-icon">🛠️</span>
+      <span class="bnav-label">作り方</span>
+    </a>
+  </nav>
+
+<main id="article-main"><nav class="crumb"><a href="/">TOP</a> › 記事</nav><h1>AIと仕事の道具ガイド</h1><a class="article-card with-thumb" href="/articles/ai-browser-tools"><img class="article-thumb" src="/assets/ai-browser-tools-ogp.webp" alt="AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け" width="1200" height="630" loading="lazy" decoding="async"><div class="article-card-body"><h2>AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け</h2><p>AIにブラウザ操作をさせる道具をego lite・agent-browser・cua-driver・Claude in Chromeの4つで比較。ログインを使うか、画面を取られてよいか、ブラウザの外も触るかで選ぶ目安と、止まった場面をまとめます。</p><span class="article-meta">確認日 2026-12-11</span></div></a><a class="article-card with-thumb" href="/articles/1password-browser-extension"><img class="article-thumb" src="/assets/1password-browser-extension-ogp.webp" alt="1Passwordの拡張機能が毎回パスワードを聞く時の直し方" width="1200" height="630" loading="lazy" decoding="async"><div class="article-card-body"><h2>1Passwordの拡張機能が毎回パスワードを聞く時の直し方</h2><p>1Passwordの拡張機能が毎回パスワードを聞く時は、デスクトップアプリとの連携設定で直せます。ChromeやSafariでの確認手順、追加ブラウザの登録方法、注意点まで解説します。</p><span class="article-meta">確認日 2026-12-11</span></div></a><a class="article-card with-thumb" href="/articles/mozkey-settings"><img class="article-thumb" src="/assets/mozkey-settings-ogp.webp" alt="Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し" width="1200" height="630" loading="lazy" decoding="async"><div class="article-card-body"><h2>Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し</h2><p>ローカルAIで文脈補正できる日本語入力IME「Mozkey」のWindows向け設定と入れ方を解説。Win+Spaceで一覧に見当たらない時の確認、最初に見直すライブ変換・Zenz・句読点の単打確定・既定IMEの設定、辞書ツールと通信の確認、手動更新をまとめます。</p><span class="article-meta">確認日 2026-12-11</span></div></a><a class="article-card with-thumb" href="/articles/freee-mcp-claude-code"><img class="article-thumb" src="/assets/freee-mcp-claude-code-ogp.webp" alt="freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点" width="1200" height="630" loading="lazy" decoding="async"><div class="article-card-body"><h2>freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点</h2><p>freee MCP（freee-mcp）でAIエージェントのClaude Codeからfreee会計を操作する手順を解説。公開中のリモート版とOSS版の違い、2つのアカウントを行き来する実例と安全な使い方をまとめます。</p><span class="article-meta">確認日 2026-12-12</span></div></a><a class="article-card with-thumb" href="/articles/looker-studio-pdf-blank"><img class="article-thumb" src="/assets/looker-studio-pdf-blank-ogp.webp" alt="Looker StudioのPDFダウンロードで数字が空白になる時の直し方" width="1200" height="630" loading="lazy" decoding="async"><div class="article-card-body"><h2>Looker StudioのPDFダウンロードで数字が空白になる時の直し方</h2><p>Looker StudioのレポートをPDFでダウンロードすると、数字の枠が空白や「詳細を表示」のまま崩れることがあります。崩れたページだけを「ページを選択」で書き出して差し替える直し方を、公式ヘルプの記載と月次レポートでの実例つきで解説します。</p><span class="article-meta">確認日 2026-12-11</span></div></a><a class="article-card with-thumb" href="/articles/claude-code-browser-ego-lite"><img class="article-thumb" src="/assets/claude-code-browser-ego-lite-ogp.webp" alt="Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順" width="1200" height="630" loading="lazy" decoding="async"><div class="article-card-body"><h2>Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順</h2><p>Claude Codeのブラウザ操作で画面を奪われたりログインで止まったりする悩みを、無料のAIブラウザego liteで解決する手順を解説。Claude in Chrome等との違い、Windows導入の罠、実務での手応えと画面録画に向かない弱点をまとめます。</p><span class="article-meta">確認日 2026-12-11</span></div></a><a class="article-card with-thumb" href="/articles/threads-scheduled-post"><img class="article-thumb" src="/assets/threads-scheduled-post-ogp.webp" alt="Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点" width="1200" height="630" loading="lazy" decoding="async"><div class="article-card-body"><h2>Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点</h2><p>Threads（スレッズ）の予約投稿を、無料で使える外部ツールBufferでXと同時に行う方法を画面つきで解説。公式の予約機能との違い、無料プランでできること、チャンネルの接続・投稿枠の設定・日時指定の手順、予約した投稿の確認、文字数や投稿されない時の対処まで、運営者の実例でまとめます。</p><span class="article-meta">確認日 2026-12-11</span></div></a><a class="article-card with-thumb" href="/articles/antigravity-usage"><img class="article-thumb" src="/assets/antigravity-usage-ogp.webp" alt="Google Antigravityの使い方｜日本語化・料金・非エンジニアの実務例" width="1200" height="630" loading="lazy" decoding="async"><div class="article-card-body"><h2>Google Antigravityの使い方｜日本語化・料金・非エンジニアの実務例</h2><p>Google Antigravityの使い方を2026年11月時点の公式仕様と1年間の実務記録で解説。AppとIDEの選び方、日本語化、無料枠と最新モデル、CLIやMCPの活用、つまずきまで整理します。</p><span class="article-meta">確認日 2026-12-11</span></div></a><a class="article-card with-thumb" href="/articles/bitwarden-to-1password"><img class="article-thumb" src="/assets/bitwarden-to-1password-ogp.webp" alt="Bitwardenから1Passwordへ移行する手順｜パスキーはiPhone転送で移せる" width="1200" height="630" loading="lazy" decoding="async"><div class="article-card-body"><h2>Bitwardenから1Passwordへ移行する手順｜パスキーはiPhone転送で移せる</h2><p>Bitwardenから1Passwordへ移行した手順を、2026年10月の実体験で解説します。PCのファイル取り込みではパスキーが移らないため、iPhoneアプリから直接転送しました。二重になった項目の片付け方と、乗り換えた理由も書いています。</p><span class="article-meta">確認日 2026-12-11</span></div></a><script type="application/json" id="article-index-data">[{"slug": "ai-browser-tools", "url": "/articles/ai-browser-tools", "title": "AIのブラウザ操作ツール比較｜ログイン・画面・ロボット対策で選ぶ使い分け", "description": "AIにブラウザ操作をさせる道具をego lite・agent-browser・cua-driver・Claude in Chromeの4つで比較。ログインを使うか、画面を取られてよいか、ブラウザの外も触るかで選ぶ目安と、止まった場面をまとめます。", "eyebrow": "AI実録", "published": "2026-12-11", "checked": "2026-12-11", "image": "/assets/ai-browser-tools-ogp.webp"}, {"slug": "1password-browser-extension", "url": "/articles/1password-browser-extension", "title": "1Passwordの拡張機能が毎回パスワードを聞く時の直し方", "description": "1Passwordの拡張機能が毎回パスワードを聞く時は、デスクトップアプリとの連携設定で直せます。ChromeやSafariでの確認手順、追加ブラウザの登録方法、注意点まで解説します。", "eyebrow": "困った時の直し方", "published": "2026-12-10", "checked": "2026-12-11", "image": "/assets/1password-browser-extension-ogp.webp"}, {"slug": "mozkey-settings", "url": "/articles/mozkey-settings", "title": "Mozkeyの設定｜日本語入力IMEの入れ方とライブ変換・Zenz・辞書の見直し", "description": "ローカルAIで文脈補正できる日本語入力IME「Mozkey」のWindows向け設定と入れ方を解説。Win+Spaceで一覧に見当たらない時の確認、最初に見直すライブ変換・Zenz・句読点の単打確定・既定IMEの設定、辞書ツールと通信の確認、手動更新をまとめます。", "eyebrow": "AI実録", "published": "2026-12-10", "checked": "2026-12-11", "image": "/assets/mozkey-settings-ogp.webp"}, {"slug": "freee-mcp-claude-code", "url": "/articles/freee-mcp-claude-code", "title": "freee MCPの使い方｜Claude Codeからfreee会計を操作する手順と注意点", "description": "freee MCP（freee-mcp）でAIエージェントのClaude Codeからfreee会計を操作する手順を解説。公開中のリモート版とOSS版の違い、2つのアカウントを行き来する実例と安全な使い方をまとめます。", "eyebrow": "AI実録", "published": "2026-12-07", "checked": "2026-12-12", "image": "/assets/freee-mcp-claude-code-ogp.webp"}, {"slug": "looker-studio-pdf-blank", "url": "/articles/looker-studio-pdf-blank", "title": "Looker StudioのPDFダウンロードで数字が空白になる時の直し方", "description": "Looker StudioのレポートをPDFでダウンロードすると、数字の枠が空白や「詳細を表示」のまま崩れることがあります。崩れたページだけを「ページを選択」で書き出して差し替える直し方を、公式ヘルプの記載と月次レポートでの実例つきで解説します。", "eyebrow": "困った時の直し方", "published": "2026-12-07", "checked": "2026-12-11", "image": "/assets/looker-studio-pdf-blank-ogp.webp"}, {"slug": "claude-code-browser-ego-lite", "url": "/articles/claude-code-browser-ego-lite", "title": "Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順", "description": "Claude Codeのブラウザ操作で画面を奪われたりログインで止まったりする悩みを、無料のAIブラウザego liteで解決する手順を解説。Claude in Chrome等との違い、Windows導入の罠、実務での手応えと画面録画に向かない弱点をまとめます。", "eyebrow": "AI実録", "published": "2026-12-05", "checked": "2026-12-11", "image": "/assets/claude-code-browser-ego-lite-ogp.webp"}, {"slug": "threads-scheduled-post", "url": "/articles/threads-scheduled-post", "title": "Threads（スレッズ）予約投稿を無料ツールBufferで｜Xと同時に予約する手順と注意点", "description": "Threads（スレッズ）の予約投稿を、無料で使える外部ツールBufferでXと同時に行う方法を画面つきで解説。公式の予約機能との違い、無料プランでできること、チャンネルの接続・投稿枠の設定・日時指定の手順、予約した投稿の確認、文字数や投稿されない時の対処まで、運営者の実例でまとめます。", "eyebrow": "AI実録", "published": "2026-12-03", "checked": "2026-12-11", "image": "/assets/threads-scheduled-post-ogp.webp"}, {"slug": "antigravity-usage", "url": "/articles/antigravity-usage", "title": "Google Antigravityの使い方｜日本語化・料金・非エンジニアの実務例", "description": "Google Antigravityの使い方を2026年11月時点の公式仕様と1年間の実務記録で解説。AppとIDEの選び方、日本語化、無料枠と最新モデル、CLIやMCPの活用、つまずきまで整理します。", "eyebrow": "AI実録", "published": "2026-11-25", "checked": "2026-12-11", "image": "/assets/antigravity-usage-ogp.webp"}, {"slug": "bitwarden-to-1password", "url": "/articles/bitwarden-to-1password", "title": "Bitwardenから1Passwordへ移行する手順｜パスキーはiPhone転送で移せる", "description": "Bitwardenから1Passwordへ移行した手順を、2026年10月の実体験で解説します。PCのファイル取り込みではパスキーが移らないため、iPhoneアプリから直接転送しました。二重になった項目の片付け方と、乗り換えた理由も書いています。", "eyebrow": "AI実録", "published": "2026-10-31", "checked": "2026-12-11", "image": "/assets/bitwarden-to-1password-ogp.webp"}]</script></main>
+  <footer id="site-footer">
+    <p class="footer-title">AI Navigator</p>
+    <p class="footer-desc">AIを仕事で使いこなすための情報マガジン。記事は、運営者が自分の仕事で実際に試した結果をもとに書いています。</p>
+    <p class="footer-meta">運営: tomomo / <a href="/">TOP</a> / <a href="/news">AIニュース</a> / <a href="/articles/">記事</a> / <a href="/official">リリースノート</a> / <a href="/about">作り方</a> / <a href="/privacy">プライバシーポリシー</a> / <a href="/about#operator">運営者情報</a></p>
+  </footer>
+</body></html>
