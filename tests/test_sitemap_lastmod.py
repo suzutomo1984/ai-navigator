@@ -57,7 +57,7 @@ class SitemapLastmodTest(unittest.TestCase):
         return self.sitemap.read_text(encoding="utf-8")
 
     def test_fixed_pages_use_the_day_their_content_changed(self):
-        self.generate(date(2026, 12, 12))
+        self.generate(date(2026, 12, 20))
         got = lastmods(self.sitemap)
         self.assertEqual(got["/news"], "2026-12-09")
         self.assertEqual(got["/official"], "2026-12-07")
@@ -66,7 +66,7 @@ class SitemapLastmodTest(unittest.TestCase):
         self.assertEqual(got["/about"], parse_news.ABOUT_LASTMOD)
         self.assertEqual(got["/privacy"], "2026-11-03")
         self.assertEqual(got["/daily/2026-12-08-am"], "2026-12-08")
-        self.assertNotIn("2026-12-12", got.values())
+        self.assertNotIn("2026-12-20", got.values())  # 生成した日は使わない
 
     def test_regenerating_on_a_later_day_without_new_content_changes_nothing(self):
         first = self.generate(date(2026, 12, 12))
@@ -101,7 +101,7 @@ class SitemapLastmodTest(unittest.TestCase):
     def test_missing_sources_leave_lastmod_out_instead_of_today(self):
         self.articles.unlink()
         self.privacy.write_text("<p>改定日の書いていないページ</p>", encoding="utf-8")
-        self.generate(date(2026, 12, 12))
+        self.generate(date(2026, 12, 20))
         got = lastmods(self.sitemap)
         self.assertIsNone(got["/news"])
         self.assertIsNone(got["/official"])
@@ -109,7 +109,7 @@ class SitemapLastmodTest(unittest.TestCase):
         self.assertEqual(got["/"], "2026-12-08")  # 朝刊の最新号だけは読める
         self.assertEqual(got["/daily/"], "2026-12-08")
         self.assertEqual(got["/about"], parse_news.ABOUT_LASTMOD)
-        self.assertNotIn("2026-12-12", got.values())
+        self.assertNotIn("2026-12-20", got.values())  # 生成した日は使わない
 
     def test_future_dates_stop_at_today(self):
         data = json.loads(self.articles.read_text(encoding="utf-8"))

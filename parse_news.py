@@ -885,11 +885,12 @@ def update_about_stats(meta: dict, dates_meta: list[dict]) -> None:
     print(f"✅ about.html の数字を更新: {total:,}本 / {official:,}本 / {days}日分")
 
 
-# sitemap の /about の lastmod。about.html の文やつくりを最後に変えた日（git の最終コミット日。2026-12-10 ea6da63）。
+# sitemap の /about の lastmod。about.html を最後に変えた日（git の最終コミット日。2026-12-12 a2c3382 で
+# AI 相談ボタンの読み込みを外した。その前は 2026-12-10 ea6da63 のフッターのリンク）。
 # about.html を直してコミットしたら、この日付も同じコミットで直す（tests/test_sitemap_lastmod.py が git と突き合わせる）。
 # 配信のたびに書き換わる「数字」（update_about_stats）は、中身の変更に数えない。
 # 配信（personal-pick.yml）は ai-navigator を --depth 1 で clone するので、配信の中では git の日付を引けない。
-ABOUT_LASTMOD = "2026-12-10"
+ABOUT_LASTMOD = "2026-12-12"
 # privacy.html の「改定日: YYYY年M月D日」。ポリシーを変えたらこの日付を更新する決まり（privacy.html の本文）。
 PRIVACY_REVISED_RE = re.compile(r"改定日[:：]\s*(\d{4})年(\d{1,2})月(\d{1,2})日")
 
