@@ -22,7 +22,7 @@ eyebrow: 困った時の直し方
 answer: 1Passwordのブラウザ拡張機能が毎回アカウントパスワードを聞くのは、デスクトップアプリと連携できていないためです。1Passwordアプリ側の「設定 › ブラウザ」と拡張機能側の設定で連携を有効にし、ブラウザを再起動すると、1Passwordアプリのロックを解除すれば拡張機能も一緒に開き、Windows Hello・Touch IDでの解除も使えるようになります（PCのロック解除と一緒に開く設定は、アプリ側で「デバイスによるロック解除」をオンにした場合の働きです）。対応一覧に無いブラウザを使う場合は、アプリの「ブラウザを追加する」から実行ファイルを登録します。
 published: 2026-12-10
 checked: 2026-12-11
-pr: false
+pr: true
 image: /assets/1password-browser-extension-ogp.webp
 sources:
   - title: If the 1Password browser extension doesn’t unlock when you unlock the 1Password app | 1Password Support
@@ -205,3 +205,9 @@ WindowsならWindows Hello（顔認証や指紋認証）とTPMを使ったロッ
 1Passwordの初期導入やBitwardenからの乗り換え手順、Windows Helloの顔認証でつまずいた時の対処は、[Bitwardenから1Passwordへ移行する手順｜パスキーはiPhone転送で移せる](https://ai-navigator.dev/articles/bitwarden-to-1password)に実体験ベースでまとめています。
 
 パスワード管理やAIツールの業務組み込みを順序立てて学びたい方は、今後まとめるAI独学ロードマップの記事もあわせてご覧ください。
+
+1Passwordは、公式サイトのほか、ソースネクストでも販売されています。
+
+PR｜下のリンクから購入すると、運営者に紹介料が入ります。
+
+- [1Password（ソースネクストの商品ページ）](https://px.a8.net/svt/ejp?a8mat=4BIOXW+5OT5NE+46SM+BW8O2&a8ejpredirect=https%3A%2F%2Fwww.sourcenext.com%2Fproduct%2F1password%2F)

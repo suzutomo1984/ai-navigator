@@ -6,7 +6,7 @@ eyebrow: AI実録
 answer: パスキーまで移すなら、iPhoneのBitwardenアプリから1Passwordへ直接転送する方法が一番簡単でした。PCで書き出したファイルを取り込む方法では、パスキーは移りません。
 published: 2026-10-31
 checked: 2026-12-11
-pr: false
+pr: true
 image: /assets/bitwarden-to-1password-ogp.webp
 sources:
   - title: Move your data from Bitwarden to 1Password | 1Password Support
@@ -153,6 +153,12 @@ AI用の保管庫を別に作り、PCの環境変数にあった鍵19件と、�
 
 2026年10月時点で、1Passwordは新規の初年度が年$35.88、2年目からは年$47.88です。Bitwardenは無料、またはPremiumが年$19.80です。
 
+1Passwordは、公式サイトのほか、ソースネクストでも販売されています。
+
+PR｜下のリンクから購入すると、運営者に紹介料が入ります。
+
+- [1Password（ソースネクストの商品ページ）](https://px.a8.net/svt/ejp?a8mat=4BIOXW+5OT5NE+46SM+BW8O2&a8ejpredirect=https%3A%2F%2Fwww.sourcenext.com%2Fproduct%2F1password%2F)
+
 ## よくある質問
 
 ### パスキーはファイル取り込みで移りますか
@@ -183,3 +189,7 @@ BitwardenのKDFアルゴリズムがArgon2idに設定されていると、取り
 - 転送した分は、すぐには全部見えない。件数が増えなくなるまで待ち、項目を開いてパスキーの欄を確かめる
 - 書き出したファイルは、公式では取り込み後に削除するよう書かれている
 - 私は2026年10月に1Passwordへの移行を決めた
+
+PR｜下のリンクから購入すると、運営者に紹介料が入ります。
+
+- [1Password（ソースネクストの商品ページ）](https://px.a8.net/svt/ejp?a8mat=4BIOXW+5OT5NE+46SM+BW8O2&a8ejpredirect=https%3A%2F%2Fwww.sourcenext.com%2Fproduct%2F1password%2F)
