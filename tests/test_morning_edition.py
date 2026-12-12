@@ -355,6 +355,83 @@ class MorningEditionTests(unittest.TestCase):
         self.assertIn("</script></head>", page)
         self.assertIn("</head><body>  <!-- Google Tag Manager (noscript) -->", page)
 
+    def test_issue_page_has_canonical_description_and_old_domain_redirect(self):
+        page = edition.render_html(
+            date(2026, 12, 11), "am", [], [],
+            {"lead_line": "今日の一言", "summary": "一つ目の要点です。二つ目の要点です。", "deep_topics": []},
+            "2026-12-11T05:11:00+09:00", [],
+        )
+        head = page[:page.index("</head>")]
+        self.assertEqual(head.count('rel="canonical"'), 1)
+        self.assertIn('<link rel="canonical" href="https://ai-navigator.dev/daily/2026-12-11-am">', head)
+        self.assertEqual(head.count('name="description"'), 1)
+        self.assertIn(
+            '<meta name="description" content="2026年12月11日（金）朝刊。今日の一言。一つ目の要点です。二つ目の要点です。">',
+            head,
+        )
+        self.assertNotIn("noindex", page)
+        # 旧ドメインの転送は GTM より前に効かせる
+        self.assertLess(head.index("ai-news-eev.pages.dev"), head.index("GTM-NNQDZVDZ"))
+
+    def test_archive_page_redirects_old_domain_before_gtm(self):
+        page = edition.render_archive_html([])
+        head = page[:page.index("</head>")]
+        self.assertLess(head.index("ai-news-eev.pages.dev"), head.index("GTM-NNQDZVDZ"))
+        self.assertEqual(head.count('rel="canonical"'), 1)
+
+    def test_issue_description_trims_at_sentence_and_escapes(self):
+        row = {
+            "date": "2026-12-11",
+            "edition": "am",
+            "leadLine": "AIに<分類>を任せる",
+            "summaryExcerpt": "あ" * 60 + "。" + "い" * 80 + "。" + "う" * 30,
+        }
+        text = edition.issue_description(row)
+        self.assertLessEqual(len(text), edition.ISSUE_DESCRIPTION_LIMIT)
+        self.assertTrue(text.endswith("。"))
+        self.assertNotIn("い", text)
+        self.assertIn('content="2026年12月11日（金）朝刊。AIに&lt;分類&gt;を任せる。', edition.issue_seo_head(row))
+        bare = edition.issue_description({"date": "2026-06-24", "edition": "pm"})
+        self.assertTrue(bare.startswith("2026年6月24日（水）夕刊。"))
+
+    def test_sync_adds_seo_head_to_existing_issue_once(self):
+        rows = [
+            {"date": "2026-09-28", "edition": "am", "leadLine": "最新の見出し", "summaryExcerpt": "最新の要約です。"},
+            {"date": "2026-09-27", "edition": "am", "leadLine": "古い号", "summaryExcerpt": "前日の要約です。"},
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            for row in rows:
+                (output / f'{row["date"]}-{row["edition"]}.html').write_text(
+                    '<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+                    '<meta name="color-scheme" content="light"><title>旧号</title></head><body><main><footer>f</footer></main></body></html>',
+                    encoding="utf-8",
+                )
+            edition.sync_issue_navigation(rows, output)
+            once = (output / "2026-09-27-am.html").read_text(encoding="utf-8")
+            edition.sync_issue_navigation(rows, output)
+            twice = (output / "2026-09-27-am.html").read_text(encoding="utf-8")
+        self.assertEqual(once, twice)
+        self.assertEqual(twice.count("<!-- ISSUE_SEO:start -->"), 1)
+        self.assertEqual(twice.count('rel="canonical"'), 1)
+        self.assertEqual(twice.count('name="description"'), 1)
+        self.assertEqual(twice.count("ai-news-eev.pages.dev"), 1)
+        self.assertIn('<link rel="canonical" href="https://ai-navigator.dev/daily/2026-09-27-am">', twice)
+        self.assertIn('content="2026年9月27日（日）朝刊。古い号。前日の要約です。"', twice)
+        self.assertLess(twice.index("ai-news-eev.pages.dev"), twice.index("GTM-NNQDZVDZ"))
+
+    def test_sync_keeps_seo_head_of_freshly_rendered_issue(self):
+        content = {"lead_line": "今日の一言", "summary": "一つ目の要点です。二つ目の要点です。", "deep_topics": []}
+        row = {"date": "2026-12-11", "edition": "am", "leadLine": content["lead_line"], "summaryExcerpt": content["summary"][:140]}
+        page = edition.render_html(date(2026, 12, 11), "am", [], [], content, "2026-12-11T05:11:00+09:00", [row])
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            page_path = output / "2026-12-11-am.html"
+            page_path.write_text(page, encoding="utf-8")
+            edition.sync_issue_navigation([row], output)
+            synced = page_path.read_text(encoding="utf-8")
+        self.assertEqual(page, synced)
+
     def test_rendered_week_only_lists_existing_morning_issues(self):
         rows = [
             {"date": "2026-09-27", "edition": "am", "selectedCount": 10},

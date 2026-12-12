@@ -79,7 +79,7 @@ AI Navigator は、AI と業務効率化のニュースを毎日2回自動で集
    [regex]::Match($page.Content, '<title>[^<]*</title>').Value
    ([regex]::Matches((Invoke-WebRequest "https://ai-navigator.dev/sitemap.xml?nc=$nc" -UseBasicParsing).Content, '<loc>[^<]*articles[^<]*</loc>')).Value
    ```
-   存在しないパスも `200` で TOP の HTML が返ります。**状態コードではなく、タイトルで判断します。**
+   存在しないパスは `404`（`404.html`）で返ります（2026-12-12 の SEO 直しを本番に出した後。それまでは `200` で TOP の HTML が返っていた）。それでも**状態コードだけでなく、タイトルで判断します。**
 8. 次の「1-3. Google に知らせる」をやる。
 
 ### 1-3. Google に知らせる
@@ -270,7 +270,7 @@ playwright-cli close
 
 ### 3-3. 新しいファイルを本番に出すとき
 
-配信は、決まったファイルしか本番にコピーしません（`personal-pick.yml` 284行の一覧と 297〜330行の `cp`）。
+配信は、決まったファイルしか本番にコピーしません（`personal-pick.yml` 374行の一覧と 387〜407行の `cp`。2026-12-12 時点）。
 新しいファイルを本番に出すには、保管庫の `personal-pick.yml` の**2か所（存在を確かめる一覧と `cp`）に足して**、保管庫に push します。
 片方だけだと、配信が止まるか、本番に出ません。
 例外として、`assets/*.webp`・`articles/*.html`・`daily/` はまとめてコピーされます。
@@ -351,9 +351,9 @@ playwright-cli close
 
 ### 本番に出るもの
 
-`index.html`・`news.html`・`app.js`・`style.css`・`official.html`・`official.js`・`about.html`・`privacy.html`・`AI_Navigator_全自動フロー.drawio.png`・`articles.json`・`_headers`・`sitemap.xml`・`robots.txt`・`_redirects`・`llms.txt`・`assets/*.webp`・`articles/*.html`・`daily/`。
+`index.html`・`news.html`・`app.js`・`style.css`・`official.html`・`official.js`・`about.html`・`privacy.html`・`AI_Navigator_全自動フロー.drawio.png`・`articles.json`・`_headers`・`sitemap.xml`・`robots.txt`・`_redirects`・`llms.txt`・`404.html`・`ogp.png`・`assets/*.webp`・`articles/*.html`・`daily/`。
 
-`ai-consult.js` は、HTML から読んでいますが本番には出していません（2026-10-31 にも本番で `text/html` が返るのを確認）。AI 相談ボタンは本番では動いていません。
+`ai-consult.js` は、HTML から読んでいますが本番には出していません（2026-10-31 にも本番で `text/html` が返るのを確認。`404.html` を出した後は `404` になる）。AI 相談ボタンは本番では動いていません。
 
 ### articles.json のおもな中身
 
@@ -377,7 +377,7 @@ playwright-cli close
 | 記事数が激減したと止まった | `$env:OGP_BUDGET_SEC='0'; python parse_news.py` を手元で走らせ、最新日付が出るか（終わったら `Remove-Item Env:OGP_BUDGET_SEC` と、[AGENTS.md](AGENTS.md) の約束事 4 のとおり書き換わったファイルを戻す） | 2026-06-17、サムネ取得が遅すぎて書き出し前に止まったことがあります |
 | `gh-pages` は新しいのに本番が変わらない | `gh-pages` の最新 commit の check-run「Cloudflare Pages」（③の手順 7） | Cloudflare の作り直しが失敗していることがあります。失敗なら配信を1回やり直します |
 | 直したのに見た目が変わらない | ③の手順 8 で本番の本文に届いているか | 届いていればブラウザのキャッシュです。届いていなければ配信がまだか、直した場所が違います |
-| 本番の URL が `200` を返すのにおかしい | `Content-Type` と本文 | 存在しないパスにも、TOP の HTML が `200` で返ります |
+| 本番の URL が `200` を返すのにおかしい | `Content-Type` と本文 | 2026-12-12 の SEO 直しより前は、存在しないパスにも TOP の HTML が `200` で返っていました。今は `404.html` が `404` で返ります。`200` で TOP が返るなら、`404.html` が本番に出ていないかを見ます |
 | Python から本番を叩くと `403` | User-Agent を変える | Cloudflare が `Python-urllib` を弾きます。PowerShell と curl は通ります（2026-08-12 の観察。今回は PowerShell で通ることだけ確かめた） |
 | 新しいファイルが本番に無い | `personal-pick.yml` の一覧 | ③の 3-3 のとおり、決まったファイルしか出ません |
 | 記事の写真が本番に出ない | 拡張子 | `assets/*.webp` しか出ません |
