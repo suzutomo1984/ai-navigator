@@ -432,6 +432,64 @@ class MorningEditionTests(unittest.TestCase):
             synced = page_path.read_text(encoding="utf-8")
         self.assertEqual(page, synced)
 
+    def test_issue_page_has_sns_card_matching_canonical_and_description(self):
+        page = edition.render_html(
+            date(2026, 12, 11), "am", [], [],
+            {"lead_line": "今日の一言", "summary": "一つ目の要点です。二つ目の要点です。", "deep_topics": []},
+            "2026-12-11T05:11:00+09:00", [],
+        )
+        head = page[:page.index("</head>")]
+        description = "2026年12月11日（金）朝刊。今日の一言。一つ目の要点です。二つ目の要点です。"
+        title = "2026年12月11日（金）朝刊｜AI Navigator"
+        expected = {
+            'property="og:title"': f'<meta property="og:title" content="{title}">',
+            'property="og:description"': f'<meta property="og:description" content="{description}">',
+            'property="og:type"': '<meta property="og:type" content="article">',
+            'property="og:url"': '<meta property="og:url" content="https://ai-navigator.dev/daily/2026-12-11-am">',
+            'property="og:image"': '<meta property="og:image" content="https://ai-navigator.dev/ogp.png">',
+            'name="twitter:card"': '<meta name="twitter:card" content="summary_large_image">',
+            'name="twitter:title"': f'<meta name="twitter:title" content="{title}">',
+            'name="twitter:description"': f'<meta name="twitter:description" content="{description}">',
+        }
+        for key, tag in expected.items():
+            with self.subTest(key=key):
+                self.assertEqual(head.count(key), 1)
+                self.assertIn(tag, head)
+        # og:url は canonical と、og:description は meta description と同じ値
+        self.assertIn('<link rel="canonical" href="https://ai-navigator.dev/daily/2026-12-11-am">', head)
+        self.assertIn(f'<meta name="description" content="{description}">', head)
+        # og:title はページの <title> と同じ
+        self.assertIn(f"<title>{title}</title>", head)
+        self.assertNotIn("twitter:image", head)
+        # SNS のカードも ISSUE_SEO のひとかたまりの中（過去の号の sync で同じ物に置き換わる）
+        block = head[head.index("<!-- ISSUE_SEO:start -->"):head.index("<!-- ISSUE_SEO:end -->")]
+        self.assertIn('property="og:image"', block)
+        self.assertIn('name="twitter:card"', block)
+
+    def test_sync_adds_sns_card_to_old_issue_and_escapes(self):
+        row = {"date": "2026-06-24", "edition": "pm", "leadLine": "AIに<分類>を\"任せる\"", "summaryExcerpt": "要約です。"}
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            page_path = output / "2026-06-24-pm.html"
+            original = (
+                '<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+                '<title>旧号</title></head><body><main><footer>f</footer></main></body></html>'
+            )
+            page_path.write_text(original, encoding="utf-8")
+            edition.sync_issue_navigation([row], output)
+            once = page_path.read_text(encoding="utf-8")
+            edition.sync_issue_navigation([row], output)
+            twice = page_path.read_text(encoding="utf-8")
+        self.assertEqual(once, twice)
+        for key in ('property="og:title"', 'property="og:description"', 'property="og:type"', 'property="og:url"',
+                    'property="og:image"', 'name="twitter:card"', 'name="twitter:title"', 'name="twitter:description"'):
+            with self.subTest(key=key):
+                self.assertEqual(twice.count(key), 1)
+        self.assertIn('<meta property="og:title" content="2026年6月24日（水）夕刊｜AI Navigator">', twice)
+        self.assertIn('<meta property="og:url" content="https://ai-navigator.dev/daily/2026-06-24-pm">', twice)
+        self.assertIn('content="2026年6月24日（水）夕刊。AIに&lt;分類&gt;を&quot;任せる&quot;。要約です。"', twice)
+        self.assertNotIn("<分類>", twice)
+
     def test_rendered_week_only_lists_existing_morning_issues(self):
         rows = [
             {"date": "2026-09-27", "edition": "am", "selectedCount": 10},

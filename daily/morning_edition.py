@@ -62,6 +62,8 @@ GTM_NOSCRIPT = '''  <!-- Google Tag Manager (noscript) -->
   height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <!-- End Google Tag Manager (noscript) -->'''
 SITE_ORIGIN = "https://ai-navigator.dev"
+# SNS のカードの画像（TOP・記事と同じサイト共通の画像。絶対 URL）。
+OGP_IMAGE = f"{SITE_ORIGIN}/ogp.png"
 # 旧ドメイン(ai-news-eev.pages.dev)からの来訪を独自ドメインへ転送する（TOP・記事と同じ書き方）。
 # pages.dev は 301 を設定できないので、クライアント側で転送する。GTM より前に置く。
 OLD_HOST_REDIRECT = (
@@ -957,12 +959,29 @@ def issue_description(row: dict) -> str:
 
 
 def issue_seo_head(row: dict) -> str:
-    """号の head に入れるひとかたまり（旧ドメイン転送・説明文・canonical）。"""
+    """号の head に入れるひとかたまり（旧ドメイン転送・説明文・canonical・SNS のカード）。
+
+    SNS のカード（2026-12-12 SEO 診断の 2週目）は、X などで共有した時に画像と題が出るように入れる。
+    og:url は canonical と、og:description は meta description と同じ文。画像はサイト共通の ogp.png。
+    twitter は記事ページ（build_articles.py）と同じく card・title・description（号に固有の画像は無いので
+    twitter:image は付けず、X は og:image を使う）。
+    """
+    title = f"{issue_title(row)}｜AI Navigator"
+    description = esc(issue_description(row))
+    canonical = esc(issue_canonical(row))
     return (
         "<!-- ISSUE_SEO:start -->"
         + OLD_HOST_REDIRECT
-        + f'<meta name="description" content="{esc(issue_description(row))}">'
-        + f'<link rel="canonical" href="{esc(issue_canonical(row))}">'
+        + f'<meta name="description" content="{description}">'
+        + f'<link rel="canonical" href="{canonical}">'
+        + f'<meta property="og:title" content="{esc(title)}">'
+        + f'<meta property="og:description" content="{description}">'
+        + '<meta property="og:type" content="article">'
+        + f'<meta property="og:url" content="{canonical}">'
+        + f'<meta property="og:image" content="{OGP_IMAGE}">'
+        + '<meta name="twitter:card" content="summary_large_image">'
+        + f'<meta name="twitter:title" content="{esc(title)}">'
+        + f'<meta name="twitter:description" content="{description}">'
         + "<!-- ISSUE_SEO:end -->"
     )
 

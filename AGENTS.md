@@ -105,4 +105,5 @@
 - [ ] サムネに触ったら、サムネの割合が大きく落ちていない（約束事 6）
 - [ ] カテゴリを足したら、3か所がそろっている（約束事 7）
 - [ ] 見た目を直したら、PC 幅とスマホ幅（390px）のスクショを両方見た（README の [② 2-3](README.md#2-3-スマホ幅で確かめる)）
+- [ ] `about.html` の文やつくりを直したら、`parse_news.py` の `ABOUT_LASTMOD`（sitemap の /about の lastmod）を同じコミットで直した（`tests/test_sitemap_lastmod.py` が git の最終コミット日と突き合わせる）。`privacy.html` はページ内の「改定日」が lastmod になる
 - [ ] 本番に出す前に、友也の「OK」をもらった（約束事 1）

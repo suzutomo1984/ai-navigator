@@ -35,6 +35,7 @@ INDEX_FILE = Path(__file__).parent / "index.html"
 ABOUT_FILE = Path(__file__).parent / "about.html"
 NEWS_FILE = Path(__file__).parent / "news.html"
 OFFICIAL_FILE = Path(__file__).parent / "official.html"
+PRIVACY_FILE = Path(__file__).parent / "privacy.html"
 BASE_URL = "https://ai-navigator.dev"
 
 # app.js の isValidArticle と同じURL検証。描画件数と掲載件数が再びずれないよう、
@@ -884,12 +885,104 @@ def update_about_stats(meta: dict, dates_meta: list[dict]) -> None:
     print(f"✅ about.html の数字を更新: {total:,}本 / {official:,}本 / {days}日分")
 
 
-def generate_sitemap(editions_path: Path | None = None) -> None:
+# sitemap の /about の lastmod。about.html の文やつくりを最後に変えた日（git の最終コミット日。2026-12-10 ea6da63）。
+# about.html を直してコミットしたら、この日付も同じコミットで直す（tests/test_sitemap_lastmod.py が git と突き合わせる）。
+# 配信のたびに書き換わる「数字」（update_about_stats）は、中身の変更に数えない。
+# 配信（personal-pick.yml）は ai-navigator を --depth 1 で clone するので、配信の中では git の日付を引けない。
+ABOUT_LASTMOD = "2026-12-10"
+# privacy.html の「改定日: YYYY年M月D日」。ポリシーを変えたらこの日付を更新する決まり（privacy.html の本文）。
+PRIVACY_REVISED_RE = re.compile(r"改定日[:：]\s*(\d{4})年(\d{1,2})月(\d{1,2})日")
+
+
+def _jst_date(value: object) -> date | None:
+    """ISO 形式の日時・日付を日本時間の日付にする。読めない物は None。"""
+    text = str(value or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.date()
+    return parsed.astimezone(JST).date()
+
+
+def _latest(dates) -> date | None:
+    found = [d for d in dates if d is not None]
+    return max(found) if found else None
+
+
+def privacy_revised_date(privacy_path: Path | None = None) -> date | None:
+    """privacy.html の「改定日」。見つからない・読めない時は None。"""
+    privacy_path = privacy_path or PRIVACY_FILE
+    try:
+        match = PRIVACY_REVISED_RE.search(privacy_path.read_text(encoding="utf-8"))
+    except OSError:
+        return None
+    if not match:
+        return None
+    try:
+        return date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+    except ValueError:
+        return None
+
+
+def fixed_page_lastmods(articles_path: Path, editions: list[dict], privacy_path: Path | None = None,
+                        today: date | None = None) -> dict[str, date | None]:
+    """sitemap の固定ページの lastmod を、そのページの中身が最後に変わった日から決める。
+
+    生成した日（今日）は使わない（2026-12-12 SEO 診断の 2週目。前は毎回すべて今日になっていた）。
+    - /news: AIニュース（公式リリース以外）の addedAt（その記事が初めてサイトに載った時刻）の最新日
+    - /official: 公式リリースの addedAt の最新日
+    - /daily/: 朝刊の一覧（editions.json）の最新号の日付
+    - /: 上の3つと GitHub Trending の最新の日付のうち一番新しい日（TOP はこの4つを読んで描く）
+    - /about: ABOUT_LASTMOD（about.html の最終コミット日）
+    - /privacy: privacy.html の「改定日」
+    根拠が読めないページは None（sitemap に lastmod を書かない。今日で埋めない）。未来の日付は今日で止める。
+    """
+    today = today or datetime.now(JST).date()
+    news_dates: list[date | None] = []
+    official_dates: list[date | None] = []
+    trending_dates: list[date | None] = []
+    try:
+        data = json.loads(articles_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    for article in data.get("articles") or []:
+        if not isinstance(article, dict):
+            continue
+        added = _jst_date(article.get("addedAt"))
+        (official_dates if article.get("isOfficial") else news_dates).append(added)
+    for repo in data.get("trending") or []:
+        if isinstance(repo, dict):
+            trending_dates.append(_jst_date(repo.get("date")))
+    edition_dates = [_jst_date(row.get("date")) for row in editions]
+
+    news = _latest(news_dates)
+    official = _latest(official_dates)
+    daily = _latest(edition_dates)
+    top = _latest([news, official, daily, _latest(trending_dates)])
+    lastmods = {
+        "/": top,
+        "/news": news,
+        "/official": official,
+        "/about": date.fromisoformat(ABOUT_LASTMOD),
+        "/privacy": privacy_revised_date(privacy_path),
+        "/daily/": daily,
+    }
+    return {path: (min(value, today) if value else None) for path, value in lastmods.items()}
+
+
+def generate_sitemap(editions_path: Path | None = None, articles_path: Path | None = None,
+                     privacy_path: Path | None = None, today: date | None = None) -> None:
     """Generate the sitemap for fixed pages and published morning editions."""
-    today = datetime.now(JST)
-    lastmod = today.strftime("%Y-%m-%d")
     editions_path = editions_path or (Path(__file__).parent / "daily" / "editions.json")
+    articles_path = articles_path or OUTPUT_FILE
     edition_urls = []
+    valid_editions = []
     if editions_path.exists():
         try:
             editions = json.loads(editions_path.read_text(encoding="utf-8"))
@@ -904,8 +997,19 @@ def generate_sitemap(editions_path: Path | None = None) -> None:
                 date.fromisoformat(issue_date)
             except ValueError:
                 continue
+            valid_editions.append({"date": issue_date, "edition": issue_type})
             # Cloudflare Pages redirects .html to extensionless paths; list the canonical URL.
             edition_urls.append(f"  <url>\n    <loc>{BASE_URL}/daily/{issue_date}-{issue_type}</loc>\n    <lastmod>{issue_date}</lastmod>\n    <changefreq>never</changefreq>\n    <priority>0.7</priority>\n  </url>")
+
+    lastmods = fixed_page_lastmods(articles_path, valid_editions, privacy_path, today)
+    for path, value in lastmods.items():
+        if value is None:
+            print(f"⚠️ sitemap: {path} の lastmod の根拠が読めないので lastmod を書きません")
+
+    def fixed_url(path: str, changefreq: str, priority: str) -> str:
+        value = lastmods.get(path)
+        lastmod = f"\n    <lastmod>{value.isoformat()}</lastmod>" if value else ""
+        return f"  <url>\n    <loc>{BASE_URL}{path}</loc>{lastmod}\n    <changefreq>{changefreq}</changefreq>\n    <priority>{priority}</priority>\n  </url>"
 
     # --- sitemap.xml (fixed pages plus morning editions; no .html URLs) ---
     # about は毎日更新されないので changefreq を monthly にする。
@@ -914,46 +1018,20 @@ def generate_sitemap(editions_path: Path | None = None) -> None:
     # Cloudflare Pages は /news.html へのアクセスを /news へ 308 リダイレクトする。
     # sitemap が .html 付きURLを載せると「sitemapのURLが正規URLでない」状態になり、
     # Google はインデックスを保留する（2026-08-05、isPending が44日継続した実例）。
-    sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>{BASE_URL}/</loc>
-    <lastmod>{lastmod}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>{BASE_URL}/news</loc>
-    <lastmod>{lastmod}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>{BASE_URL}/official</loc>
-    <lastmod>{lastmod}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>{BASE_URL}/about</loc>
-    <lastmod>{lastmod}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>{BASE_URL}/privacy</loc>
-    <lastmod>{lastmod}</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.3</priority>
-  </url>
-  <url>
-    <loc>{BASE_URL}/daily/</loc>
-    <lastmod>{lastmod}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-{chr(10).join(edition_urls)}
-</urlset>"""
+    fixed = [
+        fixed_url("/", "daily", "1.0"),
+        fixed_url("/news", "daily", "0.9"),
+        fixed_url("/official", "daily", "0.8"),
+        fixed_url("/about", "monthly", "0.6"),
+        fixed_url("/privacy", "yearly", "0.3"),
+        fixed_url("/daily/", "daily", "0.8"),
+    ]
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(fixed + edition_urls)
+        + "\n</urlset>"
+    )
     SITEMAP_FILE.write_text(sitemap, encoding="utf-8")
 
 
