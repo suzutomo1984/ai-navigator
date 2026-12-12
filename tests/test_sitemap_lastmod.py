@@ -86,6 +86,18 @@ class SitemapLastmodTest(unittest.TestCase):
         for path in ("/official", "/about", "/privacy", "/daily/"):
             self.assertEqual(after[path], before[path], path)
 
+    def test_article_without_url_does_not_move_news(self):
+        # URL の無い記事は画面に出ず、apply_existing_added_at が毎回今日の addedAt を付ける
+        data = json.loads(self.articles.read_text(encoding="utf-8"))
+        data["articles"].append({"url": "", "addedAt": "2026-12-12T05:10:00+09:00"})
+        data["articles"].append({"addedAt": "2026-12-12T05:10:00+09:00", "isOfficial": True})
+        self.articles.write_text(json.dumps(data), encoding="utf-8")
+        self.generate(date(2026, 12, 12))
+        got = lastmods(self.sitemap)
+        self.assertEqual(got["/news"], "2026-12-09")
+        self.assertEqual(got["/official"], "2026-12-07")
+        self.assertEqual(got["/"], "2026-12-10")
+
     def test_missing_sources_leave_lastmod_out_instead_of_today(self):
         self.articles.unlink()
         self.privacy.write_text("<p>改定日の書いていないページ</p>", encoding="utf-8")

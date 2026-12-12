@@ -933,7 +933,7 @@ def fixed_page_lastmods(articles_path: Path, editions: list[dict], privacy_path:
     """sitemap の固定ページの lastmod を、そのページの中身が最後に変わった日から決める。
 
     生成した日（今日）は使わない（2026-12-12 SEO 診断の 2週目。前は毎回すべて今日になっていた）。
-    - /news: AIニュース（公式リリース以外）の addedAt（その記事が初めてサイトに載った時刻）の最新日
+    - /news: AIニュース（公式リリース以外・URL のある記事）の addedAt（その記事が初めてサイトに載った時刻）の最新日
     - /official: 公式リリースの addedAt の最新日
     - /daily/: 朝刊の一覧（editions.json）の最新号の日付
     - /: 上の3つと GitHub Trending の最新の日付のうち一番新しい日（TOP はこの4つを読んで描く）
@@ -952,7 +952,9 @@ def fixed_page_lastmods(articles_path: Path, editions: list[dict], privacy_path:
     if not isinstance(data, dict):
         data = {}
     for article in data.get("articles") or []:
-        if not isinstance(article, dict):
+        # 画面に出る記事（app.js の isValidArticle を通る物）だけを数える。URL の無い記事は
+        # apply_existing_added_at が毎回今日の addedAt を付けるので、数えると新着の無い日も今日になる。
+        if not isinstance(article, dict) or not ARTICLE_URL_PATTERN.search(str(article.get("url") or "")):
             continue
         added = _jst_date(article.get("addedAt"))
         (official_dates if article.get("isOfficial") else news_dates).append(added)
