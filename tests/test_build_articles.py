@@ -130,6 +130,40 @@ def test_only_long_inline_code_may_wrap():
     assert long == '<code class="long">https://antigravity.google/cli/install.ps1</code>'
 
 
+def test_affiliate_links_are_sponsored_and_others_unchanged():
+    # 案件（ASP）のリンクだけ rel="sponsored nofollow noopener"。公式サイトは rel="noopener" のまま、サイト内は rel なし（2026-12-12、freee の記事に A8 のリンクを置くため）。
+    a8 = builder.inline('[申し込み](https://px.a8.net/svt/ejp?a8mat=4BIL0B+5R6W2I+3SPO+9FDI8Y)')
+    assert a8 == ('<a class="ext-link" href="https://px.a8.net/svt/ejp?a8mat=4BIL0B+5R6W2I+3SPO+9FDI8Y" target="_blank" '
+                  'rel="sponsored nofollow noopener">申し込み' + builder.EXT_LABEL + '</a>')
+    assert 'rel="sponsored nofollow noopener"' in builder.inline('[もしも](https://af.moshimo.com/af/c/click?a_id=1)')
+    assert 'rel="sponsored nofollow noopener"' in builder.inline('[大文字](https://PX.A8.NET/svt/ejp?a8mat=X)')
+    official = builder.inline('[freee会計](https://www.freee.co.jp/accounting/)')
+    assert 'rel="noopener"' in official and 'sponsored' not in official and 'nofollow' not in official
+    # ホスト名の完全一致で見る。似た名前の別ホストは普通の外部リンク。
+    for fake in ('https://px.a8.net.example.com/x', 'https://notpx.a8.net/x', 'https://example.com/?u=px.a8.net'):
+        assert 'sponsored' not in builder.inline('[x](' + fake + ')')
+    assert builder.inline('[記事](https://ai-navigator.dev/articles/x)') == '<a href="https://ai-navigator.dev/articles/x">記事</a>'
+
+
+def test_live_posts_with_affiliate_links_set_pr_and_say_pr_above_each_link():
+    # 案件リンクを置いた本番の記事は、頭に【PR】（pr: true）を出し、各リンクのすぐ上に「PR｜」の一文を置く（記事の作り方と公開手順 5・78行）。
+    found = 0
+    for path in sorted((ROOT / 'posts/本番').glob('*.md')):
+        meta, body = builder.load_post(path)
+        page = builder.render_article(meta, body)
+        if 'rel="sponsored nofollow noopener"' not in page:
+            continue
+        found += 1
+        assert meta.get('pr') == 'true', path.name
+        assert '<div class="eyebrow">【PR】 ' in page
+        lines = [line.strip() for line in body.splitlines() if line.strip()]
+        for i, line in enumerate(lines):
+            host_hit = any('https://' + host + '/' in line for host in builder.AFFILIATE_HOSTS)
+            if host_hit:
+                assert i > 0 and lines[i - 1].startswith('PR｜'), (path.name, line)
+    assert found >= 1
+
+
 def test_copy_script_only_on_pages_with_code():
     meta, body = builder.load_post(ROOT / 'posts/本番/bitwarden-to-1password.md')
     assert 'copy-btn' not in builder.render_article(meta, body).split('</style>')[1]

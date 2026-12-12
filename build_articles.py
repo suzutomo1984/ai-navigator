@@ -116,12 +116,25 @@ SITE_HOSTS = {'ai-navigator.dev', 'www.ai-navigator.dev'}
 EXT_LABEL = '<span class="vh">（新しいタブで開く）</span>'
 
 
+# アフィリエイト（ASP）の案件リンクのホスト。ここに入るリンクは rel="sponsored nofollow noopener" で出す（広告のリンクだと検索エンジンに伝えるため。2026-12-12）。
+# ホスト名の完全一致で見る（部分一致だと px.a8.net.example.com のような別のホストも通るため）。公式サイトへの普通のリンクは今までどおり rel="noopener"。
+AFFILIATE_HOSTS = {
+    'px.a8.net',                     # A8.net
+    'af.moshimo.com',                # もしもアフィリエイト
+    'ck.jp.ap.valuecommerce.com',    # バリューコマース
+    'h.accesstrade.net',             # アクセストレード
+    't.afi-b.com',                   # afb
+    't.felmat.net',                  # felmat
+}
+
+
 # 本文のリンク。サイトの外（ai-navigator.dev 以外）は新しいタブで開き、後ろに ↗ を付ける。サイト内は今までどおり同じタブ。
 def link(m):
-    host = urlsplit(html.unescape(m[2])).hostname or ''
-    if host.lower() in SITE_HOSTS:
+    host = (urlsplit(html.unescape(m[2])).hostname or '').lower()
+    if host in SITE_HOSTS:
         return '<a href="'+m[2]+'">'+m[1]+'</a>'
-    return '<a class="ext-link" href="'+m[2]+'" target="_blank" rel="noopener">'+m[1]+EXT_LABEL+'</a>'
+    rel = 'sponsored nofollow noopener' if host in AFFILIATE_HOSTS else 'noopener'
+    return '<a class="ext-link" href="'+m[2]+'" target="_blank" rel="'+rel+'">'+m[1]+EXT_LABEL+'</a>'
 
 
 def inline(text):

@@ -21,8 +21,8 @@ description: freee MCP（freee-mcp）でAIエージェントのClaude Codeから
 eyebrow: AI実録
 answer: freee MCPは、freeeが公式に公開しているMCPサーバーです。Claude CodeなどのAIエージェントから、freee会計の取引の取得や仕訳の登録を頼めます。Claude Codeでは公式プラグインを入れるか、リモート版のURLをMCPサーバーとして追加し、/mcp からfreeeにログインすれば使えます。複数のアカウントは別名で登録して行き来でき、書き込む前にどちらのアカウントかを確かめるのが安全です。
 published: 2026-12-07
-checked: 2026-12-11
-pr: false
+checked: 2026-12-12
+pr: true
 image: /assets/freee-mcp-claude-code-ogp.webp
 sources:
   - title: freee-mcpとは？できることや導入手順、トラブル時の解決策なども紹介 | freee 公式
@@ -43,6 +43,12 @@ sources:
     url: https://corp.freee.co.jp/news/20260302freee_mcp.html
   - title: MCP を使用して Claude Code をツールに接続する | Claude Code 公式ドキュメント
     url: https://code.claude.com/docs/ja/mcp
+  - title: 個人事業主向け料金プラン｜freee
+    url: https://www.freee.co.jp/personal-business/accounting/pricing/
+  - title: freeeのアカウントを登録する | freee ヘルプセンター
+    url: https://support.freee.co.jp/hc/ja/articles/202847230
+  - title: Claude Code をセットアップする | Claude Code 公式ドキュメント
+    url: https://code.claude.com/docs/ja/setup
 ---
 
 freeeを使っていても、毎月の仕訳の入力や銀行明細との突き合わせに時間を取られていませんか。**[freee MCP](https://github.com/freee/freee-mcp)**を使うと、[Claude Code](https://code.claude.com/docs/ja/overview)などのAIエージェントにチャットで頼むだけで、[freee会計](https://www.freee.co.jp/accounting/)の取引の取得や登録を任せられます。
@@ -90,6 +96,58 @@ Claude Codeから見た道具（ツール）は、READMEの一覧によると次
 ### Agent Skillsも一緒に入れる
 
 ヘルプセンターは**Agent Skillsを必ずインストールする**よう案内しています。無いとトークンを多く消費する可能性があるためです。Claude Codeでは公式プラグインに含まれ、単体なら`npx skills add freee/freee-mcp`で入れられます（Claude Desktopでは`freee-api-skill.zip`をダウンロードしてアップロード）。
+
+## まだfreeeを使っていない場合：この記事の手順を試すのに必要なもの
+
+この記事の手順は、freee会計をすでに使っている人向けです。まだfreeeを使っていない場合は、次の3つを先にそろえます（2026年12月12日に公式ページで確認）。
+
+| 必要なもの | 内容 |
+|---|---|
+| freeeのアカウント | メールアドレスか、Google・Microsoft・Office365・Apple IDのアカウントで無料で作れます。登録の途中で選ぶ「事業形態」（個人事業主・法人）は後から変えられません |
+| freee会計のプラン | freee会計のPublic API（freee MCPが使う仕組み）は全プランで使えます。プランが未契約になると、APIを使った連携は止まります |
+| Claude Code | Pro・Max・Ultra・Team・Enterprise、またはConsoleのアカウントが必要です。無料のclaude.aiのプランではClaude Codeは使えません |
+
+### freee会計の料金（個人事業主向け）
+
+| プラン | 料金（税抜） | 主な違い |
+|---|---|---|
+| スターター | 月払い 1,780円/月、年払い 11,760円/年（月あたり980円） | 確定申告書類の作成、銀行・クレジットカードの明細の取得、見積書・請求書の作成。レシートの取り込みは月5枚まで |
+| スタンダード | 月払い 2,980円/月、年払い 23,760円/年（月あたり1,980円） | スターターの全機能に加えて、消費税の申告（インボイス制度対応）、レシートの取り込みは月10GBまで |
+| プレミアム | 年払いのみ 39,800円/年 | スタンダードの全機能に加えて、電話サポート、税務調査のサポート |
+| 入力おまかせ | 年払いのみ 49,800円/年 | プレミアムの全機能に加えて、入力・仕訳作業の代行 |
+
+表示はすべて税抜きです（freee公式の料金ページ）。法人の料金は「【法人】freee会計のプランについて」にあります。
+
+### 30日間のお試しと、その間の制限
+
+freeeのヘルプでは、登録の最後に選んだプランを30日間無料で試せると案内されています（入力おまかせにはお試しがありません）。お試しが終わると、自動でプラン未契約に切り替わります。
+
+お試しの間は、次の制限があります（【個人】freee会計のプランについて）。
+
+- 取引データの閲覧・編集は、直近1か月に登録したデータだけ
+- 確定申告書類は、申告内容の入力まで（出力は有料プラン）
+- 取引データのCSV出力・チャットサポートは使えない
+
+お試しの間にfreee MCPを使えるかは、freeeのヘルプ（プランの説明・freee-mcpの設定の説明）には書かれていません（2026年12月12日確認）。
+
+### 新しく始める時の入口
+
+始め方は2つあります。
+
+**自分で登録して始める（30日間のお試しから）**
+
+1. [freee会計の料金ページ](https://www.freee.co.jp/personal-business/accounting/pricing/)から登録し、事業形態（個人事業主か法人か）を選ぶ
+2. 「あなたの事業について」を入力し、有料プランを始めるか、30日間のお試しを始める
+3. 銀行口座やクレジットカードをfreeeにつなぎ、明細を取り込む（この記事の「明細との突き合わせ」は、ここで取り込んだ明細を使います）
+4. このあとの「freee MCPの導入手順（Claude Code）」へ進む
+
+**販売代理店に相談して導入する**
+
+freee会計は、販売代理店の株式会社Wizの窓口からも申し込めます。フォームに名前・電話番号・メールアドレスと相談したい内容を入れると、代理店から連絡が来る形です。どのプランが合うかを人に相談してから決めたい場合は、こちらが向いています。
+
+PR｜下のリンクから代理店に申し込むと、運営者に紹介料が入ります。
+
+- [freee会計の導入相談・申し込み（販売代理店 株式会社Wizの窓口）](https://px.a8.net/svt/ejp?a8mat=4BIL0B+5R6W2I+3SPO+9FDI8Y)
 
 ## freee MCPの導入手順（Claude Code）
 
@@ -240,6 +298,8 @@ freee-mcpは更新がとても速いツールです。GitHubのReleasesでは、
 
 freee-mcp自体はOSSとして公開されており、2026年12月7日時点で公式ページに利用料金の案内は見当たりません。freee会計のPublic APIは全プランで使えますが、プランが未契約になると連携は止まります。Claude CodeなどAIツール側の契約は別に必要です。
 
+freee会計をまだ使っていない場合は、個人事業主向けのプランが年払いで月あたり980円（スターター・税抜）からで、30日間のお試しもあります（2026年12月12日確認）。詳しくは「まだfreeeを使っていない場合」の節にまとめています。
+
 ### Claude Codeではプラグインとclaude mcp addのどちらで入れればいいですか？
 
 1つのアカウントなら、MCPサーバーとAgent Skillsがまとめて入る公式プラグインが手軽です。複数のアカウントを使い分けるなら、`claude mcp add`で同じURLを別名で登録すると、接続ごとにログインを分けられます。
@@ -247,6 +307,10 @@ freee-mcp自体はOSSとして公開されており、2026年12月7日時点で�
 ### 複数のfreeeアカウントや事業所を切り替えられますか？
 
 アカウントは接続を別名で登録して分け、2つ目のログインはシークレットウィンドウで開きます。1つのアカウントの中の事業所は`freee_set_current_company`で切り替えます。
+
+### freeeをまだ使っていなくても、この記事の手順を試せますか？
+
+freeeのアカウントとfreee会計のプラン、Claude Codeの有料プランかConsoleのアカウントがあれば試せます。freee会計は30日間のお試しから始められますが、お試しの間は直近1か月に登録した取引しか閲覧・編集できません。お試しの間にfreee MCPを使えるかは、freeeのヘルプには書かれていません（2026年12月12日確認）。
 
 ### AIが勝手に仕訳を登録しませんか？
 
@@ -269,4 +333,8 @@ freee-mcp自体はOSSとして公開されており、2026年12月7日時点で�
 
 - [Claude Codeのブラウザ操作はego liteで｜画面を奪われずログインも引き継ぐ手順](https://ai-navigator.dev/articles/claude-code-browser-ego-lite)
 - [Google Antigravityの使い方｜日本語化・料金・非エンジニアの実務例](https://ai-navigator.dev/articles/antigravity-usage)
+
+PR｜下のリンクから代理店に申し込むと、運営者に紹介料が入ります。
+
+- [freee会計の導入相談・申し込み（販売代理店 株式会社Wizの窓口）](https://px.a8.net/svt/ejp?a8mat=4BIL0B+5R6W2I+3SPO+9FDI8Y)
 
