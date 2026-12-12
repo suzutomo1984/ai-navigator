@@ -145,23 +145,21 @@ def test_affiliate_links_are_sponsored_and_others_unchanged():
     assert builder.inline('[記事](https://ai-navigator.dev/articles/x)') == '<a href="https://ai-navigator.dev/articles/x">記事</a>'
 
 
-def test_live_posts_with_affiliate_links_set_pr_and_say_pr_above_each_link():
-    # 案件リンクを置いた本番の記事は、頭に【PR】（pr: true）を出し、各リンクのすぐ上に「PR｜」の一文を置く（記事の作り方と公開手順 5・78行）。
-    found = 0
-    for path in sorted((ROOT / 'posts/本番').glob('*.md')):
-        meta, body = builder.load_post(path)
-        page = builder.render_article(meta, body)
-        if 'rel="sponsored nofollow noopener"' not in page:
-            continue
-        found += 1
-        assert meta.get('pr') == 'true', path.name
-        assert '<div class="eyebrow">【PR】 ' in page
-        lines = [line.strip() for line in body.splitlines() if line.strip()]
-        for i, line in enumerate(lines):
-            host_hit = any('https://' + host + '/' in line for host in builder.AFFILIATE_HOSTS)
-            if host_hit:
-                assert i > 0 and lines[i - 1].startswith('PR｜'), (path.name, line)
-    assert found >= 1
+def test_pr_post_shows_pr_label_and_sponsored_link(tmp_path):
+    # pr: true の記事は題の上に【PR】、案件リンクは sponsored。pr: false なら【PR】は出ない（記事の作り方と公開手順 5・78行）。
+    # 本番の原稿の中身に結び付けると、原稿を直した日に落ちる（12/5・12/11 の例）ので、テスト用の原稿で確かめる。
+    text = PLAIN_POST.replace('pr: false', 'pr: true') + '\nPR｜下のリンクから申し込むと、運営者に紹介料が入ります。\n\n- [申し込み](https://px.a8.net/svt/ejp?a8mat=X)\n'
+    post = tmp_path / 'pr-post.md'
+    post.write_text(text, encoding='utf-8')
+    meta, body = builder.load_post(post)
+    page = builder.render_article(meta, body)
+    assert '<div class="eyebrow">【PR】 AI実録</div>' in page
+    assert page.index('<div class="eyebrow">【PR】') < page.index('<h1>')
+    assert 'href="https://px.a8.net/svt/ejp?a8mat=X" target="_blank" rel="sponsored nofollow noopener"' in page
+    assert page.index('<p>PR｜') < page.index('px.a8.net')
+    plain = tmp_path / 'plain.md'
+    plain.write_text(PLAIN_POST, encoding='utf-8')
+    assert '【PR】' not in builder.render_article(*builder.load_post(plain))
 
 
 def test_copy_script_only_on_pages_with_code():
