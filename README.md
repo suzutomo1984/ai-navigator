@@ -353,7 +353,7 @@ playwright-cli close
 
 `index.html`・`news.html`・`app.js`・`style.css`・`official.html`・`official.js`・`about.html`・`privacy.html`・`AI_Navigator_全自動フロー.drawio.png`・`articles.json`・`_headers`・`sitemap.xml`・`robots.txt`・`_redirects`・`llms.txt`・`404.html`・`ogp.png`・`assets/*.webp`・`articles/*.html`・`daily/`。
 
-`ai-consult.js` は、HTML から読んでいますが本番には出していません（2026-10-31 にも本番で `text/html` が返るのを確認。`404.html` を出した後は `404` になる）。AI 相談ボタンは本番では動いていません。
+`ai-consult.js`（AI 相談ボタン）は**今は出しません**（2026-12-12 友也さん決定）。本体・`app.js`/`official.js` の呼び出し・テストは残し、各 HTML の `<script src="ai-consult.js">` の読み込みだけを外しています（読み込むと、本番に無いので `404` になる）。出す時は、各 HTML（`index.html`・`news.html`・`official.html`・`about.html`・`privacy.html`）の読み込みを戻し、保管庫の `personal-pick.yml` の配信の一覧（存在の確認と `cp`）に足し、`tests/ai_consult_regression.mjs` の「読み込みが無いこと」の確かめを「1回だけ読み込むこと」に戻します。
 
 ### articles.json のおもな中身
 

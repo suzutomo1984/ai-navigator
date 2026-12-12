@@ -845,6 +845,7 @@ function openModal(article) {
   }
 
   // ai-consult.jsはapp.jsの後に読み込まれるが、ユーザー操作時には初期化済み。
+  // 2026-12-12 から AI 相談ボタンは出さない（各 HTML で ai-consult.js を読み込まない）ので、ここは何もしない。
   const consultCard = window.AiConsult?.render(article, readBtn);
 
   if (!modal) return;

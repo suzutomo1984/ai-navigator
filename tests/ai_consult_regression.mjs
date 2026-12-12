@@ -162,9 +162,11 @@ assert.match(cardB.querySelector(".ai-consult-toast").textContent, /コピーで
 delete context.gtag;
 servicesA[2].onclick({ stopPropagation() {} });
 
-for (const htmlFile of ["index.html", "news.html", "official.html", "about.html"]) {
+// 2026-12-12 友也さん決定: AI 相談ボタンは今は出さない。ai-consult.js は本番に出していないので、
+// どの HTML も読み込まない（読み込むと本番で 404 になる）。出す時は読み込みを戻し、配信の一覧に足し、ここを「1回だけ」に戻す。
+for (const htmlFile of ["index.html", "news.html", "official.html", "about.html", "privacy.html", "404.html"]) {
   const html = fs.readFileSync(path.join(rootDir, htmlFile), "utf8");
-  assert.equal((html.match(/<script src="ai-consult\.js"><\/script>/g) || []).length, 1, `${htmlFile} must load ai-consult.js once`);
+  assert.doesNotMatch(html, /ai-consult\.js/, `${htmlFile} must not load ai-consult.js while the AI consult button is off`);
 }
 
 assert.match(appSource, /window\.AiConsult\?\.render\(article, readBtn\)/);
@@ -189,6 +191,6 @@ console.log(JSON.stringify({
   googleParams: Array.from(googleUrl.searchParams.keys()),
   cardCountAfterArticleSwitch: modalContent.children.length - 1,
   clipboardSuccessAndFailure: true,
-  pagesLoadingScript: 4,
+  pagesLoadingScript: 0,
   responsiveWidth: 375,
 }, null, 2));
