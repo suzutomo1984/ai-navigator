@@ -464,7 +464,7 @@ def follow_box():
     e = html.escape
     names = 'と'.join(name for name, _ in FOLLOW_LINKS)
     return ('<aside class="follow-box" aria-label="フォローのご案内"><p class="follow-title">朝刊や新しい記事は、'+e(names)+'でお知らせしています</p>'
-            '<p class="follow-text">この記事は、'+e(AUTHOR_ROLE)+'の'+e(AUTHOR_NAME)+'が書きました。次の記事を見逃したくない方は、フォローしてください。</p>'
+            '<p class="follow-text">この記事は、'+e(AUTHOR_ROLE)+'の'+e(AUTHOR_NAME)+'が書きました。フォローすると、次の記事を見逃しません。</p>'
             '<p class="follow-buttons">'+follow_links('follow-btn', lambda name: e(name)+'でフォロー')+'</p></aside>')
 
 
