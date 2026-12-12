@@ -720,7 +720,7 @@ function renderLanding() {
     const renderMorningFallback = () => {
       const latestNews = [...allArticles].filter(article => article.title).sort((a, b) => `${b.date || ""}`.localeCompare(`${a.date || ""}`))[0];
       const title = latestNews?.title || "AIニュース一覧を見る";
-      morningEditionEl.innerHTML = `<div class="top-morning-fallback"><p>最新ニュース</p><h1><a href="/news">${escHtml(title)}</a></h1></div>`;
+      morningEditionEl.innerHTML = `<div class="top-morning-fallback"><p>最新ニュース</p><h2 class="top-morning-title"><a href="/news">${escHtml(title)}</a></h2></div>`;
     };
     fetch("daily/editions.json", { cache: "no-store" })
       .then(response => response.ok ? response.json() : Promise.reject(new Error("editions unavailable")))
@@ -740,7 +740,7 @@ function renderLanding() {
           const article = articleById.get(String(id));
           return article ? `<li><span>${String(index + 1).padStart(2, "0")}</span><a href="${link}#story-${index + 1}">${escHtml(article.title || "記事")}</a></li>` : "";
         }).filter(Boolean).join("");
-        morningEditionEl.innerHTML = `<div class="top-morning-card"><p class="top-morning-kicker">今日の朝刊</p><h1>${Number(month)}月${Number(day)}日（${weekday}）朝刊</h1><p class="top-morning-meta">${escHtml(meta)}</p><p class="top-morning-lead">${escHtml(latest.leadLine || "")}</p><p class="top-morning-summary">${escHtml(excerpt)}${excerpt ? "…" : ""}</p>${toc ? `<section class="top-morning-contents" aria-label="今日の目次"><h2>今日の目次</h2><ol>${toc}</ol></section>` : ""}<a class="top-action top-action-primary top-morning-read" href="${link}">朝刊を読む（約5分）</a></div>`;
+        morningEditionEl.innerHTML = `<div class="top-morning-card"><p class="top-morning-kicker">今日の朝刊</p><h2 class="top-morning-title">${Number(month)}月${Number(day)}日（${weekday}）朝刊</h2><p class="top-morning-meta">${escHtml(meta)}</p><p class="top-morning-lead">${escHtml(latest.leadLine || "")}</p><p class="top-morning-summary">${escHtml(excerpt)}${excerpt ? "…" : ""}</p>${toc ? `<section class="top-morning-contents" aria-label="今日の目次"><h2>今日の目次</h2><ol>${toc}</ol></section>` : ""}<a class="top-action top-action-primary top-morning-read" href="${link}">朝刊を読む（約5分）</a></div>`;
       })
       .catch(renderMorningFallback);
   }

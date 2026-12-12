@@ -16,6 +16,15 @@ JST = timezone(timedelta(hours=9))
 # posts/準備中/ はまだ出さない原稿。下書きモード（引数なし・記事プレビュー.bat）では両方を作る。
 LIVE_DIR = '本番'
 PREP_DIR = '準備中'
+# 書き手とフォローの入口（2026-12-12）。記事の頭の「書いた人」の箱・本文の後の箱・JSON-LD の sameAs は、すべてここから作る。
+# 名前は /about の運営者情報・フッターの「運営: tomomo」と同じハンドル（実名・顔写真は出さない）。
+# Threads を外す時は FOLLOW_LINKS の行を消すだけでよい（箱と JSON-LD の両方から消える）。
+AUTHOR_NAME = 'tomomo'
+AUTHOR_ROLE = 'AI Navigator 運営'
+AUTHOR_BIO = 'AIと仕事の道具を自分の仕事で試し、分かったことを書いています。'
+FOLLOW_LINKS = [('X', 'https://x.com/AINavigatorJP'), ('Threads', 'https://www.threads.com/@nori12162')]
+# 記事ページ（/articles/ 以下）のフッターの説明。about.html のフッター（ニュースの説明）は記事に合わないので、記事の側だけ差し替える。
+ARTICLE_FOOTER_DESC = 'AIを仕事で使いこなすための情報マガジン。記事は、運営者が自分の仕事で実際に試した結果をもとに書いています。'
 
 
 class PostError(ValueError):
@@ -227,6 +236,25 @@ CSS = '''
 .article-toc a { color:var(--ink); }
 .placeholder { border:1px dashed var(--rule-strong); aspect-ratio:16/9; display:grid; place-items:center; margin:22px 0; padding:16px; text-align:center; color:var(--ink-muted); }
 .sources { border-top:1px solid var(--rule); margin-top:40px; padding-top:16px; font-size:13px; }
+/* 記事の頭の「書いた人」の箱と、本文の後のフォローの箱（author_box・follow_box）。画像は使わない。 */
+.author-box { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:14px 0 0; padding:10px 14px; border:1px solid var(--rule); border-radius:var(--radius-sm); background:var(--paper); font-size:13px; line-height:1.6; }
+.author-text { min-width:0; flex:1 1 260px; }
+#article-main .author-box p { margin:0; line-height:1.6; }
+.author-label { color:var(--ink-muted); font-size:12px; font-weight:700; margin-right:8px; }
+.author-line a { color:var(--ink); font-weight:700; }
+.author-role { color:var(--ink-muted); }
+.author-bio { color:var(--ink-muted); font-size:12px; }
+.author-follow { display:flex; flex-wrap:wrap; gap:8px; }
+.follow-chip { display:inline-flex; align-items:center; min-height:32px; padding:2px 12px; border:1px solid var(--rule-strong); border-radius:999px; color:var(--ink); font-size:12px; font-weight:700; text-decoration:none; }
+.follow-chip:hover { border-color:var(--brand-red); color:var(--brand-red); }
+.follow-box { margin:44px 0 0; padding:18px 20px; border:1px solid var(--rule-strong); border-left:3px solid var(--brand-red); border-radius:var(--radius-sm); background:var(--paper); }
+#article-main .follow-box p { margin:0; }
+#article-main .follow-title { font-weight:700; font-size:16px; line-height:1.6; }
+#article-main .follow-text { margin-top:6px; color:var(--ink-muted); font-size:13px; line-height:1.7; }
+#article-main .follow-buttons { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+.follow-btn { display:inline-flex; align-items:center; min-height:40px; padding:6px 18px; border-radius:999px; background:var(--ink); color:#fff; font-size:14px; font-weight:700; text-decoration:none; }
+.follow-btn:hover { background:var(--brand-red); color:#fff; }
+.follow-chip:focus-visible, .follow-btn:focus-visible { outline:2px solid var(--brand-red); outline-offset:2px; }
 .table-wrap { overflow-x:auto; max-width:100%; } table { border-collapse:collapse; font-size:14px; } th,td { border:1px solid var(--rule); padding:8px; }
 #article-main code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace; font-size:.88em; color:#a3123a; background:#ece4d1; border:1px solid var(--rule); border-radius:4px; padding:.05em .35em; white-space:nowrap; overflow-wrap:normal; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 #article-main code.long { white-space:normal; overflow-wrap:anywhere; }
@@ -402,6 +430,10 @@ def shell(title, description, url, content, structured=None, is_article=False, d
     footer_end = about.index('  </footer>') + len('  </footer>')
     footer = about[about.index('  <footer id="site-footer">'):footer_end]
     e = lambda s: html.escape(str(s), quote=True)
+    # 記事の下に「生成AIが要約・分類」「毎日自動更新」と出ると、実際に試して書いた記事が AI 任せに読めるので、記事の側だけ言い方を変える。
+    # 差し替えが空振りすると元の説明が残るので、tests/test_build_articles.py が記事のフッターを見ている。
+    footer = re.sub(r'<p class="footer-desc">.*?</p>', lambda m: '<p class="footer-desc">'+e(ARTICLE_FOOTER_DESC)+'</p>', footer, count=1, flags=re.S)
+    footer = footer.replace(' / 毎日自動更新 / ', ' / ', 1)
     # 記事に image があればそのカード画像、無ければサイト共通の ogp.png。twitter:image は記事の画像がある時だけ足す。
     og_image = BASE + image if image else BASE + '/ogp.png'
     twitter_image = f'<meta name="twitter:image" content="{e(og_image)}">' if image else ''
@@ -412,9 +444,36 @@ def shell(title, description, url, content, structured=None, is_article=False, d
 </body></html>'''
 
 
+# フォローのリンク（X・Threads）。サイトの外なので本文のリンクと同じく新しいタブで開き、読み上げに「新しいタブで開く」を足す。
+def follow_links(cls, label):
+    return ''.join('<a class="'+cls+'" href="'+html.escape(url, quote=True)+'" target="_blank" rel="noopener">'+label(name)+EXT_LABEL+'</a>'
+                   for name, url in FOLLOW_LINKS)
+
+
+# 記事の頭（確認日の下）に置く「書いた人」の箱。名前は /about の運営者情報へつなぐ。
+def author_box():
+    e = html.escape
+    return ('<aside class="author-box" aria-label="この記事を書いた人"><div class="author-text">'
+            '<p class="author-line"><span class="author-label">書いた人</span><a href="/about#operator">'+e(AUTHOR_NAME)+'</a><span class="author-role">（'+e(AUTHOR_ROLE)+'）</span></p>'
+            '<p class="author-bio">'+e(AUTHOR_BIO)+'</p></div>'
+            '<p class="author-follow">'+follow_links('follow-chip', lambda name: e(name))+'</p></aside>')
+
+
+# 本文の後に置くフォローの箱。読み終えた人が、その場でフォローできるように（X から来た人が多いのに、フォローする場所が無かった）。
+def follow_box():
+    e = html.escape
+    names = 'と'.join(name for name, _ in FOLLOW_LINKS)
+    return ('<aside class="follow-box" aria-label="フォローのご案内"><p class="follow-title">朝刊や新しい記事は、'+e(names)+'でお知らせしています</p>'
+            '<p class="follow-text">この記事は、'+e(AUTHOR_ROLE)+'の'+e(AUTHOR_NAME)+'が書きました。次の記事を見逃したくない方は、フォローしてください。</p>'
+            '<p class="follow-buttons">'+follow_links('follow-btn', lambda name: e(name)+'でフォロー')+'</p></aside>')
+
+
 def render_article(meta, body, draft=False, related=None):
-    e = html.escape; url = BASE+'/articles/'+meta['slug']; org = {'@type':'Organization','name':'AI Navigator'}
-    article = {'@context':'https://schema.org','@type':'Article','headline':meta['title'],'description':meta['description'],'dateModified':meta['checked'],'author':org,'publisher':org,'mainEntityOfPage':url}
+    e = html.escape; url = BASE+'/articles/'+meta['slug']
+    # 書き手は Person（/about の運営者 tomomo）。X・Threads はサイトのアカウントなので、運営元の Organization の sameAs に置く。
+    org = {'@type':'Organization','@id':BASE+'/#organization','name':'AI Navigator','url':BASE+'/','sameAs':[u for _, u in FOLLOW_LINKS]}
+    author = {'@type':'Person','name':AUTHOR_NAME,'url':BASE+'/about#operator','worksFor':{'@id':BASE+'/#organization'}}
+    article = {'@context':'https://schema.org','@type':'Article','headline':meta['title'],'description':meta['description'],'dateModified':meta['checked'],'author':author,'publisher':org,'mainEntityOfPage':url}
     if meta.get('published'): article['datePublished'] = meta['published']
     if meta.get('image'): article['image'] = BASE + meta['image']
     breadcrumb = {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':i,'name':name,'item':link} for i,(name,link) in enumerate([('TOP',BASE+'/'),('記事',BASE+'/articles/'),(meta['title'],url)],1)]}
@@ -438,7 +497,7 @@ def render_article(meta, body, draft=False, related=None):
                             ('<img class="article-thumb" src="'+e(m['image'], quote=True)+'" alt="" width="1200" height="630" loading="lazy" decoding="async">' if m.get('image') else '')+
                             '<span class="related-title">'+e(m['title'])+'</span></a></li>' for m in related)+
                     '</ul></div></aside>') if related else ''
-    content = f'''<nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › {e(meta['title'])}</nav><div class="eyebrow">{'【PR】 ' if meta.get('pr') == 'true' else ''}{e(meta['eyebrow'])}</div><h1>{e(meta['title'])}</h1><div class="article-meta">確認日 {e(meta['checked'])} ・ {published} ・ AI Navigator</div>{hero}<aside class="answer"><span class="answer-label">先に結論</span>{e(meta['answer'])}</aside>{toc}{toc_rail}<article class="article-body">{body_html}</article><section class="sources"><h2>出典</h2><ul>{sources}</ul></section>{related_rail}'''
+    content = f'''<nav class="crumb"><a href="/">TOP</a> › <a href="/articles/">記事</a> › {e(meta['title'])}</nav><div class="eyebrow">{'【PR】 ' if meta.get('pr') == 'true' else ''}{e(meta['eyebrow'])}</div><h1>{e(meta['title'])}</h1><div class="article-meta">確認日 {e(meta['checked'])} ・ {published} ・ AI Navigator</div>{author_box()}{hero}<aside class="answer"><span class="answer-label">先に結論</span>{e(meta['answer'])}</aside>{toc}{toc_rail}<article class="article-body">{body_html}</article>{follow_box()}<section class="sources"><h2>出典</h2><ul>{sources}</ul></section>{related_rail}'''
     if toc_rail:
         content += SIDE_SCRIPT
     if 'class="code-block"' in body_html:

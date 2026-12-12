@@ -71,7 +71,34 @@ def test_faq_and_json_and_unpublished(tmp_path):
     assert 'datePublished' not in data[0]
     # 確認日は原稿を直すたびに変わるので、原稿の checked と比べる（2026-12-11 に原稿の checked が変わって落ちていた）。
     assert data[0]['dateModified'] == meta['checked']
-    assert data[0]['author'] == {'@type':'Organization','name':'AI Navigator'}
+    # 書き手は /about の運営者（Person）。X・Threads は運営元（Organization）の sameAs（2026-12-12）。
+    assert data[0]['author'] == {'@type':'Person','name':'tomomo','url':builder.BASE+'/about#operator','worksFor':{'@id':builder.BASE+'/#organization'}}
+    assert data[0]['publisher']['@type'] == 'Organization' and data[0]['publisher']['name'] == 'AI Navigator'
+    assert data[0]['publisher']['sameAs'] == [url for _, url in builder.FOLLOW_LINKS]
+
+
+def test_article_has_author_box_and_follow_links(tmp_path):
+    # 記事の頭に「書いた人」の箱、本文の後にフォローの箱。どちらにも X と Threads（2026-12-12。X から来た人がフォローする場所が無かった）。
+    meta, body = builder.load_post(draft_posts(tmp_path))
+    page = builder.render_article(meta, body)
+    top = page[page.index('<aside class="author-box"'):page.index('<aside class="answer">')]
+    end = page[page.index('<aside class="follow-box"'):page.index('<section class="sources">')]
+    assert page.index('<div class="article-meta">') < page.index('<aside class="author-box"') < page.index('<article class="article-body">') < page.index('<aside class="follow-box"')
+    assert '<a href="/about#operator">tomomo</a>' in top
+    for part in (top, end):
+        assert 'href="https://x.com/AINavigatorJP" target="_blank" rel="noopener"' in part
+        assert 'href="https://www.threads.com/@nori12162" target="_blank" rel="noopener"' in part
+    assert '（新しいタブで開く）' in end
+
+
+def test_article_footer_does_not_say_ai_wrote_it(tmp_path):
+    # 記事と記事一覧のフッターは、ニュースの説明（生成AIが要約・分類）でなく記事に合う説明にする。about.html の文が変わって差し替えが空振りしたら、ここで落ちる。
+    meta, body = builder.load_post(draft_posts(tmp_path))
+    for page in (builder.render_article(meta, body), builder.shell('題', '説明', builder.BASE + '/articles/', '<p>一覧</p>')):
+        footer = page[page.index('<footer id="site-footer">'):]
+        assert '<p class="footer-desc">' + builder.ARTICLE_FOOTER_DESC + '</p>' in footer
+        assert '生成AI' not in footer and '毎日自動更新' not in footer
+        assert '運営: tomomo / ' in footer
 
 
 def test_article_and_list_pages_have_footer_with_privacy_and_operator_links():
